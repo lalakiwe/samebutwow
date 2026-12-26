@@ -1,0 +1,8 @@
+{
+  "title": "T H E   P O U R   O V E R",
+  "beats": [
+    { "id": "grind", "title": "01   /   15 g of beans", "narration": "Aim for a medium grind.", "durationSec": 2.55 },
+    { "id": "pour", "title": "02   /   250 g of water", "narration": "Pour in small circles.", "durationSec": 3.55 },
+    { "id": "sip", "title": "03   /   First sip", "narration": "Swirl the cup and enjoy.", "durationSec": 2.55 }
+  ]
+}

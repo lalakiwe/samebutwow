@@ -2,183 +2,258 @@
 
 > **語言切換**：[English](README.md) | **繁體中文 (Traditional Chinese)**
 
-這是一套結合 AI 短片腳本規劃、結構化分鏡提示詞、參考影片節奏分析與 **獨立本地 MP4 渲染引擎**（`SKILL.md` + 原生 Node.js CLI）的完整工作流，適用於 Reels、Shorts、TikTok 與 16:9 Apple WWDC 風格產品發表影片，支援 **100% 本地無浮水印 MP4 直出（Modes 1A–1D）** 與 **[Google Flow](https://flow.google.com/) / Gemini Agent（Modes 2–5）**。
+**本機渲染與自動品管，不消耗 LLM token。**
 
-## 核心特色
+想換文案、縮短片尾或改成直式？只要告訴 AI Agent 要改什麼。Agent 會使用 token 修改專案，接著由 ShotFlow 在你的電腦上輸出 MP4 並檢查成片。沿用現有素材，就能多做幾個版本，無需再花影片生成點數。
 
-- **三大自動偵測輸入軌（可自由組合）**：
-  - **Track A — 創意想法／簡報**：將簡單靈感轉成完整分鏡腳本、角色三視圖定錨與渲染提示詞。
-  - **Track B — Repo／產品規格／PRD**：直接讀取程式碼、`README.md` 或 PRD，萃取出真實 CLI/UI 流程與 **品牌設計系統定錨（Brand & Design System Anchor）**，產出 Apple WWDC 風格發表會腳本（零幻覺捏造）。
-  - **Track C — 參考影片風格與節奏分析**：`scripts/analyze_ref_video.py` 自動擷取時間對齊影格（上限 100 幀 / 2 fps）與字幕，分析剪輯節奏、運鏡與開場鉤子（支援本地 `.mp4`/`.mov` 或 YouTube/TikTok/Vimeo/Loom 連結）。
-- **八種生成模式（本地渲染 + 雲端生片）**：
-  - **Mode 1A（本地純 FFmpeg）**：靜態關鍵影格 + 4 倍超取樣防抖 Ken Burns 運鏡（`scripts/render_ffmpeg.sh`）+ `shotflow tts` 旁白（預設 edge-tts 神經語音，需連網；`--offline` 時改用本機 piper high voice）+ CoreGraphics 比例字幕疊加（`scripts/render_subtitles.swift`，支援 `SHOTFLOW_BRAND_TERMS` 品牌高亮）→ `final.mp4`。
-  - **Mode 1B（ShotFlow 原生動態圖像引擎）**：獨立 Node.js 引擎（`bin/shotflow.mjs` + `engine/`），支援依旁白時間觸發的進場動畫（以語音服務回傳的逐詞時間對齊；字幕整行顯示，不是逐字變色）、HTML5/CSS/SVG WWDC 與解說版型（`hero`、`feature`、`code`、`bento`、`cta`）、網站品牌擷取（`capture`）、DOM 溢位檢查、FFmpeg 混音與背景音樂自動 Ducking、以及自動化品管（`check` + 4×3 總覽圖）。
-  - **Mode 1C（單檔程序化動畫 & Hybrid WebGL 2.5D — Canvas / SVG / Three.js + React 18 播放器）**：單一可執行 `render_mode1c.sh` 內嵌完整 `index.html`（heredoc），提供 **React 18 互動式時間軸預覽播放器**（播放／暫停 `Space`、拖曳時間軸、段落快跳、安全框 `S`、音效靜音 `M` 與 `?render=1` 無頭輸出模式）、35 種 2D 手繪質感配方（`engine/styles/index.mjs`）＋ 10 種 3D 原生畫風（`engine/styles/scene3d.mjs`），並支援 **Hybrid WebGL 2.5D 圖層動畫**（高畫質故事圖版 + macOS `Vision` 像素級前景／背景分離與方向修補 + Three.js 2.5D 深度位移 + UV 校準 `headExcl` 臉部隔離關節揮爪 + `UnrealBloomPass` + `ffprobe` 零重疊語音同步，並以 `shotflow master` 做 `-14 LUFS` 響度母帶（單一量測增益，不會忽大忽小））。一律先交付互動式 `index.html` 預覽，待確認後再輸出 `out/final.mp4`。
-  - **Mode 1D（`shotflow blender` — 無頭 Blender `bpy` 程序化 3D 電影級渲染）**：兩階段管線（`engine/blender.mjs`），適合電影級 3D 燈光、幾何與可重複使用的資產：
-    - `shotflow blender init <dir> [--from-spec <beats.json>] [--size 9:16|16:9|1:1|4:5] [--fps 30] [--title <title>] [--voice <voice>] [--pace 1.0] [--music <style>] [--no-tts]`：免安裝 Blender 即可建立專案，輸出確定性音訊先行 `timeline.json`（鎖定 `startFrame`/`endFrame`、`audio/narration_master.wav`、`audio/bgm.wav`）、可編輯 `scene_builder.py`（`bpy`）與 `preview.html`。
-    - `shotflow blender render <dir> [--draft|--final] [--stills <秒,...>] [--samples <n>] [--scale <10-100>] [--no-captions] [--export-glb]`：自動燒入旁白字幕並輸出 `out/subtitles.srt`；`--stills` 只輸出單張畫面供檢視；`--samples` 可用畫質換時間；`--scale` 會輸出比專案畫面尺寸小的影片，並以 `[warn]` 提示；實際使用的設定記錄在結果的 `renderSettings`。`--draft` 以快速 50% 解析度 12fps Eevee 預演並產出 `out/draft_qc.json`、`out/sheet.jpg` 與轉場三連圖（`out/draft_triplets.jpg`）供檢視迭代；`--final` 以 100% Cycles 搭配降噪渲染，支援 GPU/CPU 自動回退（macOS `METAL`、Linux/Windows `CUDA`/`OPTIX`，無可用 GPU 時自動退回 `CPU`）、`-14 LUFS` 混音輸出，並可選 `--export-glb` 匯出 `out/scene.glb`。
-  - **Mode 2（Google Flow — 純文字生片）**：直接由文字描述生成影片片段（`v01`），統一使用整數秒數。
-  - **Mode 3（Google Flow — 首幀圖生片）**：由定錨首幀圖片生成動態影片（`p01` + `v01`），統一使用整數秒數。
-  - **Mode 4（Google Flow — 首尾幀轉場生片）**：鎖定首尾兩張關鍵幀控制轉場（`p01-1`/`p01-2` + `v01`），統一使用整數秒數。
-  - **Mode 5（Google Flow Gemini Agent 批次工作流）**：3×3 分鏡九宮格 + **統一視覺規範（Agent Instructions）** + 5 步驟 **Gemini Agent 指令包**。
+[![專注計時器示範，依序呈現主標、三個步驟與行動按鈕](demo_modes/focus.gif)](demo_modes/focus.mp4?raw=true)
 
-## 快速開始（本地 Modes 1A、1B、1C、1D 與 Track C）
+[下載 8 秒 MP4](demo_modes/focus.mp4?raw=true) · [八種範例](#examples) · [安裝](#install) · [進階指南與舊版名稱對照](docs/advanced.zh-TW.md)
 
-> **Windows 支援**：**Mode 1B、1C、1D**、視差（搭配 `--mask-dir`）與核心 CLI 指令皆可在原生 Windows 執行（安裝 Node 20+、FFmpeg 與 Chrome/Edge 後執行 `npm install` 與 `npx playwright-core install ffmpeg`）。**Mode 1A**（`scripts/render_ffmpeg.sh`）、`scripts/setup.sh` 與 `scripts/install_agents.sh` 需使用 **WSL2** 或 **Git Bash**。
+## 一句話，把 8 秒廣告改成 Shorts
+
+> 原本的橫式廣告留著，再做一支直式 Shorts。三幕的秒數都不變，只把片尾按鈕從「Pick one task」改成「Start 25 minutes」。輸出 MP4，幫我檢查成片。
+
+對照[橫式原版](demo_modes/focus.mp4?raw=true)和[直式改版](demo_modes/focus-short.mp4?raw=true)，可以看到版面隨畫幅調整，三幕仍是 2.5、3.5、2 秒。[查看 12 張畫面](demo_modes/focus-short-sheet.jpg) · [跟著範例請 Agent 改版](#motion-graphics)
+
+**哪些步驟會收費？** Agent 理解需求、修改專案和操作工具會用到 LLM token。這支廣告的本機渲染與自動品管則用了 **0 個 LLM token，也沒有呼叫影片生成 API**。
+
+### 如果要做六版廣告，能省多少？
+
+假設要測試三種按鈕文案，每種都要橫式和直式。已有一版，還要做 **3 × 2 − 1 = 5 版**。假設原本每多做一版都要付費生成一次，每次 US$2。
+
+| 完成其餘五版的方式 | 新增付費生成次數 | 新增影片生成費 |
+|---|---:|---:|
+| 每版重新生成 | 5 | US$10 |
+| 沿用 ShotFlow 專案，在本機渲染 | 0 | US$0 |
+
+**這個情境可省 US$10。** US$2 是試算單價。請用自己能省下的付費生成次數乘以實際單價。若原本就能免費改版，這筆差額為零。
+
+試算只計影片生成費。本機運算、AI 助理、付費配音或新素材仍可能有成本。若需要全新鏡頭，ShotFlow 可準備逐鏡提示詞與首尾幀，交給 [Google Flow](https://flow.google.com/) 生成時仍可能消耗點數。
+
+## 除了省錢，還能保留什麼？
+
+| 製作時的需求 | ShotFlow 提供的做法 |
+|---|---|
+| 產品功能要有依據 | 讓助理從程式碼、README 或規格文件核對賣點，再從參考片分析剪接節奏。 |
+| 保留已確認的內容 | 請 Agent 沿用原本的節奏與風格，只改指定場景，另存新版。 |
+| 上架前知道哪裡要檢查 | `shotflow check` 檢測黑畫面、畫面凍結和影音長度差異，並可輸出總覽圖供人工檢查排版。 |
+
+## 第一次用，先試這一句
+
+> 用 ShotFlow 做一支 8 秒的專注計時器廣告，先講好處，再列三個步驟，最後用按鈕邀請觀眾開始。繁中、無聲，直接輸出 MP4。
+
+[安裝技能](#agent)後，把這句貼給 Agent。請保留專案和 MP4，之後就能接著請 Agent 改版。
+
+1. **素材**　說出想法、提供產品專案或附上參考影片，三者可以混用。
+2. **影片**　說明想看到的畫面，或指定只要 Flow 提示詞。ShotFlow 會選擇做法。
+3. **風格**　可指定水彩、工程藍圖或極簡風。省略時會參考影片、品牌或預設樣式。
+
+例如「讀取這個專案，照我附的短片節奏做一支 30 秒極簡風發表影片」。ShotFlow 會從專案確認產品功能，從短片分析剪接節奏，再用動態圖文呈現。
+
+<a id="examples"></a>
+
+## 八種範例
+
+| 本機渲染 MP4 | 準備 Google Flow 提示詞 |
+|---|---|
+| [照片短片](#slideshow) · 讓照片動起來 | [文字生影片](#text-to-video) · 描述動作 |
+| [動態圖文](#motion-graphics) · 排版、圖示與按鈕 | [指定首幀](#image-to-video) · 控制起始畫面 |
+| [創意動畫](#creative-animation) · 逐格繪製插畫 | [指定首尾幀](#frames-to-video) · 控制起點與終點 |
+| [立體展示](#blender-3d) · 移動攝影機拍模型 | [批次分鏡](#storyboard-batch) · 先試一鏡再批次製作 |
+
+<a id="install"></a>
+
+## 安裝 ShotFlow
+
+使用 Windows？請看 [Windows 安裝步驟](docs/advanced.zh-TW.md#windows)，了解哪些指令可在 PowerShell 執行、哪些需要 Git Bash。
+
+### macOS
+
+先安裝 Git、Node.js 20 以上版本（含 npm）、FFmpeg（含 ffprobe 與 libx264）和 Google Chrome。這個範例不需要 API 金鑰、語音服務或自備素材。
 
 ```bash
-# 1. 檢查並安裝本地相依套件（ffmpeg、piper 與 en_US-lessac-high 語音、edge-tts、yt-dlp、node、playwright-core）
 git clone https://github.com/lalakiwe/shotflow.git
 cd shotflow
-chmod +x scripts/setup.sh scripts/render_ffmpeg.sh scripts/analyze_ref_video.py bin/shotflow.mjs
-./scripts/setup.sh --check
-./scripts/setup.sh --mode all
-
-# 2. 驗證原生引擎與音效/節拍工具
+npm ci
 node bin/shotflow.mjs doctor
-node bin/shotflow.mjs music --style lofi --duration 20 --out bgm.wav
-node bin/shotflow.mjs beats bgm.wav --count 5 --out audio_beats.json   # 音訊節拍時間（用於規劃剪輯點）
-node bin/shotflow.mjs vary --variants 3 --out variations.json
-
-# 3. 建立、渲染並品管 Mode 1B 產品發表影片
-node bin/shotflow.mjs init ./my-launch --format product-launch --look midnight --size 16:9 --lang zh-TW
-node bin/shotflow.mjs capture https://example.com --out ./my-launch/assets
-node bin/shotflow.mjs render ./my-launch
-node bin/shotflow.mjs check ./my-launch/out/final.mp4 --contact-sheet ./my-launch/out/sheet.jpg
-
-# 4. 通用化 2.5D 分層視差動畫（自動去背分層 + 背景補洞 + 60fps 渲染）
-node bin/shotflow.mjs layers ./plates --out ./my-parallax --size 9:16 --camera dolly-in --particles dust --fps 60
-node bin/shotflow.mjs parallax ./my-parallax
-
-# 5. 建立、預演品管並最終渲染 Mode 1D Blender（bpy）3D 場景
-node bin/shotflow.mjs blender init ./my-3d --from-spec examples/story.json --size 9:16 --fps 30 --title "產品發表 3D 展示"
-node bin/shotflow.mjs blender render ./my-3d --draft
-node bin/shotflow.mjs blender render ./my-3d --final --export-glb
 ```
 
-## Prompt 範例（怎麼叫 AI 幫你產生影片）
+<a id="agent"></a>
 
-**Track A｜通用 2.5D 分層視差動畫（`shotflow layers` + `shotflow parallax`）：**
+### 連接你的 Agent
 
-```text
-請使用 shotflow 的通用分層管線將 ./plates 裡的靜態圖檔拆解為透明前景與補洞背景圖層，檢查回疊誤差（verify.json）後，以 60fps dolly-in 運鏡與微塵粒子輸出 parallax.mp4。
+在專案根目錄執行，可選 `claude`、`codex`、`cursor`、`windsurf`、`gemini`，多選用逗號分隔。第一行先預覽路徑，第二行會覆寫目標技能目錄內的檔案並安裝 npm 套件。
+
+```bash
+bash scripts/install_agents.sh --agents codex --dry-run
+bash scripts/install_agents.sh --agents codex
+node ~/.codex/skills/shotflow/bin/shotflow.mjs --help
 ```
 
-**Track B + C｜讀取 Repo 並參考現有影片節奏製作產品發表會影片（Mode 1B 原生引擎）：**
+安裝完成後，在 Agent 中開啟這個專案，試試[計時器廣告範例](#motion-graphics)。
 
-```text
-請使用 shotflow 閱讀 ./my-product 的程式碼，並參考這支影片（/path/to/ref.mp4 或 YouTube 連結，0:00–0:45）的節奏與動態字卡風格，以 Mode 1B 原生引擎製作一支 16:9 Apple WWDC 風格的繁體中文（台灣中文旁白）產品發表會影片，完成後執行自動品管。
+<details>
+<summary>選用：在終端機驗證範例</summary>
+
+```bash
+node bin/shotflow.mjs render examples/focus --no-tts
+node bin/shotflow.mjs check examples/focus/out/final.mp4 --silent-ok
+open examples/focus/out/final.mp4
 ```
 
-**Track B｜自動擷取產品官網與程式碼製作 SaaS 發表會影片（Mode 1B `capture` + `render`）：**
+應會看到 1080p、24 fps 的無聲影片，品管結果為 `PASS`。
 
-```text
-請使用 shotflow (Mode 1B) 閱讀 ./my-saas 的程式碼，並從 https://myapp.example.com 擷取實際畫面截圖與品牌色票，製作一支 6 段式 16:9 Studio 潔淨風格的繁體中文產品發表會影片（含動態程式碼字卡、與旁白同步的字卡與 BGM 自動避讓），完成後執行 shotflow check 品管。
+</details>
+
+## 本機影片
+
+把引文貼給 Agent 就能開始。若想自行驗證，可展開指令，在專案根目錄執行。請使用新的輸出資料夾，避免覆寫舊作品。
+
+<a id="slideshow"></a>
+
+### 照片短片 · 柴犬逛夜市
+
+[![柴犬逛夜市](demo_modes/walk.jpg)](demo_modes/walk.mp4?raw=true)
+
+> 用 ShotFlow 照片短片範例裡的前三張夜市插畫做一支直式無聲短片，每張兩秒，鏡頭緩慢推拉。
+
+<details>
+<summary>選用：本機渲染指令</summary>
+
+```bash
+mkdir walk
+cp demo_modes/cloud_assets/plates/plate_01a_hd.jpg walk/p01.jpg
+cp demo_modes/cloud_assets/plates/plate_02a_hd.jpg walk/p02.jpg
+cp demo_modes/cloud_assets/plates/plate_03a_hd.jpg walk/p03.jpg
+bash scripts/render_ffmpeg.sh walk 9:16 2
 ```
 
-**Track A｜單檔 Three.js / Canvas 程序化 3D 動畫（Mode 1C）：**
+</details>
 
-```text
-請使用 shotflow (Mode 1C) 規劃並產出一支 5 段式 9:16 工程藍圖風格的 Three.js 3D 解說動畫，包含彈簧物理動態、ffprobe 零重疊語音同步與 -14 LUFS 品管。
+[下載 MP4](demo_modes/walk.mp4?raw=true) · 成片在 `walk/final.mp4`，全長六秒。下載版縮至 540 像素寬。替換三張 JPG 就能換故事。
+
+<a id="motion-graphics"></a>
+
+### 動態圖文 · 專注計時器
+
+[![專注計時器](demo_modes/focus.jpg)](demo_modes/focus.mp4?raw=true)
+
+**先請 Agent 做第一版**
+
+> 用 ShotFlow 的專注計時器範例做一支 8 秒橫式無聲 MP4，保留原本三幕和「Pick one task」按鈕。另存一份專案，等一下我要改版。
+
+**看完後，接著說**
+
+> 原版留著，把按鈕改成「Start 25 minutes」，再輸出一支直式 Shorts。保留原本的節奏，幫我檢查新版。
+
+[原版 MP4](demo_modes/focus.mp4?raw=true) · [改版 MP4](demo_modes/focus-short.mp4?raw=true) · [用終端機重現改版](docs/advanced.zh-TW.md#focus-revision)
+
+<details>
+<summary>選用：本機渲染指令</summary>
+
+```bash
+node bin/shotflow.mjs render examples/focus --no-tts
 ```
 
-**Track A｜簡單創意想法＋純 FFmpeg 本地直出（Mode 1A）：**
+</details>
 
-```text
-請使用 shotflow 製作一支 5 段式的「台北老屋咖啡館」故事短片。
-- 影片比例：9:16 直式
-- 視覺風格：溫暖手繪插畫風格、柔光膠片質感
-- 生成模式：1A（本地純 FFmpeg 圖片運鏡 + TTS 配音 + 字幕直出）
-- 語言：繁體中文（台灣中文旁白）
+<a id="creative-animation"></a>
+
+### 創意動畫 · 日出手沖咖啡
+
+[![日出手沖咖啡](demo_modes/coffee.jpg)](demo_modes/coffee.mp4?raw=true)
+
+> 用 ShotFlow 畫一支直式手沖咖啡動畫。晨光裡，咖啡豆落入手搖磨豆機，細口壺繞圈注水，最後讓冒著熱氣的笑臉杯眨眨眼。用復古孔版印刷風，搭配英文字幕和配樂，不加旁白，直接渲染。
+
+<details>
+<summary>選用：本機渲染指令</summary>
+
+```bash
+node bin/shotflow.mjs style-gallery --render --from-spec examples/coffee.json --scene examples/coffee.js --style riso --aspect 9:16 --out coffee --no-tts
 ```
 
-**Track A｜純 2D Canvas 手繪風格知識短片（Mode 1C，4:5 社群貼文，可切換多畫風）：**
+</details>
 
-```text
-請使用 shotflow (Mode 1C, 2D Canvas) 製作一支 4 段式 4:5 Instagram 解說短片《為什麼 92°C 手沖咖啡更甘甜》：
-- 視覺風格：日系水彩鉛筆（pencil-watercolour），右側選單可即時切換孔版印刷（riso）、淡彩鋼筆（ink-line-wash）與繪本粉彩
-- 品質要求：每段至少 12 個層次元素、漸進式鉛筆打底到水彩暈染、含安全框檢查
-- 語言：繁體中文（台灣中文旁白）
+[下載 MP4](demo_modes/coffee.mp4?raw=true) · [插畫原始碼](examples/coffee.js) · 在 `coffee/index.html` 拖曳時間軸，或播放 `coffee/out/final.mp4`。
+
+<a id="blender-3d"></a>
+
+### 立體展示 · Solstice 橘釉咖啡杯
+
+[![Solstice 橘釉咖啡杯](demo_modes/mug.jpg)](demo_modes/mug.mp4?raw=true)
+
+> 用 ShotFlow 和 Blender 建立帶象牙色杯緣的Solstice 橘釉咖啡杯，在攝影棚燈光下緩慢橫移推近，讓杯把留在右側。先檢查橫式草稿，再用 Eevee 輸出正式版 MP4。
+
+<details>
+<summary>選用：本機渲染指令</summary>
+
+```bash
+node bin/shotflow.mjs blender init mug --from-spec examples/mug/beats.json --size 16:9 --fps 24 --no-tts
+python3 examples/mug/customize.py mug
+node bin/shotflow.mjs blender render mug --draft --no-captions
+node bin/shotflow.mjs blender render mug --final --eevee --samples 32 --no-captions
 ```
 
-**Track C｜拆解參考短影音節奏並套用到全新主題（Mode 1B / 1C）：**
+</details>
 
-```text
-請使用 shotflow Track C 分析這支 30 秒短影音（https://www.youtube.com/watch?v=example，0:00–0:30）的開場鉤子與剪輯節奏，並將同樣的節奏結構套用到 ./keycraft 機械鍵盤專案，產出一支 9:16 直式 Mode 1B（midnight 深色主題、繁體中文旁白）新品短片。
-```
+[下載 MP4](demo_modes/mug.mp4?raw=true) · 需安裝 Blender 與 Python 3。[模型腳本](examples/mug/solstice.py)會把預設球體換成陶杯。查看 `mug/out/final.mp4` 和 `mug/out/final_qc.json`。
 
-**Track A｜Google Flow Gemini Agent 九宮格批次工作流（Mode 5）：**
+## Google Flow 提示詞包
 
-```text
-請使用 shotflow 規劃一支 9 段式的日系療癒品牌形象動畫《慢一點，也沒關係》，主角是戴著鼠尾草綠領巾的赤柴 Haru。
-- 影片比例：9:16 直式
-- 視覺風格：日系手繪水彩動畫電影風格、柔和鉛筆線條、溫暖低飽和色彩
-- 生成模式：5（Google Flow Gemini Agent 批次工作流）
-- 語言：繁體中文（台灣中文旁白）
-```
+同一隻柴犬、同一座夜市，差別在於你想控制哪些畫面。下方展示的是提示詞與素材，尚未生成雲端影片。下載專案後可在瀏覽器開啟 HTML 複製提示詞，首幀與尾幀可直接使用[隨附插畫](demo_modes/cloud_assets/plates/)。到 [Flow](https://flow.google.com/) 生成影片可能消耗點數。
 
-## Mode 1B 專案檔（`video.json` 與 `scenes.json`）
+<a id="text-to-video"></a>
 
-`shotflow init` 會寫出這兩個檔案；改完之後執行 `shotflow render`。
+### 文字生影片 · 純文字起步
 
-**`video.json`**（一個物件）：`title`（片名）、`look`（外觀：`midnight` | `studio` | `editorial` | `blueprint`）、`size`（比例：`16:9` | `9:16` | `4:5` | `1:1`）、`fps`（預設 30）、`voice`（旁白聲音，預設依語言選 edge-tts 的神經語音；沒有指定聲音就不要改）、`pace`（語速，預設 1.0，數字越小越慢）、`captions`（燒進畫面的字幕：`"subtle"` 小、`"bold"` 中、`"large"` 大；不寫就沒有字幕）、`bgm`（背景音樂檔路徑；不寫則使用 `assets/bgm.*`）、`bgmVolume`（音樂音量，預設 0.16）、`googleFonts`（線上字型名稱）。
+> 用 ShotFlow 寫五段直式 Flow 影片提示詞。紅柴犬 Haru 戴鼠尾草綠領巾逛台灣夜市，水彩風、無字，不提供圖片。
 
-**`scenes.json`**（場景清單，依序播放）。每個場景可用的欄位：
+先用 `v01` 試拍燈籠下推近 Haru 的鏡頭，再依序使用到 `v05`。
 
-| 欄位 | 說明 |
-|---|---|
-| `id` | 場景名稱，不可重複（英數字、`_`、`-`）；不寫則為 `scene_NN`。 |
-| `layout` | 版面：`hero`、`feature`、`code`、`bento` 或 `cta`（見下表）。 |
-| `headline` | 場景標題（所有版面都有）。 |
-| `narration` | 旁白文字。唸完需要多久，場景就多長。 |
-| `durationSec` | 場景秒數，**只在沒有旁白時**（或使用 `--no-tts`）才有作用。 |
-| `sfx` | 切入場景時的音效：`pop`、`chime` 或 `whoosh`。 |
-| `hud` | 右上角的小讀數，沒有需要就不要加。`scene-counter` 顯示目前是第幾個場景（「2 / 5」），任何主題都適用。其餘四種顯示的是製作過程的讀數，只適合「影片是怎麼做出來的」這類主題：`frame-counter`（FRAME 0123 / 0400）、`stitch-line`（42 stitches）、`tape-measure`（1.2s / 4.0s）、`beat-pulse`（LIVE BEAT）。 |
-| `transition` | 場景結尾的轉場：`diagonal`、`iris`，其他值為由左到右擦除。不寫就是直接切換。 |
-| `visualGag` | `diagonal-tilt` 讓畫面傾斜；其他值保留未用。 |
-| `icon` | 標題上方的 [Lucide](https://lucide.dev/icons) 圖示名稱（`hero`、`cta`）。 |
-| `formula` | LaTeX 公式，以 KaTeX 畫在標題下方（`hero`、`feature`）。 |
-| `sketch` | `true` 會加上 Rough.js 手繪線條。 |
+[預覽](demo_modes/mode_2_preview.jpg) · [完整 HTML 提示詞](demo_modes/mode_2_showcase.html)
 
-各版面另外可用的欄位：
+<a id="image-to-video"></a>
 
-| 版面 | 欄位 |
-|---|---|
-| `hero` | `badge`（標題上方的小標籤）、`subheadline`（副標題）。 |
-| `feature` | `bullets`：字串清單，或 `{ "text", "icon", "triggerWord" }`；`imagePath`：條列旁邊的圖片（相對於專案資料夾的路徑，從場景第一格就顯示）。 |
-| `code` | `windowTitle`（視窗標題）；`codeLines`：`{ "text", "triggerWord" }` 清單（行首空白會保留）。 |
-| `bento` | `cards`：`{ "title", "body", "icon", "triggerWord" }` 清單（最多放得下六張）。 |
-| `cta` | `subheadline`、`ctaPill`（按鈕文字）。 |
+### 指定首幀 · 固定第一張畫面
 
-`triggerWord` 是**旁白裡會唸到的一個詞**：旁白唸到它時，該項目才出現。沒有寫的話，項目會依序平均出現。渲染時若遇到不認得的欄位、不存在的音效或圖示、找不到的圖片，或旁白沒有唸到的 `triggerWord`，會印出 `[warn]`；交付前請先修正。
+> 用 ShotFlow 替五張 Haru 逛夜市的水彩圖各寫一段直式 Flow 提示詞。第一鏡從巷口圖開始，讓柴犬抬起前腳打招呼。
 
-## 專案結構
+把[巷口圖](demo_modes/cloud_assets/plates/plate_01a_hd.jpg)設為首幀 `p01`，搭配 `v01`。其餘四組依相同方式操作。
 
-```text
-shotflow/
-├── package.json
-├── README.md                    # 英文預設說明文件
-├── README.zh-TW.md              # 繁體中文說明文件
-├── SKILL.md                     # AI Agent 執行規範與品質閘門
-├── bin/
-│   └── shotflow.mjs             # 原生 CLI（執行 `node bin/shotflow.mjs --help` 查看所有指令）
-├── engine/
-│   ├── presets.mjs              # 影片格式、視覺預設與安全框
-│   ├── tts.mjs                  # 旁白：預設 edge-tts 神經語音（連網），--offline 或連不上時用本機 piper high voice，最後才是 macOS say；字幕 + SRT
-│   ├── capture.mjs              # Playwright 網站截圖與品牌色票擷取
-│   ├── renderer.mjs             # 無頭 Chromium 影格渲染 + DOM 溢位檢查 + FFmpeg 混音
-│   ├── layers.mjs               # 通用 2.5D RGBA 分層去背、方向性補洞、回疊品管與 60fps 視差渲染
-│   ├── blender.mjs              # Mode 1D 無頭 Blender（bpy）專案產生器、Eevee/Cycles GPU-CPU 回退渲染與 GLB 匯出
-│   ├── check.mjs                # 自動品管（黑屏/凍結幀、-14 LUFS、4×3 總覽圖）
-│   └── styles/
-│       ├── index.mjs            # 35 種 2D Canvas 手繪風格配方
-│       └── scene3d.mjs          # 10 種 3D 原生 Three.js 風格設定（STYLES_3D）
-├── scripts/
-│   ├── setup.sh                 # 跨平台相依套件檢查與安裝
-│   ├── segment_plates.swift     # 通用 macOS Vision 前景實例去背工具（--split-instances）
-│   ├── analyze_ref_video.py     # Track C 參考影片影格與字幕分析
-│   ├── render_ffmpeg.sh         # Mode 1A 純 FFmpeg 4 倍超取樣運鏡渲染器
-│   └── render_subtitles.swift   # macOS CoreGraphics 比例字幕與品牌詞高亮
-└── test/
-    └── *.test.mjs               # Node.js 內建測試套件（npm test；含以 ffprobe/FFmpeg 驗證的短片渲染測試）
-```
+[預覽](demo_modes/mode_3_preview.jpg) · [完整 HTML 提示詞](demo_modes/mode_3_showcase.html)
+
+<a id="frames-to-video"></a>
+
+### 指定首尾幀 · 指定起點和終點
+
+> 用 ShotFlow 規劃 Haru 逛夜市的五個直式 Flow 鏡頭。每鏡固定開頭和結尾兩張圖，描述中間運鏡。
+
+將[起始圖](demo_modes/cloud_assets/plates/plate_01a_hd.jpg)和[結束圖](demo_modes/cloud_assets/plates/plate_01b_hd.jpg)設為 `p01-1`、`p01-2`，再貼上 `v01`。五鏡共十張圖。
+
+[預覽](demo_modes/mode_4_preview.jpg) · [完整 HTML 提示詞](demo_modes/mode_4_showcase.html)
+
+<a id="storyboard-batch"></a>
+
+### 批次分鏡 · 九格分鏡先試一鏡
+
+> 用 ShotFlow 把 Haru 逛夜市的九宮格拆成九個直式鏡頭，準備 Gemini Agent 指令，第一鏡試做後停下來讓我確認。
+
+附上[九宮格](demo_modes/cloud_assets/storyboard_grid.jpg)。確認 `Shot_01` 的領巾顏色與構圖，再核准 `Shot_02` 到 `Shot_09`。
+
+[預覽](demo_modes/mode_5_preview.jpg) · [完整 HTML 提示詞](demo_modes/mode_5_showcase.html)
+
+## 只需要前期素材？
+
+| 需求 | 提示詞 | 預期產出 |
+|---|---|---|
+| 角色三視圖 | 用 ShotFlow 寫出紅狐小皮的三視圖提示詞，白耳尖、綠圍巾，背景用中性色。 | 正面、側面、背面三組提示詞，都保留相同毛色與圍巾。 |
+| 素材命名 | 用 ShotFlow 幫指定首尾幀的兩個鏡頭命名，每鏡有首幀、尾幀與影片，只列檔名。 | 第一鏡為 `p01-1.png`、`p01-2.png`、`v01.mp4`，第二鏡改用 `02`。 |
+
+## 哪些功能會連網？
+
+本機渲染預設使用 `edge-tts`，會把旁白文字送到 Microsoft。專案若指定 Google Fonts，也可能下載字型。需要離線渲染時，請 Agent 使用 `shotflow render --offline`，搭配本機語音或加上 `--no-tts` 製作無聲版。
+
+安裝環境和語音時會下載套件與模型。`capture` 和 `record` 會開啟指定網站。提供參考影片網址時，`yt-dlp` 會下載影片與字幕，改用本機檔案即可省去這一步。[詳細連網說明](docs/advanced.zh-TW.md#network-use)
+
+[進階安裝、平台需求、CLI 用法與舊版名稱對照](docs/advanced.zh-TW.md) · [SKILL.md](SKILL.md)
