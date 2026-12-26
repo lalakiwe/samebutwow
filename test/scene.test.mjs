@@ -353,7 +353,7 @@ test("T10-8-1: captions can be asked for large, and every mode's burned-in capti
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
-  const skill = fs.readFileSync(path.join(import.meta.dirname, "..", "SKILL.md"), "utf8");
+  const skill = fs.readFileSync(path.join(import.meta.dirname, "..", "references", "motion-graphics.md"), "utf8");
   assert.match(skill, /"large"[^\n]*6\.6%/);
 });
 

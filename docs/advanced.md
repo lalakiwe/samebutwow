@@ -296,7 +296,7 @@ Use shotflow to plan a 9-segment healing brand animation about a Shiba Inu strol
 
 Run `node bin/shotflow.mjs --help` for the full command list, including `record`, `music`, `beats`, `layers`, `parallax` and `blender`.
 
-- [SKILL.md](../SKILL.md) guides the agent. [bin/shotflow.mjs](../bin/shotflow.mjs) dispatches CLI commands.
+- [SKILL.md](../SKILL.md) holds routing and shared rules. The agent loads individual workflows from [references/](../references/). [bin/shotflow.mjs](../bin/shotflow.mjs) dispatches CLI commands.
 - [engine/](../engine/) handles project validation, layout, audio, rendering and QC. See [procedural styles](../engine/styles/) and the [Mode 1C scene API](../engine/mode1c/).
 - [scripts/](../scripts/) includes setup, agent installation, Mode 1A rendering and reference analysis.
 - [examples/](../examples/) contains editable inputs. [demo_modes/](../demo_modes/) contains finished samples and Flow showcases.

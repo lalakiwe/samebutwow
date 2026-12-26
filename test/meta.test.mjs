@@ -8,6 +8,24 @@ import { IS_WIN, POSIX_SKIP } from "./helpers.mjs";
 const ROOT = path.resolve(import.meta.dirname, "..");
 const CLI = path.join(ROOT, "bin", "shotflow.mjs");
 
+const guides = path.join(ROOT, "references");
+const guideFiles = fs.readdirSync(guides).filter((file) => file.endsWith(".md"));
+const readGuide = (name) => fs.readFileSync(path.join(guides, name + ".md"), "utf8");
+
+test("The skill routes to every bundled guide without loading unrelated workflows", () => {
+  const core = fs.readFileSync(path.join(ROOT, "SKILL.md"), "utf8");
+  const links = [...core.matchAll(/\(references\/([a-z0-9-]+\.md)\)/g)].map((match) => match[1]);
+  assert.deepEqual([...new Set(links)].sort(), [...guideFiles].sort());
+  for (const name of ["slideshow", "motion-graphics", "creative-animation", "blender-3d", "flow-prompts",
+    "repo-ingestion", "reference-analysis", "turnaround-and-naming", "series", "parallax", "tools"]) {
+    assert.ok(links.includes(name + ".md"), name);
+  }
+  assert.doesNotMatch(core, /## Mode 1B Project Reference|def configure_render|## Built-In CLI/);
+  const flow = readGuide("flow-prompts");
+  for (const mode of [2, 3, 4, 5]) assert.ok(flow.includes(`**Mode ${mode} (`));
+  assert.match(readGuide("turnaround-and-naming"), /p02-2\.png/);
+});
+
 test("DX-1: lint script exists, passes, and CI runs lint + split tests covering every file", () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
   assert.ok(pkg.scripts?.lint, "package.json must define a lint script");
@@ -165,8 +183,11 @@ test("DX-4: the copied agent skill contains a working CLI", { skip: POSIX_SKIP }
   try {
     execFileSync("bash", [path.join(ROOT, "scripts", "install_agents.sh"), "--agents", "claude", "--no-deps"], { env: { ...process.env, HOME: home }, stdio: "pipe" });
     const dest = path.join(home, ".claude", "skills", "shotflow");
-    for (const f of ["SKILL.md", "package.json", "package-lock.json", "bin/shotflow.mjs", "engine/renderer.mjs", "scripts/render_ffmpeg.sh"]) {
+    for (const f of ["SKILL.md", "LICENSE", "NOTICE", "examples/focus/scenes.json", "package.json", "package-lock.json", "bin/shotflow.mjs", "engine/renderer.mjs", "scripts/render_ffmpeg.sh"]) {
       assert.ok(fs.existsSync(path.join(dest, f)), `installed skill is missing ${f}`);
+    }
+    for (const file of guideFiles) {
+      assert.deepEqual(fs.readFileSync(path.join(dest, "references", file)), fs.readFileSync(path.join(guides, file)));
     }
     const help = execFileSync(process.execPath, [path.join(dest, "bin", "shotflow.mjs"), "--help"], { encoding: "utf8" });
     assert.match(help, /shotflow render/);
@@ -238,7 +259,7 @@ test("T7A-7-1 / T7B-7-5 / T2-7-5: the skill states the timing each renderer real
 
 test("T7B-7-1 / FU-6-10: every scene key is documented, and unknown keys, effects and missing pictures are reported", async () => {
   const { SCENE_KEYS, SFX_NAMES, sceneWarnings, normalizeScenes } = await import("../engine/project.mjs");
-  for (const doc of ["SKILL.md", "docs/advanced.md"]) {
+  for (const doc of ["references/motion-graphics.md", "docs/advanced.md"]) {
     const text = fs.readFileSync(path.join(ROOT, doc), "utf8");
     for (const key of SCENE_KEYS.filter((k) => k !== "targetDurationSec")) assert.ok(text.includes(`\`${key}\``), `${doc} does not document scene key '${key}'`);
     for (const name of [...SFX_NAMES, "frame-counter", "stitch-line", "tape-measure", "beat-pulse", "diagonal", "iris"]) assert.ok(text.includes(`\`${name}\``), `${doc} does not list '${name}'`);
@@ -279,16 +300,15 @@ test("FU-8-6 / T8-8-9: a production read-out hud, an unknown hud and an unknown 
   ]);
   const html = await buildSceneHtml(scenes[2], LOOKS.studio, SIZES["16:9"], 1.0, 2.0, [], ROOT, { fps: 24, sceneNumber: 3, sceneTotal: 4 });
   assert.match(html, /<div class="sf-hud">3 \/ 4<\/div>/);
-  for (const doc of ["SKILL.md", "docs/advanced.md"]) {
+  for (const doc of ["references/motion-graphics.md", "docs/advanced.md"]) {
     const text = fs.readFileSync(path.join(ROOT, doc), "utf8");
     assert.match(text, /`scene-counter` prints the scene's place \("2 \/ 5"\) and suits any subject/, doc);
   }
-  assert.doesNotMatch(fs.readFileSync(path.join(ROOT, "SKILL.md"), "utf8"), /progress HUD ticker/);
+  assert.doesNotMatch(readGuide("motion-graphics"), /progress HUD ticker/);
 });
 
-test("T6-7-1: SKILL.md has a Mode 1D procedure that matches the commands", () => {
-  const skill = fs.readFileSync(path.join(ROOT, "SKILL.md"), "utf8");
-  const section = skill.slice(skill.indexOf("- **Mode 1D (Blender 3D"), skill.indexOf("- **Mode 2 (Google Flow"));
+test("T6-7-1: The Blender guide has a Mode 1D procedure that matches the commands", () => {
+  const section = readGuide("blender-3d");
   assert.ok(section.length > 1500, "Mode 1D has its own procedure in Step 2");
   for (const piece of ["blender init", "--stills", "--draft", "--final", "--samples", "--scale", "build_beat_geometry()", "add_text()", "word_time(", "subtitles.srt", "placeholder", "narrationStartSec"]) {
     assert.ok(section.includes(piece), `the Mode 1D procedure does not mention ${piece}`);
@@ -297,13 +317,12 @@ test("T6-7-1: SKILL.md has a Mode 1D procedure that matches the commands", () =>
   for (const flag of ["--stills", "--samples", "--scale", "--no-captions"]) assert.ok(help.includes(flag), `--help lacks ${flag}`);
 });
 
-test("T2-7-2: SKILL.md sends 2D Mode 1C work through the built-in player and a scene file", () => {
-  const skill = fs.readFileSync(path.join(ROOT, "SKILL.md"), "utf8");
-  const section = skill.slice(skill.indexOf("- **Mode 1C (Procedural Code Video"), skill.indexOf("- **Hybrid Local Code + Google Flow"));
+test("T2-7-2: The creative animation guide sends 2D Mode 1C work through the built-in player and a scene file", () => {
+  const section = readGuide("creative-animation");
   for (const piece of ["--new-scene", "--scene", "--styles", "drawBeat(ctx, s)", "Do not hand-write a player", "fewer than 12 elements", "Three.js / WebGL 3D scenes"]) {
     assert.ok(section.includes(piece), `the Mode 1C section does not mention ${piece}`);
   }
-  assert.ok(!/Always generate `index\.html` as a \*\*standalone React 18/.test(skill), "React is no longer required");
+  assert.ok(!/Always generate `index\.html` as a \*\*standalone React 18/.test(section), "React is no longer required");
   const template = fs.readFileSync(path.join(ROOT, "engine", "mode1c", "scene_template.js"), "utf8");
   const api = fs.readFileSync(path.join(ROOT, "engine", "mode1c", "scene_api.js"), "utf8");
   for (const helper of ["reveal", "said", "drift", "enter", "stroke", "wash", "shape", "ellipse", "circle", "rect", "text"]) {
@@ -316,14 +335,13 @@ test("T2-7-2: SKILL.md sends 2D Mode 1C work through the built-in player and a s
 
 test("TR-7-2: the Mode 1D instructions say how to make a heavy title without filling in Chinese characters", async () => {
   const { initBlenderProject } = await import("../engine/blender.mjs");
-  const skill = fs.readFileSync(path.join(ROOT, "SKILL.md"), "utf8");
-  const section = skill.slice(skill.indexOf("- **Mode 1D (Blender 3D"), skill.indexOf("- **Mode 2 (Google Flow"));
+  const section = readGuide("blender-3d");
   const dir = fs.mkdtempSync(path.join((await import("node:os")).tmpdir(), "shotflow-meta-1d-"));
   try {
     initBlenderProject(dir, { size: "9:16", fps: 24, title: "T", noTts: true, offline: true, beats: [{ title: "One", narration: "One." }] });
     const script = fs.readFileSync(path.join(dir, "scene_builder.py"), "utf8");
     const header = script.slice(0, script.indexOf("import argparse"));
-    for (const [where, text] of [["SKILL.md Mode 1D", section], ["scene_builder.py header", header]]) {
+    for (const [where, text] of [["Blender 3D reference", section], ["scene_builder.py header", header]]) {
       assert.ok(text.includes('weight="bold"'), `${where} does not name add_text(..., weight="bold")`);
       assert.match(text, /(never|do not|don't)[^.]*\boffset\b/i, `${where} does not warn against thickening text with the curve offset`);
       assert.match(text, /\[warn\]/, `${where} does not say what a [warn] line from the render means`);
@@ -336,10 +354,9 @@ test("TR-7-2: the Mode 1D instructions say how to make a heavy title without fil
 
 test("FU-7-5: SKILL.md says how to plan a request for more than one video so the set belongs together", () => {
   const skill = fs.readFileSync(path.join(ROOT, "SKILL.md"), "utf8");
-  const start = skill.indexOf("## Requests for More Than One Video");
-  assert.ok(start > 0, "SKILL.md has a section for requests that ask for several videos");
-  assert.ok(start > skill.indexOf("## Parameter Check & Defaults") && start < skill.indexOf("## Steps"), "the section comes before the steps, with the other decisions made up front");
-  const section = skill.slice(start, skill.indexOf("\n## ", start + 5));
+  const start = skill.indexOf("references/series.md");
+  assert.ok(start > 0 && start < skill.indexOf("## Steps"), "route to the series plan before production");
+  const section = readGuide("series");
   // One written plan, made before any video, that every video (and every assistant working on the set) follows.
   assert.match(section, /series\.md/);
   assert.match(section, /before (making|you make|rendering|starting) (any|the first)/i);
@@ -364,8 +381,7 @@ test("FU-7-5: SKILL.md says how to plan a request for more than one video so the
 });
 
 test("FU-7-4 / TR-7-6: the Mode 1D final step keeps the project's frame size and makes no unmeasured speed promises", () => {
-  const skill = fs.readFileSync(path.join(ROOT, "SKILL.md"), "utf8");
-  const section = skill.slice(skill.indexOf("- **Mode 1D (Blender 3D"), skill.indexOf("- **Mode 2 (Google Flow"));
+  const section = readGuide("blender-3d");
   const final = section.slice(section.indexOf("**Final.**"), section.indexOf("**QC.**"));
   assert.ok(final.length > 300, "the procedure has a Final step");
   assert.doesNotMatch(final, /several times over/, "the step no longer promises that fewer samples cut the time several times over");
@@ -378,7 +394,7 @@ test("FU-7-4 / TR-7-6: the Mode 1D final step keeps the project's frame size and
 });
 
 test("T4-7-3 / TR-7-9: the Mode 1C hand-mix recipe masters with 'shotflow master', not one-pass loudnorm", () => {
-  const skill = fs.readFileSync(path.join(ROOT, "SKILL.md"), "utf8");
+  const skill = readGuide("creative-animation") + "\n" + readGuide("tools");
   assert.doesNotMatch(skill, /amix`[^\n]*loudnorm=I=-14/, "the recipe no longer chains loudnorm after amix");
   assert.match(skill, /shotflow master <audio-or-video>/);
   const recipe = skill.slice(skill.indexOf("pass the exact computed `adelay` values"));
@@ -395,7 +411,7 @@ test("TR-7-15: the Chinese guide does not promise word-by-word sync that the spe
 });
 
 test("T7L-8-1 / T7L-8-2 / T7L-8-3 / T3-8-6 / T3-8-7 / T3-8-9 / T8-8-6: the skill and the tools no longer contradict the voice, language and model rules, and name Mode 1D", () => {
-  const skill = fs.readFileSync(path.join(ROOT, "SKILL.md"), "utf8");
+  const skill = [fs.readFileSync(path.join(ROOT, "SKILL.md"), "utf8"), ...guideFiles.map((file) => fs.readFileSync(path.join(guides, file), "utf8"))].join("\n");
   assert.doesNotMatch(skill, /falls back to edge-tts \(Chinese/);
   assert.doesNotMatch(skill, /Always confirm target language; default to \*\*English\*\*/);
   assert.doesNotMatch(skill, /\*\*Always ask\*\* the user to confirm which model/);
@@ -405,8 +421,8 @@ test("T7L-8-1 / T7L-8-2 / T7L-8-3 / T3-8-6 / T3-8-7 / T3-8-9 / T8-8-6: the skill
   assert.match(skill, /edge-tts returns a time for every word \(`word`\), in English and in Chinese/);
   assert.match(skill, /warm-soul/, "all 21 music styles are listed");
   // Step numbers inside the Mode 1B and Mode 1C procedures do not repeat.
-  for (const [from, to] of [["- **Mode 1B (ShotFlow Native Slide Engine)**", "- **Mode 1C (Procedural Code Video"], ["- **Mode 1C (Procedural Code Video", "- **Mode 1D (Blender 3D"]]) {
-    const block = skill.slice(skill.indexOf(from), skill.indexOf(to));
+  for (const from of ["motion-graphics", "creative-animation"]) {
+    const block = readGuide(from);
     const numbers = [...block.matchAll(/^  (\d+)\. /gm)].map((m) => m[1]);
     assert.ok(numbers.length >= 4 && new Set(numbers).size === numbers.length, `${from}: steps ${numbers.join(", ")}`);
   }
@@ -425,11 +441,10 @@ test("T7L-8-1 / T7L-8-2 / T7L-8-3 / T3-8-6 / T3-8-7 / T3-8-9 / T8-8-6: the skill
 });
 
 test("FU-8-9 / FU-8-10: the skill documents per-picture moves for Mode 1A, and an every-mode set includes the prompt packs of the modes that cannot render here", () => {
-  const skill = fs.readFileSync(path.join(ROOT, "SKILL.md"), "utf8");
-  const section = skill.slice(skill.indexOf("- **Mode 1A (Local Pure FFmpeg"), skill.indexOf("- **Mode 1B (ShotFlow Native Slide Engine)"));
+  const section = readGuide("slideshow");
   assert.match(section, /SHOTFLOW_MOVES=in,hold,left/);
   assert.match(section, /`auto`, `in`, `out`, `right`, `left`, `up`, `down`, `hold`/);
-  const set = skill.slice(skill.indexOf("## Requests for More Than One Video"), skill.indexOf("## Narration Voice Policy"));
+  const set = readGuide("series");
   assert.match(set, /write the prompt pack of each of those modes as part of the set/);
   assert.doesNotMatch(set, /deliver their prompt packs if the user wants them/);
   assert.match(fs.readFileSync(path.join(ROOT, "scripts", "render_ffmpeg.sh"), "utf8"), /SHOTFLOW_MOVES/);
@@ -448,8 +463,7 @@ test("FU-8-11: the Chinese guide has the video.json and scenes.json reference a 
 });
 
 test("T13-8-1 / T7A-8-1: the Mode 1A steps document the dissolve option, the moves, and where to keep content", () => {
-  const skill = fs.readFileSync(path.join(ROOT, "SKILL.md"), "utf8");
-  const section = skill.slice(skill.indexOf("- **Mode 1A (Local Pure FFmpeg"), skill.indexOf("- **Mode 1B (ShotFlow Native Slide Engine)"));
+  const section = readGuide("slideshow");
   assert.match(section, /SHOTFLOW_TRANSITION=dissolve/);
   assert.match(section, /fades? (the last frames |out )/i);
   assert.match(section, /zoom in, zoom out, pan right, pan left/);
@@ -462,15 +476,15 @@ test("T7L-8-2 / T7L-8-4 / T12-8-1 / T1-8-6: the skill names Mode 1D among the lo
   const skill = fs.readFileSync(path.join(ROOT, "SKILL.md"), "utf8");
   assert.match(skill.split("\n").slice(0, 6).join("\n"), /1A\/1B\/1C\/1D for local MP4 output/);
   assert.doesNotMatch(skill.split("\n").slice(0, 6).join("\n"), /defaults to English/);
-  const set = skill.slice(skill.indexOf("## Requests for More Than One Video"), skill.indexOf("## Narration Voice Policy"));
+  const set = readGuide("series");
   for (const piece of ["Mode 1A", "Mode 1B", "Mode 1C", "Mode 1D", "--res 1080", "--fps 30", "always 30 fps", "#f8fafc", "#2563eb", "lofi", "sfx"]) {
     assert.ok(set.includes(piece), `the set section does not give: ${piece}`);
   }
   // The hex colours quoted for the looks are the engine's.
   const { LOOKS } = await import("../engine/presets.mjs");
   for (const look of Object.values(LOOKS)) for (const key of ["bg", "text", "accent"]) assert.ok(set.includes(look[key]), `${look.name || "look"} ${key} ${look[key]} is not in the skill`);
-  assert.match(skill, /`"camera"` on each scene in `layers\.json`[^\n]*--rebuild/);
-  assert.match(skill, /--default-sec/);
+  assert.match(readGuide("parallax"), /`"camera"` on each scene in `layers\.json`[^\n]*--rebuild/);
+  assert.match(readGuide("slideshow"), /--default-sec/);
   const help = execFileSync(process.execPath, [CLI, "--help"], { encoding: "utf8" });
   assert.match(help, /shotflow parallax <dir>[^\n]*\[--rebuild\]/);
   assert.match(help, /shotflow style-gallery[^\n]*\[--res 720\|1080\][^\n]*\[--pace/);

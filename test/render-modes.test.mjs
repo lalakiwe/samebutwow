@@ -494,7 +494,7 @@ test("T5-7-3: 'shotflow layers' splits one image into two real layers by default
     assert.match(five.stderr, /Note: --layers 5 on a single image: only the foreground and the filled background are separate layers; the others are bands cut from the background and do not read as depth\. For more planes give each object its own image with --from-spec\./);
     const help = runCli(["--help"]).stdout;
     assert.match(help, /shotflow layers [^\n]*\[--layers 2\]/);
-    assert.match(fs.readFileSync(path.join(import.meta.dirname, "..", "SKILL.md"), "utf8"), /shotflow layers <image-or-dir> --out <dir> \[--from-spec <spec\.json>\] \[--layers 2\]/);
+    assert.match(fs.readFileSync(path.join(import.meta.dirname, "..", "references", "parallax.md"), "utf8"), /shotflow layers <image-or-dir> --out <dir> \[--from-spec <spec\.json>\] \[--layers 2\]/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

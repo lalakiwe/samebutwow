@@ -3,7 +3,7 @@ set -euo pipefail
 
 # ShotFlow multi-agent skill installer
 # Usage: ./scripts/install_agents.sh [--agents claude,codex,cursor,windsurf,gemini,all] [--link] [--dry-run] [--no-deps]
-# Copy mode installs SKILL.md plus everything the CLI needs (bin/, engine/, scripts/, package files)
+# Copy mode installs SKILL.md plus everything the CLI needs (bin/, engine/, scripts/, references/, package files)
 # and then runs `npm ci --omit=dev` in the destination unless --no-deps is given.
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -79,13 +79,13 @@ for agent in "${AGENT_LIST[@]}"; do
     mkdir -p "$DEST"
     cp "$REPO_DIR/SKILL.md" "$DEST/SKILL.md"
     # bin/ and the package files are required: SKILL.md drives everything through `node bin/shotflow.mjs`.
-    for sub in bin scripts engine examples; do
+    for sub in bin scripts engine examples references; do
       if [[ -d "$REPO_DIR/$sub" ]]; then
         rm -rf "$DEST/$sub"
         cp -R "$REPO_DIR/$sub" "$DEST/$sub"
       fi
     done
-    for file in package.json package-lock.json LICENSE; do
+    for file in package.json package-lock.json LICENSE NOTICE; do
       if [[ -f "$REPO_DIR/$file" ]]; then
         cp "$REPO_DIR/$file" "$DEST/$file"
       fi
