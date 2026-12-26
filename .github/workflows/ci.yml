@@ -25,9 +25,9 @@ jobs:
       - name: Install FFmpeg & shellcheck (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y ffmpeg shellcheck
-      - name: Install FFmpeg & shellcheck (macOS)
+      - name: Install FFmpeg & shellcheck (Intel macOS)
         if: runner.os == 'macOS'
-        run: brew install ffmpeg shellcheck
+        run: bash .github/scripts/install-macos-intel.sh --shellcheck
       - name: Install FFmpeg (Windows)
         if: runner.os == 'Windows'
         run: choco install ffmpeg -y --no-progress
@@ -59,9 +59,12 @@ jobs:
       - name: Install FFmpeg (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y ffmpeg shellcheck
-      - name: Install FFmpeg (macOS)
-        if: runner.os == 'macOS'
-        run: brew install ffmpeg shellcheck
+      - name: Install FFmpeg (Intel macOS)
+        if: runner.os == 'macOS' && runner.arch == 'X64'
+        run: bash .github/scripts/install-macos-intel.sh
+      - name: Install FFmpeg (Apple Silicon)
+        if: runner.os == 'macOS' && runner.arch == 'ARM64'
+        run: brew install ffmpeg
       - name: Install FFmpeg (Windows)
         if: runner.os == 'Windows'
         run: choco install ffmpeg -y --no-progress
