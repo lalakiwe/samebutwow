@@ -1,6 +1,8 @@
 {
-  "title": "Lagoon",
+  "title": "Solstice",
   "beats": [
-    { "id": "cup", "title": "Lagoon", "durationSec": 3, "narration": "" }
+    { "id": "glaze", "title": "Fluted stoneware", "durationSec": 1.75, "narration": "" },
+    { "id": "rosetta", "title": "Rosetta", "durationSec": 1.75, "narration": "" },
+    { "id": "reveal", "title": "Solstice", "durationSec": 3, "narration": "" }
   ]
 }

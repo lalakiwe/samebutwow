@@ -160,44 +160,44 @@ node bin/shotflow.mjs render examples/focus --no-tts
 
 <a id="creative-animation"></a>
 
-### Creative Animation · Coffee in three beats
+### Creative Animation · Sunrise pour-over
 
-[![Coffee in three beats](demo_modes/coffee.jpg)](demo_modes/coffee.mp4?raw=true)
+[![Sunrise pour-over](demo_modes/coffee.jpg)](demo_modes/coffee.mp4?raw=true)
 
-> Use ShotFlow to animate the coffee example as a vertical risograph explainer. Show temperature, bloom and pour with captions and no voice. Render now.
+> Use ShotFlow to animate a sunrise pour-over in a vintage print style. Drop beans into a hand mill, pour from a gooseneck kettle and end on a steaming cup that blinks. Render a vertical MP4 with English captions and music, no narration.
 
 <details>
 <summary>Optional local render command</summary>
 
 ```bash
-node bin/shotflow.mjs style-gallery --render --from-spec examples/story.json --style riso --aspect 9:16 --out coffee --no-tts
+node bin/shotflow.mjs style-gallery --render --from-spec examples/coffee.json --scene examples/coffee.js --style riso --aspect 9:16 --out coffee --no-tts
 ```
 
 </details>
 
-[Download MP4](demo_modes/coffee.mp4?raw=true) · Open `coffee/index.html` to scrub the animation or play `coffee/out/final.mp4`.
+[Download MP4](demo_modes/coffee.mp4?raw=true) · [Scene source](examples/coffee.js) · Open `coffee/index.html` to scrub the animation or play `coffee/out/final.mp4`.
 
 <a id="blender-3d"></a>
 
-### Blender 3D · Lagoon mug
+### Blender 3D · Solstice coffee set
 
-[![Lagoon mug](demo_modes/mug.jpg)](demo_modes/mug.mp4?raw=true)
+[![Solstice coffee set](demo_modes/mug.jpg)](demo_modes/mug.mp4?raw=true)
 
-> Use ShotFlow and Blender to model a teal mug with an ivory rim. Move slowly across the handle side under studio lights. Check a widescreen draft, then render the final MP4 with Eevee.
+> Make an eight-second Blender product film with ShotFlow. Glide across fluted orange glaze and gold trim, rotate above a latte rosetta, then pull back to reveal the cup and saucer against a sunrise arch. Check the draft, then render a widescreen MP4 with Eevee.
 
 <details>
 <summary>Optional local render command</summary>
 
 ```bash
-node bin/shotflow.mjs blender init mug --from-spec examples/mug/beats.json --size 16:9 --no-tts
+node bin/shotflow.mjs blender init mug --from-spec examples/mug/beats.json --size 16:9 --fps 24 --no-tts
 python3 examples/mug/customize.py mug
 node bin/shotflow.mjs blender render mug --draft --no-captions
-node bin/shotflow.mjs blender render mug --final --eevee --no-captions
+node bin/shotflow.mjs blender render mug --final --eevee --samples 32 --no-captions
 ```
 
 </details>
 
-[Download MP4](demo_modes/mug.mp4?raw=true) · Requires Blender and Python 3. The [model script](examples/mug/customize.py) replaces the starter sphere. Inspect `mug/out/final.mp4` and `mug/out/final_qc.json`.
+[Download MP4](demo_modes/mug.mp4?raw=true) · Requires Blender and Python 3. The [model script](examples/mug/solstice.py) replaces the starter sphere. Inspect `mug/out/final.mp4` and `mug/out/final_qc.json`.
 
 ## Google Flow prompt packs
 

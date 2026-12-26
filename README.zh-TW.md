@@ -160,44 +160,44 @@ node bin/shotflow.mjs render examples/focus --no-tts
 
 <a id="creative-animation"></a>
 
-### 創意動畫 · 三步驟手沖咖啡
+### 創意動畫 · 日出手沖咖啡
 
-[![三步驟手沖咖啡](demo_modes/coffee.jpg)](demo_modes/coffee.mp4?raw=true)
+[![日出手沖咖啡](demo_modes/coffee.jpg)](demo_modes/coffee.mp4?raw=true)
 
-> 用 ShotFlow 把手沖咖啡範例畫成直式孔版印刷風動畫，依序展示水溫、悶蒸、注水。保留英文字幕與配樂，不加旁白，直接渲染。
+> 用 ShotFlow 畫一支直式手沖咖啡動畫。晨光裡，咖啡豆落入手搖磨豆機，細口壺繞圈注水，最後讓冒著熱氣的笑臉杯眨眨眼。用復古孔版印刷風，搭配英文字幕和配樂，不加旁白，直接渲染。
 
 <details>
 <summary>選用：本機渲染指令</summary>
 
 ```bash
-node bin/shotflow.mjs style-gallery --render --from-spec examples/story.json --style riso --aspect 9:16 --out coffee --no-tts
+node bin/shotflow.mjs style-gallery --render --from-spec examples/coffee.json --scene examples/coffee.js --style riso --aspect 9:16 --out coffee --no-tts
 ```
 
 </details>
 
-[下載 MP4](demo_modes/coffee.mp4?raw=true) · 在 `coffee/index.html` 拖曳時間軸，或播放 `coffee/out/final.mp4`。
+[下載 MP4](demo_modes/coffee.mp4?raw=true) · [插畫原始碼](examples/coffee.js) · 在 `coffee/index.html` 拖曳時間軸，或播放 `coffee/out/final.mp4`。
 
 <a id="blender-3d"></a>
 
-### 立體展示 · 青釉陶杯
+### 立體展示 · Solstice 橘釉咖啡杯
 
-[![青釉陶杯](demo_modes/mug.jpg)](demo_modes/mug.mp4?raw=true)
+[![Solstice 橘釉咖啡杯](demo_modes/mug.jpg)](demo_modes/mug.mp4?raw=true)
 
-> 用 ShotFlow 和 Blender 建立帶象牙色杯緣的青釉陶杯，在攝影棚燈光下緩慢橫移推近，讓杯把留在右側。先檢查橫式草稿，再用 Eevee 輸出正式版 MP4。
+> 用 ShotFlow 和 Blender 建立帶象牙色杯緣的Solstice 橘釉咖啡杯，在攝影棚燈光下緩慢橫移推近，讓杯把留在右側。先檢查橫式草稿，再用 Eevee 輸出正式版 MP4。
 
 <details>
 <summary>選用：本機渲染指令</summary>
 
 ```bash
-node bin/shotflow.mjs blender init mug --from-spec examples/mug/beats.json --size 16:9 --no-tts
+node bin/shotflow.mjs blender init mug --from-spec examples/mug/beats.json --size 16:9 --fps 24 --no-tts
 python3 examples/mug/customize.py mug
 node bin/shotflow.mjs blender render mug --draft --no-captions
-node bin/shotflow.mjs blender render mug --final --eevee --no-captions
+node bin/shotflow.mjs blender render mug --final --eevee --samples 32 --no-captions
 ```
 
 </details>
 
-[下載 MP4](demo_modes/mug.mp4?raw=true) · 需安裝 Blender 與 Python 3。[模型腳本](examples/mug/customize.py)會把預設球體換成陶杯。查看 `mug/out/final.mp4` 和 `mug/out/final_qc.json`。
+[下載 MP4](demo_modes/mug.mp4?raw=true) · 需安裝 Blender 與 Python 3。[模型腳本](examples/mug/solstice.py)會把預設球體換成陶杯。查看 `mug/out/final.mp4` 和 `mug/out/final_qc.json`。
 
 ## Google Flow 提示詞包
 
