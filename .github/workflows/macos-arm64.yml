@@ -25,7 +25,24 @@ jobs:
           node-version: 20
           cache: npm
       - run: brew install ffmpeg shellcheck
+      - name: Install Blender for Mode 1D
+        run: |
+          brew install --cask blender
+          /Applications/Blender.app/Contents/MacOS/Blender --version
       - run: npm ci
       - run: npx playwright-core install ffmpeg
       - run: npm run lint
-      - run: npm test
+      - name: Run all tests including Blender renders
+        env:
+          SHOTFLOW_TEST_BLENDER: '1'
+          # Hosted Metal exceeded the Cycles deadline. Eevee still exercises the GPU.
+          SHOTFLOW_TEST_CYCLES_CPU: '1'
+        shell: bash
+        run: |
+          set -o pipefail
+          # Keep Blender renders from competing with Chromium and FFmpeg on this VM.
+          node --test --test-concurrency=1 --test-reporter=tap test/*.test.mjs | tee "$RUNNER_TEMP/arm64.tap"
+          if ! grep -Fxq '# skipped 0' "$RUNNER_TEMP/arm64.tap"; then
+            echo "::error::ARM64 validation requires the full suite. Check the TAP output for skipped tests."
+            exit 1
+          fi
