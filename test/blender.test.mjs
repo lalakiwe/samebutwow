@@ -347,11 +347,18 @@ test("FU-7-4 / TR-7-6: a Mode 1D final keeps render data between frames, denoise
     return { run, result: JSON.parse(run.stdout.slice(run.stdout.lastIndexOf("\n{") + 1)), warned: (run.stderr || "").split("\n").filter((line) => line.startsWith("[warn] ")) };
   };
   try {
-    initBlenderProject(dir, { size: "16:9", fps: 12, title: "Final", noTts: true, offline: true, beats: [{ title: "One", narration: "One.", durationSec: 2 }] });
+    const { timelinePath } = initBlenderProject(dir, { size: "16:9", fps: 12, title: "Final", noTts: true, offline: true, beats: [{ title: "One", narration: "One.", durationSec: 2 }] });
+    const cpuOnly = process.env.SHOTFLOW_TEST_CYCLES_CPU === "1";
+    if (cpuOnly) {
+      const timeline = JSON.parse(fs.readFileSync(timelinePath, "utf8"));
+      timeline.gpuBackend = "CPU";
+      fs.writeFileSync(timelinePath, JSON.stringify(timeline));
+    }
 
     // Full-size final stills: the settings are reported, nothing to warn about, and the scene still moves.
     const full = render("--final", "--stills", "0.2,1.6");
     const s = full.result.renderSettings;
+    if (cpuOnly) assert.equal(s.device, "CPU");
     assert.deepEqual([s.mode, s.engine, s.width, s.height, s.percentage, s.samples], ["final", "CYCLES", 1920, 1080, 100, 48], JSON.stringify(s));
     assert.equal(s.persistentData, true, "render data is kept between frames");
     assert.equal(s.denoiseOnGpu, s.device === "GPU", "the denoiser runs on the GPU whenever the render does");
