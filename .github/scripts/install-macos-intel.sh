@@ -4,14 +4,15 @@
 set -euo pipefail
 bin=$(mktemp -d "$RUNNER_TEMP/shotflow-tools.XXXXXX")
 cd "$bin"
-for tool in ffmpeg ffprobe; do
-  curl -fsSL --retry 3 -o "$tool.gz" "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/$tool-darwin-x64.gz"
-done
+curl -fsSL --retry 3 --parallel \
+  -o ffmpeg.zip https://evermeet.cx/ffmpeg/ffmpeg-9.1.zip \
+  -o ffprobe.zip https://evermeet.cx/ffmpeg/ffprobe-9.1.zip
 shasum -a 256 -c - <<'CHECKSUMS'
-929b375c1182d956c51f7ac25e0b2b0411fb01f6f407aa15c9758efeb4242106  ffmpeg.gz
-d4da574d6e2e197bd259b47d69cf262df9e312af24ad960444f6d806d3d4c186  ffprobe.gz
+9962f7b3c01af9ac89673c91df9ef998343a280ac0857c295e2d2a301820598a  ffmpeg.zip
+fe81b028c213d6387a5c6b315692b3ceddcd31eb6dae55bbcae257a862573918  ffprobe.zip
 CHECKSUMS
-gunzip ffmpeg.gz ffprobe.gz
+unzip -q ffmpeg.zip ffmpeg
+unzip -q ffprobe.zip ffprobe
 chmod +x ffmpeg ffprobe
 
 if [[ ${1:-} == --shellcheck ]]; then
