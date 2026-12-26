@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
-import { findBlenderBinary, initBlenderProject } from "../engine/blender.mjs";
+import { blenderTimeoutMs, findBlenderBinary, initBlenderProject } from "../engine/blender.mjs";
 import { CLI, findPythonBin } from "./helpers.mjs";
 
 test("findBlenderBinary returns structured detection result", () => {
@@ -339,8 +339,11 @@ test("TR-7-2: 'shotflow blender render' reports Chinese text with an outline off
 test("FU-7-4 / TR-7-6: a Mode 1D final keeps render data between frames, denoises on the render device, reports its settings, and warns when it is smaller than the project", { skip: !findBlenderBinary().found ? "Blender is not installed" : process.env.SHOTFLOW_TEST_BLENDER !== "1" ? "set SHOTFLOW_TEST_BLENDER=1 to run full Blender render tests" : false }, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shotflow-blender-final-"));
   const render = (...flags) => {
-    const run = spawnSync(process.execPath, [CLI, "blender", "render", dir, ...flags], { encoding: "utf8", timeout: 400000 });
-    assert.equal(run.status, 0, (run.stderr || "").slice(-1200));
+    // Let the CLI time out Blender first, then allow a minute for cleanup and reporting.
+    const timeline = JSON.parse(fs.readFileSync(path.join(dir, "timeline.json"), "utf8"));
+    const timeout = blenderTimeoutMs(timeline, flags.includes("--final") ? "final" : "draft") + 60000;
+    const run = spawnSync(process.execPath, [CLI, "blender", "render", dir, ...flags], { encoding: "utf8", timeout });
+    assert.equal(run.status, 0, [run.error, run.signal, run.stdout?.slice(-1500), run.stderr?.slice(-1200)].filter(Boolean).join("\n"));
     return { run, result: JSON.parse(run.stdout.slice(run.stdout.lastIndexOf("\n{") + 1)), warned: (run.stderr || "").split("\n").filter((line) => line.startsWith("[warn] ")) };
   };
   try {
