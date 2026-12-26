@@ -246,4 +246,10 @@ Attach the [grid](demo_modes/cloud_assets/storyboard_grid.jpg). Review `Shot_01`
 | Character | Use ShotFlow to write a turnaround for Pip, a red fox with white ear tips and a green scarf. Use a neutral background. | Front, side and back prompts repeating the same colors and scarf. |
 | File names | Use ShotFlow to name the first frame, last frame and video for two paired-frame shots. List files only. | `p01-1.png`, `p01-2.png`, `v01.mp4`, then the same pattern for `02`. |
 
+## Network use
+
+Local rendering can still use online services. By default, `edge-tts` sends narration text to Microsoft. Projects that specify Google Fonts can download them during rendering. Ask your agent to use `shotflow render --offline` to skip both, with a local voice or `--no-tts` for silence.
+
+Setup and voice installation download packages and models. The `capture` and `record` commands visit the requested website. Reference URLs use `yt-dlp` to download video and captions. Use a local reference file to avoid that download. [Full network details](docs/advanced.md#network-use)
+
 [Advanced setup, platform requirements, CLI recipes and legacy names](docs/advanced.md) · [SKILL.md](SKILL.md)

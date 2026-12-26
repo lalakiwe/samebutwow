@@ -246,4 +246,10 @@ node bin/shotflow.mjs blender render mug --final --eevee --no-captions
 | 角色三視圖 | 用 ShotFlow 寫出紅狐小皮的三視圖提示詞，白耳尖、綠圍巾，背景用中性色。 | 正面、側面、背面三組提示詞，都保留相同毛色與圍巾。 |
 | 素材命名 | 用 ShotFlow 幫指定首尾幀的兩個鏡頭命名，每鏡有首幀、尾幀與影片，只列檔名。 | 第一鏡為 `p01-1.png`、`p01-2.png`、`v01.mp4`，第二鏡改用 `02`。 |
 
+## 哪些功能會連網？
+
+本機渲染預設使用 `edge-tts`，會把旁白文字送到 Microsoft。專案若指定 Google Fonts，也可能下載字型。需要離線渲染時，請 Agent 使用 `shotflow render --offline`，搭配本機語音或加上 `--no-tts` 製作無聲版。
+
+安裝環境和語音時會下載套件與模型。`capture` 和 `record` 會開啟指定網站。提供參考影片網址時，`yt-dlp` 會下載影片與字幕，改用本機檔案即可省去這一步。[詳細連網說明（英文）](docs/advanced.md#network-use)
+
 [進階安裝、平台需求、CLI 用法與舊版名稱對照](docs/advanced.zh-TW.md) · [SKILL.md](SKILL.md)
