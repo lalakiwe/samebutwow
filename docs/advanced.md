@@ -64,7 +64,23 @@ node bin/shotflow.mjs check focus-short/out/final.mp4 --silent-ok --contact-shee
 - **1D** also needs Blender. The `say` narration fallback is macOS-only across local modes.
 - **2–5** need access to Google Flow for generation. Track C analysis uses Python 3 and FFmpeg, plus yt-dlp for URLs.
 
-> **Windows**: Modes **1B, 1C, 1D**, parallax (with `--mask-dir`), and core CLI commands run natively on Windows (install Node 20+, FFmpeg, and Chrome/Edge, then run `npm install` and `npx playwright-core install ffmpeg`). **Mode 1A** (`scripts/render_ffmpeg.sh`), `scripts/setup.sh`, and `scripts/install_agents.sh` require **WSL2** or **Git Bash**.
+### Windows
+
+Install Git, Node.js 20+, FFmpeg with ffprobe and libx264, and Chrome or Edge. Run these commands in PowerShell. If you already cloned the project, start at `npm ci` in the repository root.
+
+```powershell
+git clone https://github.com/lalakiwe/shotflow.git
+cd shotflow
+npm ci
+npx playwright-core install ffmpeg
+node bin/shotflow.mjs doctor
+node bin/shotflow.mjs render examples/focus --no-tts
+node bin/shotflow.mjs check examples/focus/out/final.mp4 --silent-ok
+```
+
+Motion Graphics, Creative Animation, Blender 3D (with Blender installed) and parallax with `--mask-dir` run natively on Windows. To install the skill, run the [agent setup commands](../README.md#agent) in Git Bash from the repository root. Slideshow, `setup.sh` and `install_agents.sh` require Git Bash or WSL2.
+
+### Bash workflows
 
 ```bash
 # 1. Check and install local dependencies (ffmpeg, piper + its en_US-lessac-high voice, edge-tts, yt-dlp, node, playwright-core)

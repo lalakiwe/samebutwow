@@ -64,7 +64,23 @@ node bin/shotflow.mjs check focus-short/out/final.mp4 --silent-ok --contact-shee
 - **1D** 另需 Blender。各本機模式的備用旁白工具 `say` 僅限 macOS。
 - **2–5** 實際生成影片需要 Google Flow。Track C 分析需要 Python 3 與 FFmpeg，分析網址另需 yt-dlp。
 
-> **Windows 支援**：**Mode 1B、1C、1D**、視差（搭配 `--mask-dir`）與核心 CLI 指令皆可在原生 Windows 執行（安裝 Node 20+、FFmpeg 與 Chrome/Edge 後執行 `npm install` 與 `npx playwright-core install ffmpeg`）。**Mode 1A**（`scripts/render_ffmpeg.sh`）、`scripts/setup.sh` 與 `scripts/install_agents.sh` 需使用 **WSL2** 或 **Git Bash**。
+### Windows
+
+先安裝 Git、Node.js 20 以上版本、FFmpeg（含 ffprobe 和 libx264）及 Chrome 或 Edge。在 PowerShell 執行以下指令。如果已下載專案，直接從專案根目錄執行 `npm ci` 和後續步驟。
+
+```powershell
+git clone https://github.com/lalakiwe/shotflow.git
+cd shotflow
+npm ci
+npx playwright-core install ffmpeg
+node bin/shotflow.mjs doctor
+node bin/shotflow.mjs render examples/focus --no-tts
+node bin/shotflow.mjs check examples/focus/out/final.mp4 --silent-ok
+```
+
+動態圖文、創意動畫、Blender 3D（另裝 Blender）和使用 `--mask-dir` 的視差動畫都能在 Windows 原生執行。要安裝技能，請在專案根目錄用 Git Bash 執行 [Agent 安裝指令](../README.zh-TW.md#agent)。照片短片、`setup.sh` 和 `install_agents.sh` 需要 Git Bash 或 WSL2。
+
+### Bash 工作流程
 
 ```bash
 # 1. 檢查並安裝本地相依套件（ffmpeg、piper 與 en_US-lessac-high 語音、edge-tts、yt-dlp、node、playwright-core）
@@ -94,7 +110,44 @@ node bin/shotflow.mjs blender render ./my-3d --draft
 node bin/shotflow.mjs blender render ./my-3d --final --export-glb
 ```
 
+### 參考影片分析（Track C）
+
+將下方路徑換成自己的檔案。第一行擷取指定片段，第二行限制取樣張數。若改用網址，需另裝 `yt-dlp`。
+
+```bash
+python3 scripts/analyze_ref_video.py ./reference.mp4 --start 0:15 --end 1:00
+python3 scripts/analyze_ref_video.py ./reference.mp4 --max-frames 30
+```
+
+### 照片短片與旁白（Mode 1A）
+
+在 `my_video_project` 放入 `p01.png`、`p02.png` 等圖片，並為每張圖準備對應的 `a01.txt`、`a02.txt` 旁白稿。
+
+```bash
+node bin/shotflow.mjs narrate ./my_video_project
+SHOTFLOW_BRAND_TERMS="YourBrand" ./scripts/render_ffmpeg.sh ./my_video_project 9:16 5
+```
+
+第一行會產生旁白音檔與 `subtitles.srt`。每張圖停留旁白長度加 0.5 秒，沒有旁白時使用最後一個參數指定的 5 秒。可在同一資料夾放入 `bgm.mp3` 或 `bgm.wav`。使用 macOS 字幕工具時，可用 `SHOTFLOW_SUB_FONT_SIZE` 和 `SHOTFLOW_SUB_FONT` 調整字級與字型。
+
+### 自訂手繪動畫（Mode 1C）
+
+先建立範本，編輯 `scene.js` 的 `drawBeat()` 後預覽兩種畫風，再輸出直式影片。預設解析度為 720×1280，加上 `--res 1080` 可輸出 1080×1920。
+
+```bash
+node bin/shotflow.mjs style-gallery --new-scene ./my-1c/scene.js
+node bin/shotflow.mjs style-gallery --from-spec examples/story.json --scene ./my-1c/scene.js --styles riso,mid-century-gouache --out ./my-1c
+node bin/shotflow.mjs style-gallery --render --from-spec examples/story.json --scene ./my-1c/scene.js --style riso --aspect 9:16 --out ./my-1c
+```
+
 ## 進階提示詞範例
+
+**混合式 WebGL 2.5D 短片（Mode 1C）**
+
+> 用 ShotFlow 做五幕直式短片《夜市滷肉飯》。主角是戴鼠尾草綠領巾的紅柴犬 Haru。用暖色水彩和鉛筆線條，畫面不加文字，配繁中旁白。每幕準備兩張高清插畫，用 macOS Vision 分離前景與背景，再用 Three.js 做出景深與揮爪動作。先給我互動預覽和連續動作圖，確認後再輸出 MP4。
+
+**預期產出**　先提供 `index.html` 和連續動作圖，確認後輸出 `out/final.mp4`。
+
 
 **Track A｜通用 2.5D 分層視差動畫（`shotflow layers` + `shotflow parallax`）：**
 
@@ -205,6 +258,23 @@ node bin/shotflow.mjs blender render ./my-3d --final --export-glb
 | `cta` | `subheadline`、`ctaPill`（按鈕文字）。 |
 
 `triggerWord` 是**旁白裡會唸到的一個詞**：旁白唸到它時，該項目才出現。沒有寫的話，項目會依序平均出現。渲染時若遇到不認得的欄位、不存在的音效或圖示、找不到的圖片，或旁白沒有唸到的 `triggerWord`，會印出 `[warn]`；交付前請先修正。
+
+<a id="network-use"></a>
+
+## 連網與離線使用
+
+| 功能 | 連網時傳送或下載的內容 | 如何避免 |
+|---|---|---|
+| 預設旁白 `edge-tts` | 將旁白文字傳送到 Microsoft 線上語音服務 | 使用 `--offline` 搭配本機語音，或用 `--no-tts` 略過旁白 |
+| `setup.sh` 與 `voices install` | 從 Hugging Face 下載 Piper 語音模型 | 事先將模型和對應設定檔放入 `~/.shotflow-cache/piper` |
+| Google Fonts | 下載專案設定的字型樣式表與字型檔 | 渲染時使用 `--offline` 或預先快取字型 |
+| `capture` 和 `record` | 瀏覽器載入指定網站 | 只開啟預計擷取的網站，或使用現有截圖 |
+| 參考影片網址 | `yt-dlp` 下載影片與字幕 | 提供本機影片檔 |
+| 環境安裝 | 下載 npm 套件、Python 工具及 Playwright 所需的 FFmpeg | 在離線工作前先完成安裝 |
+
+線上旁白預設依語言選擇語音，例如繁中使用 `zh-TW-HsiaoChenNeural`。離線時請先用 `node bin/shotflow.mjs voices` 查看可用語音。隨附安裝流程提供的 Piper 模型 `en_US-lessac-high` 適用於英文，macOS 也可使用系統的 `say`。
+
+`shotflow render --offline` 會停用線上字型與線上配音，實際語音與離線設定會記錄在 `out/render.json`。`style-gallery --render` 和 `blender init` 也可用 `--offline` 指定離線配音。這些選項只控制 ShotFlow，使用 AI Agent 時仍需考慮該服務的連線與 token 用量。
 
 ## 專案結構
 

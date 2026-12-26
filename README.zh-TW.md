@@ -2,11 +2,11 @@
 
 > **語言切換**：[English](README.md) | **繁體中文 (Traditional Chinese)**
 
-**想改影片？只要告訴 AI Agent 要改什麼。**
+**本機渲染與自動品管，不消耗 LLM token。**
 
-有了 ShotFlow 專案和素材，換文案、縮短片尾、改成直式，都可以直接跟 Agent 說。Agent 會沿用已確認的素材，修改專案，再用 ShotFlow 在本機輸出 MP4 並檢查成片，省下重複生成的費用。
+想換文案、縮短片尾或改成直式？只要告訴 AI Agent 要改什麼。Agent 會使用 token 修改專案，接著由 ShotFlow 在你的電腦上輸出 MP4 並檢查成片。沿用現有素材，就能多做幾個版本，無需再花影片生成點數。
 
-[![專注計時器示範，依序呈現主標、三個步驟與行動按鈕](demo_modes/focus.gif)](demo_modes/focus.mp4)
+[![專注計時器示範，依序呈現主標、三個步驟與行動按鈕](demo_modes/focus.gif)](demo_modes/focus.mp4?raw=true)
 
 [下載 8 秒 MP4](demo_modes/focus.mp4?raw=true) · [八種範例](#examples) · [安裝](#install) · [進階指南與舊版名稱對照](docs/advanced.zh-TW.md)
 
@@ -64,7 +64,11 @@
 
 <a id="install"></a>
 
-## 在 macOS 安裝 ShotFlow
+## 安裝 ShotFlow
+
+使用 Windows？請看 [Windows 安裝步驟](docs/advanced.zh-TW.md#windows)，了解哪些指令可在 PowerShell 執行、哪些需要 Git Bash。
+
+### macOS
 
 先安裝 Git、Node.js 20 以上版本（含 npm）、FFmpeg（含 ffprobe 與 libx264）和 Google Chrome。這個範例不需要 API 金鑰、語音服務或自備素材。
 
@@ -250,6 +254,6 @@ node bin/shotflow.mjs blender render mug --final --eevee --no-captions
 
 本機渲染預設使用 `edge-tts`，會把旁白文字送到 Microsoft。專案若指定 Google Fonts，也可能下載字型。需要離線渲染時，請 Agent 使用 `shotflow render --offline`，搭配本機語音或加上 `--no-tts` 製作無聲版。
 
-安裝環境和語音時會下載套件與模型。`capture` 和 `record` 會開啟指定網站。提供參考影片網址時，`yt-dlp` 會下載影片與字幕，改用本機檔案即可省去這一步。[詳細連網說明（英文）](docs/advanced.md#network-use)
+安裝環境和語音時會下載套件與模型。`capture` 和 `record` 會開啟指定網站。提供參考影片網址時，`yt-dlp` 會下載影片與字幕，改用本機檔案即可省去這一步。[詳細連網說明](docs/advanced.zh-TW.md#network-use)
 
 [進階安裝、平台需求、CLI 用法與舊版名稱對照](docs/advanced.zh-TW.md) · [SKILL.md](SKILL.md)

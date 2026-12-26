@@ -2,11 +2,11 @@
 
 > **Language**: **English** | [繁體中文 (Traditional Chinese)](README.zh-TW.md)
 
-**Tell your AI agent what to change. ShotFlow renders the new version locally.**
+**Render and check videos locally with zero LLM tokens.**
 
-Once your agent has the ShotFlow project and its assets, ask for a new headline, a shorter ending or a vertical cut. The agent edits the project and runs the export and quality checks. You can reuse approved visuals without paying to generate them again.
+Tell your AI agent what to change, from a new headline to a vertical cut. The agent uses tokens to update your ShotFlow project. ShotFlow then renders the MP4 and runs automated checks on your computer. Reuse your existing assets and you can export more versions without spending video generation credits.
 
-[![Focus timer demo with three animated slides](demo_modes/focus.gif)](demo_modes/focus.mp4)
+[![Focus timer demo with three animated slides](demo_modes/focus.gif)](demo_modes/focus.mp4?raw=true)
 
 [Download the 8-second MP4](demo_modes/focus.mp4?raw=true) · [Eight examples](#examples) · [Install](#install) · [Advanced guide and old names](docs/advanced.md)
 
@@ -64,7 +64,11 @@ For example, “Read this repo and use the pacing of my attached reel to make a 
 
 <a id="install"></a>
 
-## Set up ShotFlow on macOS
+## Set up ShotFlow
+
+Using Windows? Follow the [Windows setup instructions](docs/advanced.md#windows) for PowerShell and Git Bash.
+
+### macOS
 
 Install Git, Node.js 20+ with npm, FFmpeg (including ffprobe and libx264) and Google Chrome. This example needs no API key, voice service or source footage.
 
