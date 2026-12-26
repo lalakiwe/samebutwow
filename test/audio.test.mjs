@@ -16,10 +16,12 @@ function volume(file, extraFilter = "") {
   return { mean: mean ? Number(mean[1]) : null, max: max ? Number(max[1]) : null };
 }
 
+// Use fewer pictures for audio-only assertions. 10 fps keeps each cut at its
+// exact timestamp (the shortest fixture has 0.8 s scenes).
 test("RL-1: background music is found as wav/m4a/mp3 in assets/ or the project root, and the CLI says which", RENDER, () => {
   const dir = tmpDir("bgm");
   try {
-    writeProject(dir, { title: "Bgm", look: "studio", size: "1:1" }, [{ layout: "hero", headline: "bgm", durationSec: 1.0 }]);
+    writeProject(dir, { title: "Bgm", look: "studio", size: "1:1", fps: 10 }, [{ layout: "hero", headline: "bgm", durationSec: 1.0 }]);
     let res = runCli(["render", dir, "--no-tts"]);
     assert.equal(res.status, 0, res.stderr);
     assert.match(res.stdout, /BGM:\s+none/);
@@ -103,7 +105,7 @@ test("RL-2: SFX-only renders keep their level, --no-lufs is accepted, and progra
   const { loudness } = await import("./helpers.mjs");
   const dir = tmpDir("norm");
   try {
-    writeProject(dir, { title: "Sfx", look: "studio", size: "1:1" }, [
+    writeProject(dir, { title: "Sfx", look: "studio", size: "1:1", fps: 10 }, [
       { layout: "hero", headline: "pop", sfx: "pop", durationSec: 0.8 },
       { layout: "cta", headline: "pop", sfx: "pop", durationSec: 0.8 },
     ]);
@@ -178,11 +180,21 @@ test("FU-6-4 / TR-6-3 / TR-6-4: the music bed fills the video without a restart 
   const { mixWithBgm } = await import("../engine/audio.mjs");
   const { createHash } = await import("node:crypto");
   const dir = tmpDir("bed");
-  // RMS level (dBFS) of a window of a WAV file.
+  // Decode each six-second stereo mix once. Seeking with -ss/-t and parsing
+  // astats treated a failed or empty probe as silence, hiding missing samples.
+  const decoded = new Map();
   const level = (file, from, to) => {
-    const res = spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-ss", String(from), "-t", String(to - from), "-i", file, "-af", "astats=metadata=0:measure_overall=RMS_level:measure_perchannel=none", "-f", "null", "-"], { encoding: "utf8" });
-    const m = /RMS level dB:\s*(-?[\d.]+|-inf)/.exec(res.stderr);
-    return m && m[1] !== "-inf" ? Number(m[1]) : -120;
+    if (!decoded.has(file)) {
+      const pcm = execFileSync("ffmpeg", ["-v", "error", "-i", file, "-f", "s16le", "-ac", "2", "-ar", "48000", "-"], { maxBuffer: 2 * 1024 * 1024 });
+      decoded.set(file, pcm);
+    }
+    const pcm = decoded.get(file);
+    const start = Math.round(from * 48000) * 4;
+    const end = Math.round(to * 48000) * 4;
+    assert.ok(start < end && end <= pcm.length, `missing audio in ${file} at ${from}-${to}s`);
+    let energy = 0;
+    for (let i = start; i < end; i += 2) energy += (pcm.readInt16LE(i) / 32768) ** 2;
+    return 10 * Math.log10(energy / ((end - start) / 2));
   };
   const md5 = (file) => createHash("md5").update(fs.readFileSync(file)).digest("hex");
   try {
@@ -244,7 +256,7 @@ test("FU-6-2 / TR-6-6: sound effects are loud enough to hear next to a voice, an
       const peak = volume(file).max;
       assert.ok(peak <= -8 && peak >= -14, `${kind} peaks at ${peak} dBFS`);
     }
-    writeProject(dir, { title: "Sfx", look: "studio", size: "1:1" }, [
+    writeProject(dir, { title: "Sfx", look: "studio", size: "1:1", fps: 10 }, [
       { layout: "hero", headline: "pop", sfx: "pop", durationSec: 1.5 },
       { layout: "cta", headline: "chime", sfx: "chime", durationSec: 1.5 },
       { layout: "hero", headline: "whoosh", sfx: "whoosh", durationSec: 1.5 },

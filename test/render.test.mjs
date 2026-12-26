@@ -43,7 +43,7 @@ test("MP-5: scenes without ids render in order with the expected duration", REND
 test("NF-2: a silent project (--no-tts, no SFX) renders reliably", RENDER, () => {
   const dir = tmpDir("silent");
   try {
-    writeProject(dir, { title: "Silent", look: "studio", size: "1:1" }, [
+    writeProject(dir, { title: "Silent", fps: 6, look: "studio", size: "1:1" }, [
       { layout: "hero", headline: "One", durationSec: 0.5 },
       { layout: "cta", headline: "Two", durationSec: 0.5 },
     ]);
@@ -343,7 +343,7 @@ test("SE-4: --offline keeps a render off the network (no web fonts, no online TT
     fs.writeFileSync(path.join(venv, "bin", "edge-tts"), `#!/bin/bash\ntouch "${marker}"\nexit 1\n`, { mode: 0o755 });
     const env = { ...process.env, SHOTFLOW_VENV_DIR: venv };
     const proj = path.join(dir, "proj");
-    writeProject(proj, { title: "Off", look: "studio", size: "1:1", googleFonts: ["Inter"] }, [
+    writeProject(proj, { title: "Off", fps: 6, look: "studio", size: "1:1", googleFonts: ["Inter"] }, [
       { layout: "hero", headline: "Offline", narration: "This narration must be spoken by a local voice.", durationSec: 0.5 },
     ]);
 
@@ -504,7 +504,7 @@ test("T3-7-4: the zh-TW starter's trigger words occur in its narration, and a tr
     }
     // A trigger word that the narration never says: the render goes through and says so.
     const proj = path.join(dir, "typo");
-    writeProject(proj, { title: "T", look: "studio", size: "1:1" }, [
+    writeProject(proj, { title: "T", fps: 6, look: "studio", size: "1:1" }, [
       { id: "a", layout: "bento", headline: "Cards", narration: "Local rendering and quality checks.", cards: [{ title: "Local", body: "x", triggerWord: "local" }, { title: "Cloud", body: "y", triggerWord: "command" }], durationSec: 2 },
     ]);
     const res = runCli(["render", proj, "--no-tts"]);
@@ -523,7 +523,8 @@ test("T7B-7-2 / FU-6-11 / FU-7-3: content is fitted above the captions, and a sc
     const card = (n) => ({ title: `Card ${n}`, body: "Body text for this card" });
     const longCard = (n) => ({ title: `Card number ${n} with a long title`, body: "Body text for this card that goes on for quite a while so that it wraps over several lines" });
     const many = (count, make) => Array.from({ length: count }, (_, i) => make(i + 1));
-    writeProject(dir, { title: "C", look: "studio", size: "9:16", captions: "bold" }, [
+    // These layout tests assert pixel sizes at full resolution, not motion cadence.
+    writeProject(dir, { title: "C", fps: 6, look: "studio", size: "9:16", captions: "bold" }, [
       // Six cards used to run into the captions at a fixed size; the layout fit now places them above the caption area.
       { id: "crowded", layout: "bento", headline: "Six cards and a caption", cards: many(6, card), narration: "Captions follow the narration line by line, on every scene.", durationSec: 2 },
       { id: "roomy", layout: "bento", headline: "Two cards", cards: many(2, card), narration: "There is room under these two cards.", durationSec: 2 },
@@ -557,7 +558,7 @@ test("T8-8-1: a render says when a scene's text came out small, and a large pict
     fs.mkdirSync(path.join(dir, "assets"), { recursive: true });
     execFileSync("ffmpeg", ["-y", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=1000x1000", "-frames:v", "1", path.join(dir, "assets", "big.png")]);
     const code = (n) => Array.from({ length: n }, (_, i) => ({ text: `const step${i + 1} = encode(counter + ${i});` }));
-    writeProject(dir, { title: "S", look: "editorial", size: "16:9", captions: "subtle" }, [
+    writeProject(dir, { title: "S", fps: 6, look: "editorial", size: "16:9", captions: "subtle" }, [
       { id: "longcode", layout: "code", headline: "Ten lines of code", codeLines: code(10), narration: "Ten lines are a lot for one frame.", durationSec: 2 },
       { id: "shortcode", layout: "code", headline: "Three lines", codeLines: code(3), narration: "Three lines fit well.", durationSec: 2 },
       { id: "picture", layout: "feature", headline: "A picture beside the points", bullets: ["First point", "Second point", "Third point"], imagePath: "assets/big.png", narration: "The picture sits beside the points.", durationSec: 2 },

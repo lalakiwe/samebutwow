@@ -200,14 +200,14 @@ printf 'WEBVTT\\n\\n00:00:00.100 --> 00:00:01.900\\nstand in\\n' > "$subs"
     const proj = path.join(dir, "proj");
     assert.equal(runCli(["init", proj, "--format", "product-launch", "--lang", "en"], { env }).status, 0);
     assert.equal(JSON.parse(fs.readFileSync(path.join(proj, "video.json"), "utf8")).voice, "en-US-AndrewNeural");
-    writeProject(proj, { title: "V", look: "studio", size: "1:1", voice: "en-US-AndrewNeural" }, [{ id: "a", layout: "hero", headline: "One", narration: "This line is spoken by the default voice." }]);
+    writeProject(proj, { title: "V", look: "studio", size: "1:1", fps: 5, voice: "en-US-AndrewNeural" }, [{ id: "a", layout: "hero", headline: "One", narration: "This line is spoken by the default voice." }]);
     if (canRender()) {
-      const render = runCli(["render", proj, "--no-tts-cache"], { env });
+      const render = runCli(["render", proj, "--workers", "1", "--no-tts-cache"], { env });
       assert.equal(render.status, 0, render.stderr);
       const scene = JSON.parse(fs.readFileSync(path.join(proj, "out", "render.json"), "utf8")).scenes[0];
       assert.deepEqual([scene.ttsEngine, scene.voice], ["edge-tts", "en-US-AndrewNeural"]);
       assert.match(render.stderr + render.stdout, /edge-tts, an online service/);
-      const offlineRender = runCli(["render", proj, "--no-tts-cache", "--offline"], { env });
+      const offlineRender = runCli(["render", proj, "--workers", "1", "--no-tts-cache", "--offline"], { env });
       assert.equal(offlineRender.status, 0, offlineRender.stderr);
       const local = JSON.parse(fs.readFileSync(path.join(proj, "out", "render.json"), "utf8")).scenes[0];
       assert.deepEqual([local.ttsEngine, local.voice], ["piper", "en_US-lessac-high"]);
@@ -395,17 +395,17 @@ printf 'WEBVTT\\n\\n00:00:00.100 --> 00:00:01.900\\nstand in\\n' > "$subs"
     if (canRender()) {
       // Mode 1B: one scene on the neural voice and one on the fallback is reported as mixed narration.
       const proj = path.join(dir, "proj");
-      writeProject(proj, { title: "V", look: "studio", size: "1:1" }, [
+      writeProject(proj, { title: "V", look: "studio", size: "1:1", fps: 5 }, [
         { id: "a", layout: "hero", headline: "One", narration: "This line is spoken by the default voice." },
         { id: "b", layout: "hero", headline: "Two", narration: "The service is DOWN for this line." },
       ]);
-      const render = runCli(["render", proj, "--no-tts-cache"], { env });
+      const render = runCli(["render", proj, "--workers", "1", "--no-tts-cache"], { env });
       assert.equal(render.status, 0, render.stderr);
       assert.match(render.stderr + render.stdout, /the narration was spoken by more than one voice \(a: en-US-AndrewNeural, b: en_US-lessac-high\)/);
       // Mode 1C: the render prints the online Note, says how each beat was timed, and reports mixed voices too.
       const spec = path.join(dir, "beats.json");
       fs.writeFileSync(spec, JSON.stringify({ title: "T", beats: [{ title: "One", narration: "This line is spoken by the default voice." }, { title: "Two", narration: "The service is DOWN for this line." }] }));
-      const c = runCli(["style-gallery", "--render", "--from-spec", spec, "--style", "riso", "--aspect", "1:1", "--fps", "12", "--out", path.join(dir, "c")], { env });
+      const c = runCli(["style-gallery", "--render", "--from-spec", spec, "--style", "riso", "--aspect", "1:1", "--fps", "6", "--out", path.join(dir, "c")], { env });
       assert.equal(c.status, 0, c.stderr);
       assert.match(c.stderr, /Note: narration is spoken by edge-tts, an online service/);
       assert.match(c.stderr, /\[warn\] the narration was spoken by more than one voice/);
@@ -491,7 +491,7 @@ printf 'WEBVTT\\n\\n00:00:00.100 --> 00:00:01.900\\nstand in\\n' > "$subs"
 `, { mode: 0o755 });
     const env = { ...process.env, SHOTFLOW_VENV_DIR: venv, SHOTFLOW_PIPER_DIR: path.join(dir, "novoices") };
     const proj = path.join(dir, "proj");
-    writeProject(proj, { title: "V", look: "studio", size: "1:1" }, [{ id: "a", layout: "hero", headline: "One", narration: "This line is spoken by the default voice." }]);
+    writeProject(proj, { title: "V", look: "studio", size: "1:1", fps: 5 }, [{ id: "a", layout: "hero", headline: "One", narration: "This line is spoken by the default voice." }]);
     const cached = () => {
       const cacheDir = path.join(proj, ".shotflow_cache", "tts");
       const mp3 = fs.readdirSync(cacheDir).filter((f) => f.endsWith(".mp3"));
@@ -500,14 +500,14 @@ printf 'WEBVTT\\n\\n00:00:00.100 --> 00:00:01.900\\nstand in\\n' > "$subs"
     };
     const scene = () => JSON.parse(fs.readFileSync(path.join(proj, "out", "render.json"), "utf8")).scenes[0];
     const calls = () => Number(fs.readFileSync(path.join(dir, "calls"), "utf8"));
-    assert.equal(runCli(["render", proj], { env }).status, 0);
+    assert.equal(runCli(["render", proj, "--workers", "1"], { env }).status, 0);
     const first = cached();
-    assert.equal(runCli(["render", proj, "--no-tts-cache"], { env }).status, 0);
+    assert.equal(runCli(["render", proj, "--workers", "1", "--no-tts-cache"], { env }).status, 0);
     assert.equal(calls(), 2, "the clip was spoken again");
     assert.equal(scene().ttsCached, false);
     const second = cached();
     assert.notEqual(second, first, "the cache now holds the new recording");
-    assert.equal(runCli(["render", proj], { env }).status, 0);
+    assert.equal(runCli(["render", proj, "--workers", "1"], { env }).status, 0);
     assert.equal(calls(), 2, "a plain render reuses it");
     assert.equal(scene().ttsCached, true);
     assert.equal(cached(), second);

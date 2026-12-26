@@ -107,7 +107,9 @@ ffmpeg -y -v error -f lavfi -i "sine=frequency=220:duration=1.2" -ar 22050 -ac 1
     ];
     writeProject(proj, { title: "Cache", look: "studio", size: "1:1" }, scenes);
     const render = (...extra) => {
-      const res = runCli(["render", proj, "--offline", ...extra], { env });
+      // All five runs still encode both scenes. Cache identity and reuse need
+      // the same frame clock across runs, not 30 captures per second.
+      const res = runCli(["render", proj, "--offline", "--fps", "5", "--workers", "1", ...extra], { env });
       assert.equal(res.status, 0, res.stderr);
       return { stderr: res.stderr, manifest: JSON.parse(fs.readFileSync(path.join(proj, "out", "render.json"), "utf8")) };
     };
