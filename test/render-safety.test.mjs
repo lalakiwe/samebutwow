@@ -4,9 +4,31 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
+import { createFrameGrabber } from "../engine/framepipe.mjs";
 import { CLI, IS_WIN, POSIX_SKIP, canRender, probe, runCli, tmpDir, writeProject } from "./helpers.mjs";
 
 const RENDER = canRender() ? {} : { skip: "Chrome/Chromium or playwright-core not available" };
+
+test("NF-2: retry only transient screenshot failures, without losing or duplicating frames", async () => {
+  const transient = new Error("cdpSession.send: Protocol error (Page.captureScreenshot): Unable to capture screenshot");
+  const closed = new Error("cdpSession.send: Target page, context or browser has been closed");
+  const replies = [transient, "first", "second", closed, transient, transient, transient, "next"];
+  const session = {
+    async send(method, options) {
+      assert.equal(method, "Page.captureScreenshot");
+      assert.deepEqual(options, { format: "png", optimizeForSpeed: true });
+      const reply = replies.shift();
+      if (reply instanceof Error) throw reply;
+      return { data: Buffer.from(reply).toString("base64") };
+    },
+  };
+  const grab = await createFrameGrabber({ context: () => ({ newCDPSession: async () => session }) });
+  assert.deepEqual(await grab(), Buffer.from("first"));
+  assert.deepEqual(await grab(), Buffer.from("second"));
+  await assert.rejects(grab(), (error) => error === closed);
+  await assert.rejects(grab(), (error) => error === transient);
+  assert.deepEqual(replies, ["next"]);
+});
 
 test("RL-5: one render per project at a time; a stale lock is ignored and the lock is released", RENDER, () => {
   const dir = tmpDir("lock");
