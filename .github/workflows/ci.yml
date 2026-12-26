@@ -39,15 +39,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, macos-26-intel, windows-latest]
         # Keep the two longest files (render and render-modes) on different runners.
         suite: [render, media]
-        # Reserve one Apple Silicon runner for media to limit ARM64 queueing.
-        include:
-          - os: macos-26-intel
-            suite: render
-          - os: macos-latest
-            suite: media
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -60,11 +54,8 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y ffmpeg shellcheck
       - name: Install FFmpeg (Intel macOS)
-        if: runner.os == 'macOS' && runner.arch == 'X64'
+        if: runner.os == 'macOS'
         run: bash .github/scripts/install-macos-intel.sh
-      - name: Install FFmpeg (Apple Silicon)
-        if: runner.os == 'macOS' && runner.arch == 'ARM64'
-        run: brew install ffmpeg
       - name: Install FFmpeg (Windows)
         if: runner.os == 'Windows'
         run: choco install ffmpeg -y --no-progress
