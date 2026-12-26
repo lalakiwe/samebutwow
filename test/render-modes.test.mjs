@@ -322,7 +322,8 @@ test("TR-6-2 / FU-6-3: a Mode 1C beat change dissolves without a one-frame pop, 
     const normal = steps.slice(30, 60).reduce((a, b) => a + b, 0) / 30;
     assert.ok(Math.max(...around) < Math.max(1.2, normal * 2.2), `largest frame-to-frame change at the beat change is ${Math.max(...around)} (normal motion ${normal.toFixed(2)})`);
 
-    const plain = await exportMode1CVideo(path.join(dir, "plain"), { beats, style: "riso", aspect: "9:16", noTts: true, fps: 24, chromePath: findChrome() });
+    // Only the first beat at 1.5 s is sampled in the untitled control.
+    const plain = await exportMode1CVideo(path.join(dir, "plain"), { beats: beats.slice(0, 1), style: "riso", aspect: "9:16", noTts: true, fps: 24, chromePath: findChrome() });
     topBand(titled.finalMp4, path.join(dir, "titled.gray"));
     topBand(plain.finalMp4, path.join(dir, "plain.gray"));
     const a = fs.readFileSync(path.join(dir, "titled.gray"));
@@ -454,8 +455,8 @@ test("T2-7-2: a Mode 1C scene file draws the beats, the style list can be limite
     }
 
     // 3. Render with the scene: it is what the video shows, captions are timed lines, nothing to warn about.
-    const withScene = await exportMode1CVideo(path.join(dir, "with"), { title: "Pour-over", beats, style: "pencil-watercolour", aspect: "4:5", scenePath: scene, noTts: true, fps: 12, chromePath: findChrome() });
-    const plain = await exportMode1CVideo(path.join(dir, "plain"), { title: "Pour-over", beats, style: "pencil-watercolour", aspect: "4:5", noTts: true, fps: 12, chromePath: findChrome() });
+    const withScene = await exportMode1CVideo(path.join(dir, "with"), { title: "Pour-over", beats, style: "pencil-watercolour", aspect: "4:5", scenePath: scene, noTts: true, fps: 6, chromePath: findChrome() });
+    const plain = await exportMode1CVideo(path.join(dir, "plain"), { title: "Pour-over", beats, style: "pencil-watercolour", aspect: "4:5", noTts: true, fps: 6, chromePath: findChrome() });
     assert.deepEqual(withScene.warnings, []);
     assert.notEqual(frameHash(withScene.finalMp4, 2.0), frameHash(plain.finalMp4, 2.0), "the scene replaces the built-in motif");
     const pageBeats = JSON.parse(/const BEATS = (\[.*?\]);\n/s.exec(fs.readFileSync(withScene.htmlPath, "utf8"))[1]);
@@ -465,7 +466,7 @@ test("T2-7-2: a Mode 1C scene file draws the beats, the style list can be limite
     // 4. A thin scene with text outside the free area is reported; a broken scene names its file.
     const thin = path.join(dir, "thin.js");
     fs.writeFileSync(thin, 'SHOTFLOW_SCENE = { drawBeat(ctx, s) { s.rect(s.area.x, s.area.y, 60, 60, {}); s.text("Way too low on the frame", s.area.cx, s.H - 10, { size: 30 }); } };\n');
-    const sparse = await exportMode1CVideo(path.join(dir, "thin"), { beats, style: "riso", aspect: "9:16", scenePath: thin, noTts: true, fps: 12, chromePath: findChrome() });
+    const sparse = await exportMode1CVideo(path.join(dir, "thin"), { beats, style: "riso", aspect: "9:16", scenePath: thin, noTts: true, fps: 6, chromePath: findChrome() });
     assert.equal(sparse.warnings.filter((w) => /draws 2 elements; a beat needs at least 12/.test(w)).length, 2, JSON.stringify(sparse.warnings));
     assert.ok(sparse.warnings.some((w) => /beat 01: the text "Way too low on the frame" leaves the free area/.test(w)), JSON.stringify(sparse.warnings));
     const broken = path.join(dir, "broken.js");
@@ -618,7 +619,9 @@ test("T2-8-3: a held Mode 1C picture keeps moving (slow push-in), so a scene tha
   for (let i = 0; i < 12; i++) { const [dx, dy] = s.drift(i + 1, 3); s.circle(s.area.x + (s.area.w * (i + 0.5)) / 12 + dx, s.area.y + s.area.h * 0.9 + dy, 4, { fill: s.pal.secondary }); }
 } };
 `);
-    const beats = [{ id: "01", title: "", narration: "", durationSec: 6 }, { id: "02", title: "", narration: "", durationSec: 6 }];
+    // One uninterrupted six-second hold exercises twice the 3 s freeze
+    // threshold. Keep 24 fps so the subtle push-in is just as hard to detect.
+    const beats = [{ id: "01", title: "", narration: "", durationSec: 6 }];
     const res = await exportMode1CVideo(path.join(dir, "out"), { beats, style: "flat-vector", aspect: "16:9", scenePath: scene, noTts: true, fps: 24, chromePath: findChrome() });
     const report = checkVideo(res.finalMp4, { silentOk: true });
     assert.ok(!report.actionableIssues.some((i) => i.code === "FREEZE_FRAMES"), JSON.stringify(report.actionableIssues.map((i) => i.code)));
@@ -740,7 +743,7 @@ test("TR-8-7 / FU-8-13 (Mode 1C): a scene whose beat shows nothing for its first
   for (let i = 0; i < 14; i++) { const [dx, dy] = s.drift(i, 3); s.circle(s.area.x + (s.area.w * (i + 0.5)) / 14 + dx, s.area.cy + dy, s.unit * 0.03, { fill: s.pal.primary, progress: go }); }
 } };
 `);
-    const res = await exportMode1CVideo(path.join(dir, "out"), { beats, style: "riso", aspect: "16:9", scenePath: scene, noTts: true, fps: 12, chromePath: findChrome() });
+    const res = await exportMode1CVideo(path.join(dir, "out"), { beats, style: "riso", aspect: "16:9", scenePath: scene, noTts: true, fps: 6, chromePath: findChrome() });
     assert.deepEqual(res.warnings.filter((w) => /one second in/.test(w)), ["beat 01: one second in, the picture is still empty (0 elements). Bring the background and the main subject in from the start of the beat (s.reveal(0, n)) and keep s.said() for the details the voice names."]);
     assert.match(fs.readFileSync(path.join(import.meta.dirname, "..", "engine", "mode1c", "scene_template.js"), "utf8"), /something on screen within the first second of every beat/);
   } finally {

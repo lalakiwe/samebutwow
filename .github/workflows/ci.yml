@@ -40,6 +40,8 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
+        # Keep the two longest files (render and render-modes) on different runners.
+        suite: [render, media]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -58,6 +60,7 @@ jobs:
         if: runner.os == 'Windows'
         run: choco install ffmpeg -y --no-progress
       - run: npm ci
-      - name: Install Playwright's ffmpeg (video capture for 'shotflow record')
+      - if: matrix.suite == 'media'
+        name: Install Playwright's ffmpeg (video capture for 'shotflow record')
         run: npx playwright-core install ffmpeg
-      - run: npm run test:e2e
+      - run: npm run test:e2e:${{ matrix.suite }}

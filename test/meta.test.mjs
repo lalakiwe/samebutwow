@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { IS_WIN, POSIX_SKIP } from "./helpers.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -18,13 +18,41 @@ test("DX-1: lint script exists, passes, and CI runs lint + split tests covering 
   const ci = fs.readFileSync(path.join(ROOT, ".github", "workflows", "ci.yml"), "utf8");
   assert.match(ci, /npm run lint/);
   assert.match(ci, /npm run test:fast/);
-  assert.match(ci, /npm run test:e2e/);
+  assert.ok(ci.includes("npm run test:e2e:${{ matrix.suite }}"));
+  const suites = ci.match(/suite: \[([^\]]+)\]/)[1].split(/,\s*/);
+  const testFiles = (script) => [...script.matchAll(/test\/([\w.-]+\.test\.mjs)/g)].map((m) => m[1]);
+  const shards = suites.flatMap((suite) => testFiles(pkg.scripts[`test:e2e:${suite}`]));
+  assert.deepEqual(shards.sort(), testFiles(pkg.scripts["test:e2e"]).sort(), "CI runs each E2E file exactly once per OS");
   assert.match(ci, /concurrency:/);
   assert.match(ci, /timeout-minutes:/);
   const all = fs.readdirSync(path.join(ROOT, "test")).filter((f) => f.endsWith(".test.mjs")).sort();
-  const covered = [...`${pkg.scripts["test:fast"]} ${pkg.scripts["test:e2e"]}`.matchAll(/test\/([\w.-]+\.test\.mjs)/g)].map((m) => m[1]).sort();
-  assert.deepEqual([...new Set(covered)], all, "test:fast + test:e2e must cover every test file");
+  const covered = [...testFiles(pkg.scripts["test:fast"]), ...shards].sort();
+  assert.deepEqual(covered, all, "fast and E2E jobs cover every test file exactly once");
 });
+test("CI timing summary keeps failures visible and reports skipped tests", async () => {
+  const { tmpdir } = await import("node:os");
+  const dir = fs.mkdtempSync(path.join(tmpdir(), "shotflow-reporter-"));
+  try {
+    const file = path.join(dir, "sample.mjs");
+    const summary = path.join(dir, "summary.md");
+    fs.writeFileSync(file, `import test from "node:test";
+      test("works", () => {});
+      test.skip("skipped", () => {});
+      test("broken | sample", () => { throw new Error("intentional failure"); });`);
+    const env = { ...process.env, GITHUB_STEP_SUMMARY: summary };
+    delete env.NODE_TEST_CONTEXT;
+    const result = spawnSync(process.execPath, ["--test", "--test-reporter=./scripts/ci-reporter.mjs", file],
+      { cwd: ROOT, env, encoding: "utf8" });
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stdout, /intentional failure/);
+    const report = fs.readFileSync(summary, "utf8");
+    assert.match(report, /1 pass · 1 fail · 1 skip/);
+    assert.ok(report.includes("broken \\| sample"));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("DX-5: temp and review directories are git-ignored", () => {
   const ignore = fs.readFileSync(path.join(ROOT, ".gitignore"), "utf8").split(/\r?\n/);
   for (const entry of [".parallax_frames/", ".trio_frames/", ".raw_record/", ".agents/"]) {
