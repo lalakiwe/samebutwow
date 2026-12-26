@@ -1,6 +1,5 @@
 /**
  * ShotFlow Closed-Form Spring Physics & 13 Shape-Morph Transitions
- * Inspired by cth9191/animate:
  * - Closed-form damped harmonic oscillator (pure function of t, zero state drift)
  * - 13 procedural Canvas 2D shape-morph transitions between scenes
  */

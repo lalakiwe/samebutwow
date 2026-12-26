@@ -1,6 +1,5 @@
 /**
  * ShotFlow Organic Hand-Drawn Primitives & Rigged Interactive Character System
- * Inspired by alexgreensh/anidoodle (Apache-2.0):
  * - Polar organic blobs & wet-edge watercolor blooms
  * - Cold-press paper grain & tapered shadow hatching
  * - Faint pencil construction arcs & botanical sprigs

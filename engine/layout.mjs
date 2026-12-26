@@ -1,6 +1,5 @@
 /**
  * ShotFlow Multi-Aspect Adaptive Layout Engine
- * Inspired by cth9191/animate & alexgreensh/anidoodle:
  * Re-lays out shapes, safe zones, and proportional typography for 9:16, 1:1, 4:5, and 16:9
  * from a single normalized coordinate definition (never cropped).
  */

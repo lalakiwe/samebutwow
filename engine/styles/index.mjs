@@ -1,6 +1,5 @@
 /**
  * ShotFlow Mode 1C Reusable Procedural Style Kits (All 35 Styles)
- * Inspired by alexgreensh/anidoodle (Apache-2.0) & cth9191/animate (MIT).
  * Every kit uses deterministic seeded math (no Math.random()) and supports
  * progressive reveal (0..1) so marks draw in authentic medium order.
  */
