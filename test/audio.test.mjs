@@ -76,6 +76,31 @@ test("RL-4: the music bed is ducked under the voice and comes back up in pauses"
   }
 });
 
+test("FU-6-4: a large final bed packet survives small sidechain packets until the fade", async () => {
+  const { bgmDuckGraph } = await import("../engine/audio.mjs");
+  // Deliver several seconds of bed at once while the key advances 256 samples
+  // at a time. EOF on the bed can arrive with audio still in the compressor.
+  const pcm = execFileSync("ffmpeg", [
+    "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo:d=6:n=256",
+    "-f", "lavfi", "-i", "sine=r=48000:d=10:samples_per_frame=144000",
+    "-filter_complex", bgmDuckGraph({ bedSec: 10, totalSec: 6 }),
+    "-map", "[out]", "-ac", "1", "-f", "s16le", "-",
+  ], { timeout: 15000 });
+  assert.equal(pcm.length, 6 * 48000 * 2);
+  const peak = (from, to) => {
+    let max = 0;
+    for (let i = Math.round(from * 48000); i < Math.round(to * 48000); i++) {
+      max = Math.max(max, Math.abs(pcm.readInt16LE(i * 2)));
+    }
+    return max;
+  };
+  const body = peak(1, 2);
+  assert.ok(body > 0);
+  assert.ok(peak(5, 5.3) >= body * 0.95, "bed dropped before the fade");
+  const middle = peak(5.75, 5.76);
+  assert.ok(middle > body * 0.4 && middle < body * 0.6, "fade must be audible halfway through");
+});
+
 test("RL-2: loudness is measured then applied linearly; silence is left alone", async () => {
   const { measureLoudness, loudnessFilter } = await import("../engine/audio.mjs");
   const { loudness } = await import("./helpers.mjs");

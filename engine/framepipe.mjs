@@ -3,6 +3,7 @@
  * Used by renderers that drive a page with `window.renderAtTime(t)`.
  */
 import { spawn } from "node:child_process";
+import { setTimeout as delay } from "node:timers/promises";
 import { ENV_WITH_PATH } from "./env.mjs";
 
 /**
@@ -68,7 +69,16 @@ export function openFramePipe(args) {
 export async function createFrameGrabber(page) {
   const cdp = await page.context().newCDPSession(page);
   return async () => {
-    const shot = await cdp.send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true });
-    return Buffer.from(shot.data, "base64");
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const shot = await cdp.send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true });
+        return Buffer.from(shot.data, "base64");
+      } catch (error) {
+        // The caller holds the page at the requested frame until grab resolves.
+        // Give Chromium time to paint again, without advancing the scene clock.
+        if (attempt >= 3 || !error?.message?.includes("Protocol error (Page.captureScreenshot): Unable to capture screenshot")) throw error;
+        await delay(25 * attempt);
+      }
+    }
   };
 }

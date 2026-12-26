@@ -195,13 +195,15 @@ export function bedFitChain({ bedSec, totalSec }) {
 export function bgmDuckGraph({ voice = "[0:a]", bgm = "[1:a]", volume = 0.16, out = "[out]", bedSec, totalSec } = {}) {
   const bedGain = (Number(volume) * DUCK_GAP_GAIN).toFixed(4);
   const fit = totalSec ? `${bedFitChain({ bedSec, totalSec })},` : "";
+  // sidechaincompress can forward EOF from either input while it still has
+  // unmatched samples buffered. Keep both inputs live until the downstream
+  // trim stops the compressor. The voice still determines the mix duration.
+  const trim = totalSec ? `,atrim=duration=${Number(totalSec).toFixed(6)}` : "";
   return (
-    `${bgm}aresample=${MASTER_SAMPLE_RATE},aformat=sample_fmts=fltp:channel_layouts=stereo,${fit}volume=${bedGain}[sfbed];` +
-    // The key is padded so it always outlasts the bed: when the key ended first, the compressor dropped
-    // whatever part of the bed it had not processed yet (one or two 4096-sample blocks, depending on timing).
+    `${bgm}aresample=${MASTER_SAMPLE_RATE},aformat=sample_fmts=fltp:channel_layouts=stereo,${fit}volume=${bedGain},apad[sfbed];` +
     `${voice}aresample=${MASTER_SAMPLE_RATE},aformat=sample_fmts=fltp:channel_layouts=stereo,asplit=2[sfvox][sfkeyraw];` +
-    `[sfkeyraw]apad=pad_dur=2[sfkey];` +
-    `[sfbed][sfkey]${DUCK_COMPRESSOR}[sfduck];` +
+    `[sfkeyraw]apad[sfkey];` +
+    `[sfbed][sfkey]${DUCK_COMPRESSOR}${trim}[sfduck];` +
     `[sfvox][sfduck]amix=inputs=2:duration=first:dropout_transition=0:normalize=0${out}`
   );
 }
