@@ -4,19 +4,23 @@
 set -euo pipefail
 bin=$(mktemp -d "$RUNNER_TEMP/shotflow-tools.XXXXXX")
 cd "$bin"
-curl -fsSL --retry 3 --parallel \
-  -o ffmpeg.zip https://evermeet.cx/ffmpeg/ffmpeg-9.1.zip \
-  -o ffprobe.zip https://evermeet.cx/ffmpeg/ffprobe-9.1.zip
+download() {
+  curl -fsSL --connect-timeout 10 --max-time 45 --retry 1 -o "$1" "$2"
+}
+for tool in ffmpeg ffprobe; do
+  download "$tool.tgz" "https://registry.npmjs.org/@seankit/$tool-darwin-x64/-/$tool-darwin-x64-9.0.2.tgz"
+done
 shasum -a 256 -c - <<'CHECKSUMS'
-9962f7b3c01af9ac89673c91df9ef998343a280ac0857c295e2d2a301820598a  ffmpeg.zip
-fe81b028c213d6387a5c6b315692b3ceddcd31eb6dae55bbcae257a862573918  ffprobe.zip
+5a725a07553bed84e9bdc96ccefd2874499f78d243a7e722cf3278ac36cd6448  ffmpeg.tgz
+d8b524bd80e0fadf258873df5b91ae2f258112eb8d214066f41a66364f90afd0  ffprobe.tgz
 CHECKSUMS
-unzip -q ffmpeg.zip ffmpeg
-unzip -q ffprobe.zip ffprobe
+for tool in ffmpeg ffprobe; do
+  tar -xzf "$tool.tgz" --strip-components=2 "package/bin/$tool"
+done
 chmod +x ffmpeg ffprobe
 
 if [[ ${1:-} == --shellcheck ]]; then
-  curl -fsSL --retry 3 -o shellcheck.tar.gz https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.darwin.x86_64.tar.gz
+  download shellcheck.tar.gz https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.darwin.x86_64.tar.gz
   echo '5d7d970bb3b1f4bbc085bb832931732628969873df9e13678cd0204ab540fc65  shellcheck.tar.gz' | shasum -a 256 -c -
   tar -xzf shellcheck.tar.gz --strip-components=1 shellcheck-v0.12.0/shellcheck
 fi
