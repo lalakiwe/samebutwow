@@ -1,0 +1,30 @@
+[
+  {
+    "id": "hook",
+    "layout": "hero",
+    "badge": "FOCUS",
+    "icon": "timer",
+    "headline": "One task. 25 minutes.",
+    "durationSec": 2.5,
+    "transition": "iris"
+  },
+  {
+    "id": "routine",
+    "layout": "feature",
+    "headline": "Make room to think.",
+    "bullets": [
+      { "icon": "bell-off", "text": "Mute alerts" },
+      { "icon": "play", "text": "Start the timer" },
+      { "icon": "coffee", "text": "Take a 5-minute break" }
+    ],
+    "durationSec": 3.5,
+    "transition": "diagonal"
+  },
+  {
+    "id": "close",
+    "layout": "cta",
+    "headline": "What comes first?",
+    "ctaPill": "Pick one task",
+    "durationSec": 2
+  }
+]

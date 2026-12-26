@@ -99,7 +99,7 @@ test("TS-2: tests do not depend on the working directory", () => {
 
 test("DX-3: README Quick Start only uses commands and files that exist; spec inputs are validated", async () => {
   const os = await import("node:os");
-  for (const readme of ["README.md", "README.zh-TW.md"]) {
+  for (const readme of ["README.md", "README.zh-TW.md", "docs/advanced.md", "docs/advanced.zh-TW.md"]) {
     const text = fs.readFileSync(path.join(ROOT, readme), "utf8");
     assert.doesNotMatch(text, /^chmod \+x render_mode1c\.sh/m, `${readme} runs a script that is not in the repository`);
     assert.doesNotMatch(text, /--from-spec beats\.json/, `${readme} reuses the audio-beat file name as a story spec`);
@@ -107,7 +107,7 @@ test("DX-3: README Quick Start only uses commands and files that exist; spec inp
     for (const m of text.matchAll(/^node bin\/shotflow\.mjs ([a-z-]+)/gm)) {
       assert.ok(help.includes(`shotflow ${m[1]}`), `${readme}: unknown command '${m[1]}'`);
     }
-    for (const m of text.matchAll(/--from-spec (examples\/[\w.-]+)/g)) {
+    for (const m of text.matchAll(/--from-spec (examples\/[\w.\/-]+)/g)) {
       assert.ok(fs.existsSync(path.join(ROOT, m[1])), `${readme}: ${m[1]} does not exist`);
     }
   }
@@ -210,7 +210,7 @@ test("T7A-7-1 / T7B-7-5 / T2-7-5: the skill states the timing each renderer real
 
 test("T7B-7-1 / FU-6-10: every scene key is documented, and unknown keys, effects and missing pictures are reported", async () => {
   const { SCENE_KEYS, SFX_NAMES, sceneWarnings, normalizeScenes } = await import("../engine/project.mjs");
-  for (const doc of ["SKILL.md", "README.md"]) {
+  for (const doc of ["SKILL.md", "docs/advanced.md"]) {
     const text = fs.readFileSync(path.join(ROOT, doc), "utf8");
     for (const key of SCENE_KEYS.filter((k) => k !== "targetDurationSec")) assert.ok(text.includes(`\`${key}\``), `${doc} does not document scene key '${key}'`);
     for (const name of [...SFX_NAMES, "frame-counter", "stitch-line", "tape-measure", "beat-pulse", "diagonal", "iris"]) assert.ok(text.includes(`\`${name}\``), `${doc} does not list '${name}'`);
@@ -251,7 +251,7 @@ test("FU-8-6 / T8-8-9: a production read-out hud, an unknown hud and an unknown 
   ]);
   const html = await buildSceneHtml(scenes[2], LOOKS.studio, SIZES["16:9"], 1.0, 2.0, [], ROOT, { fps: 24, sceneNumber: 3, sceneTotal: 4 });
   assert.match(html, /<div class="sf-hud">3 \/ 4<\/div>/);
-  for (const doc of ["SKILL.md", "README.md"]) {
+  for (const doc of ["SKILL.md", "docs/advanced.md"]) {
     const text = fs.readFileSync(path.join(ROOT, doc), "utf8");
     assert.match(text, /`scene-counter` prints the scene's place \("2 \/ 5"\) and suits any subject/, doc);
   }
@@ -360,8 +360,8 @@ test("T4-7-3 / TR-7-9: the Mode 1C hand-mix recipe masters with 'shotflow master
   assert.match(help, /shotflow master <audio-or-video> \[--out <file>\]/);
 });
 
-test("TR-7-15: the Chinese README does not promise word-by-word sync that the speech engines do not deliver", () => {
-  const zh = fs.readFileSync(path.join(ROOT, "README.zh-TW.md"), "utf8");
+test("TR-7-15: the Chinese guide does not promise word-by-word sync that the speech engines do not deliver", () => {
+  const zh = fs.readFileSync(path.join(ROOT, "docs/advanced.zh-TW.md"), "utf8");
   assert.doesNotMatch(zh, /逐字觸發|逐字同步/, "reveals and captions follow sentence times for Chinese narration");
   assert.match(zh, /旁白時間觸發/);
 });
@@ -407,16 +407,16 @@ test("FU-8-9 / FU-8-10: the skill documents per-picture moves for Mode 1A, and a
   assert.match(fs.readFileSync(path.join(ROOT, "scripts", "render_ffmpeg.sh"), "utf8"), /SHOTFLOW_MOVES/);
 });
 
-test("FU-8-11: README.zh-TW.md has the video.json and scenes.json reference a Chinese-reading newcomer needs to edit a project", async () => {
+test("FU-8-11: the Chinese guide has the video.json and scenes.json reference a Chinese-reading newcomer needs to edit a project", async () => {
   const { SCENE_KEYS, SFX_NAMES, HUD_NAMES } = await import("../engine/project.mjs");
-  const zh = fs.readFileSync(path.join(ROOT, "README.zh-TW.md"), "utf8");
+  const zh = fs.readFileSync(path.join(ROOT, "docs/advanced.zh-TW.md"), "utf8");
   const section = zh.slice(zh.indexOf("## Mode 1B 專案檔"), zh.indexOf("## 專案結構"));
   assert.ok(section.length > 1500, "the section exists");
   for (const key of SCENE_KEYS.filter((k) => k !== "targetDurationSec")) assert.ok(section.includes(`\`${key}\``), `scene key '${key}' is not explained in Chinese`);
   for (const key of ["title", "look", "size", "fps", "voice", "pace", "captions", "bgm", "bgmVolume", "googleFonts", "triggerWord"]) assert.ok(section.includes(`\`${key}\``), `'${key}' is not explained`);
   for (const name of [...SFX_NAMES, ...HUD_NAMES, "hero", "feature", "code", "bento", "cta", "midnight", "studio", "editorial", "blueprint", "subtle", "bold", "large"]) assert.ok(section.includes(`\`${name}\``) || section.includes(`\`"${name}"\``), `'${name}' is not listed`);
-  // The English README lists the same caption sizes.
-  assert.match(fs.readFileSync(path.join(ROOT, "README.md"), "utf8"), /`captions` \(`"subtle"` \| `"bold"` \| `"large"`/);
+  // The English guide lists the same caption sizes.
+  assert.match(fs.readFileSync(path.join(ROOT, "docs/advanced.md"), "utf8"), /`captions` \(`"subtle"` \| `"bold"` \| `"large"`/);
 });
 
 test("T13-8-1 / T7A-8-1: the Mode 1A steps document the dissolve option, the moves, and where to keep content", () => {
@@ -446,4 +446,28 @@ test("T7L-8-2 / T7L-8-4 / T12-8-1 / T1-8-6: the skill names Mode 1D among the lo
   const help = execFileSync(process.execPath, [CLI, "--help"], { encoding: "utf8" });
   assert.match(help, /shotflow parallax <dir>[^\n]*\[--rebuild\]/);
   assert.match(help, /shotflow style-gallery[^\n]*\[--res 720\|1080\][^\n]*\[--pace/);
+});
+
+test("Both guides link eight examples to their prompts and local files", () => {
+  const workflows = ["slideshow", "motion-graphics", "creative-animation", "blender-3d",
+    "text-to-video", "image-to-video", "frames-to-video", "storyboard-batch"];
+  for (const suffix of ["", ".zh-TW"]) {
+    const home = fs.readFileSync(path.join(ROOT, `README${suffix}.md`), "utf8");
+    const guide = fs.readFileSync(path.join(ROOT, "docs", `advanced${suffix}.md`), "utf8");
+    for (const [i, id] of workflows.entries()) {
+      assert.ok(home.includes(`](#${id})`) && guide.includes(`README${suffix}.md#${id})`), id);
+      const section = home.split(`<a id="${id}">`)[1]?.split('<a id="')[0];
+      assert.ok(section && /^> .+/m.test(section), `missing prompt for ${id}`);
+      if (i < 4) {
+        assert.match(section, /```bash/);
+        assert.match(section, /demo_modes\/\w+\.mp4/);
+      } else {
+        assert.ok(section.includes(`mode_${i - 2}_showcase.html`), id);
+        assert.ok(section.includes(`mode_${i - 2}_preview.jpg`), id);
+      }
+    }
+    for (const [, file] of home.matchAll(/\]\((?!https?:|#)([^?#)]+)/g)) {
+      assert.ok(fs.existsSync(path.join(ROOT, file)), `missing example file: ${file}`);
+    }
+  }
 });
