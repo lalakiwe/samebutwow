@@ -1,6 +1,5 @@
 /**
  * ShotFlow Seeded Variation Planner, Self-Referential HUDs, Visual Gags & Catalog Batch Runner
- * Inspired by david-d2c2/motion-promo-reels:
  * - Prevents repetitive catalog videos by rotating scene order, transitions, HUDs, gags & themes
  * - Audits catalog items for unverified fields and flags them as `pending` (never fabricates specs)
  */

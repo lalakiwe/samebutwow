@@ -20,8 +20,10 @@ done
 chmod +x ffmpeg ffprobe
 
 if [[ ${1:-} == --shellcheck ]]; then
-  download shellcheck.tar.gz https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.darwin.x86_64.tar.gz
-  echo '5d7d970bb3b1f4bbc085bb832931732628969873df9e13678cd0204ab540fc65  shellcheck.tar.gz' | shasum -a 256 -c -
-  tar -xzf shellcheck.tar.gz --strip-components=1 shellcheck-v0.12.0/shellcheck
+  # The Intel wheel contains the standalone ShellCheck 0.12.0 executable.
+  download shellcheck.whl https://files.pythonhosted.org/packages/b6/33/75943c04acf30992ac4625504c1b418298b10fbcf8db2a96ac8156b00403/shellcheck_py-0.12.0.1-py2.py3-none-macosx_10_13_x86_64.whl
+  echo 'ba81508debf530849fbfdf0abb97490ca42a5a88b4bb46372dd38f1079096be5  shellcheck.whl' | shasum -a 256 -c -
+  unzip -p shellcheck.whl '*/scripts/shellcheck' > shellcheck
+  chmod +x shellcheck
 fi
 echo "$bin" >> "$GITHUB_PATH"

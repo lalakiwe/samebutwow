@@ -1,6 +1,5 @@
 /**
  * ShotFlow Procedural Music & Key-Tuned SFX Synthesizer (Pure Node.js WAV)
- * Inspired by alexgreensh/anidoodle (21 music vocabularies) & david-d2c2/motion-promo-reels (10 styles + scene-aware arrangement).
  */
 
 import fs from "node:fs";

@@ -1,6 +1,5 @@
 /**
  * ShotFlow Photo-to-Style Recreation & Style-from-Reference Engine
- * Inspired by alexgreensh/anidoodle & cth9191/animate:
  * - Samples any input photo into an RGB + Sobel edge grid via ffmpeg
  * - Redraws the photo stroke-by-stroke across all 35 ShotFlow procedural styles
  * - Extracts a brand-new custom style kit (palette, contrast, edge density) from any reference image

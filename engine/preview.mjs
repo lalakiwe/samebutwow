@@ -1,6 +1,5 @@
 /**
  * ShotFlow 3-Gate Preview (Look Check & Storyboard) & Same-Source Artwork Trio Exporter
- * Inspired by cth9191/animate & alexgreensh/anidoodle:
  * - generateLookPreviews: 2-4 candidate look frames before full rendering
  * - generateStoryboardSheet: keyframe storyboard HTML + JSON per scene
  * - exportArtworkTrio: same-source Still PNG + Drawing Timelapse MP4 + Transparent Spot Art PNG

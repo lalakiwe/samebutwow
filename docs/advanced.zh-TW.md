@@ -57,6 +57,8 @@ node bin/shotflow.mjs check focus-short/out/final.mp4 --silent-ok --contact-shee
 
 ## 進階安裝與工作流程
 
+<a id="requirements-by-mode"></a>
+
 ### 各模式的環境需求
 
 - **1A** 需要 Bash 與 FFmpeg。燒錄字幕可用 libass，沒有時 macOS 可用 Swift/CoreGraphics，否則會保留可開關的字幕軌。
@@ -280,7 +282,7 @@ node bin/shotflow.mjs style-gallery --render --from-spec examples/story.json --s
 
 執行 `node bin/shotflow.mjs --help` 查看完整指令，包含 `record`、`music`、`beats`、`layers`、`parallax` 和 `blender`。
 
-- [SKILL.md](../SKILL.md) 是 AI 助理的工作規範，[bin/shotflow.mjs](../bin/shotflow.mjs) 是 CLI 入口。
+- [SKILL.md](../SKILL.md) 說明共用規則，Agent 依需求載入 [references/](../references/) 內的個別工作流程。[bin/shotflow.mjs](../bin/shotflow.mjs) 是 CLI 入口。
 - [engine/](../engine/) 負責專案驗證、排版、音訊、渲染與品管，另見[視覺風格](../engine/styles/)與 [Mode 1C 場景 API](../engine/mode1c/)。
 - [scripts/](../scripts/) 包含環境設定、技能安裝、Mode 1A 渲染與參考影片分析。
 - [examples/](../examples/) 提供可修改的輸入檔，[demo_modes/](../demo_modes/) 收錄成片與 Flow 範例。

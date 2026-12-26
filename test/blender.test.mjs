@@ -406,7 +406,7 @@ test("T14-8-1: 'blender render --final --eevee' gives a full-size, full-frame-ra
     // The help and the skill name the option and say what it trades.
     const help = execFileSync(process.execPath, [CLI, "--help"], { encoding: "utf8" });
     assert.match(help, /shotflow blender render [^\n]*\[--eevee\]/);
-    const skill = fs.readFileSync(path.join(import.meta.dirname, "..", "SKILL.md"), "utf8");
+    const skill = fs.readFileSync(path.join(import.meta.dirname, "..", "references", "blender-3d.md"), "utf8");
     const final = skill.slice(skill.indexOf("  5. **Final.**"), skill.indexOf("  6. **QC.**"));
     assert.match(final, /--final --eevee/);
     assert.match(final, /full size and full frame rate/i);

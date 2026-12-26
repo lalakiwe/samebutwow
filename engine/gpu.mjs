@@ -1,6 +1,5 @@
 /**
  * ShotFlow GPU WebGL Probe & Sub-Frame Motion Blur Utilities
- * Inspired by cth9191/animate:
  * - Detects hardware GPU vs software SwiftShader rendering
  * - Provides deterministic sub-frame motion blur accumulation for Canvas 2D
  */

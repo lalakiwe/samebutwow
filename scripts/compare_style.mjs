@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 /**
  * ShotFlow Side-by-Side Reference Style Comparator
- * Inspired by cth9191/animate (compare.mjs).
  * Builds a side-by-side comparison PNG (Reference | ShotFlow Render) via ffmpeg
  * and extracts basic image dimensions & metadata into style_tokens.json.
  */

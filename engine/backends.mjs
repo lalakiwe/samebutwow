@@ -1,6 +1,5 @@
 /**
  * ShotFlow Multi-Backend Exporters (Remotion & HyperFrames)
- * Inspired by alexgreensh/anidoodle:
  * Exports a ShotFlow project (video.json + scenes.json) into a complete multi-layout
  * Remotion TSX project (Root.tsx + ShotFlowComposition.tsx + props.json) or HyperFrames manifest.
  */

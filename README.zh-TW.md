@@ -2,6 +2,8 @@
 
 > **語言切換**：[English](README.md) | **繁體中文 (Traditional Chinese)**
 
+[![CI](https://github.com/lalakiwe/shotflow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lalakiwe/shotflow/actions/workflows/ci.yml) [![Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE) [![Package version](https://img.shields.io/github/package-json/v/lalakiwe/shotflow)](CHANGELOG.md)
+
 **本機渲染與自動品管，不消耗 LLM token。**
 
 想換文案、縮短片尾或改成直式？只要告訴 AI Agent 要改什麼。Agent 會使用 token 修改專案，接著由 ShotFlow 在你的電腦上輸出 MP4 並檢查成片。沿用現有素材，就能多做幾個版本，無需再花影片生成點數。
@@ -66,9 +68,9 @@
 
 ## 安裝 ShotFlow
 
-使用 Windows？請看 [Windows 安裝步驟](docs/advanced.zh-TW.md#windows)，了解哪些指令可在 PowerShell 執行、哪些需要 Git Bash。
+[Windows 安裝步驟](docs/advanced.zh-TW.md#windows) · [依模式查看系統需求](docs/advanced.zh-TW.md#requirements-by-mode)
 
-### macOS
+### macOS 與 Linux
 
 先安裝 Git、Node.js 20 以上版本（含 npm）、FFmpeg（含 ffprobe 與 libx264）和 Google Chrome。這個範例不需要 API 金鑰、語音服務或自備素材。
 
@@ -99,7 +101,8 @@ node ~/.codex/skills/shotflow/bin/shotflow.mjs --help
 ```bash
 node bin/shotflow.mjs render examples/focus --no-tts
 node bin/shotflow.mjs check examples/focus/out/final.mp4 --silent-ok
-open examples/focus/out/final.mp4
+open examples/focus/out/final.mp4      # macOS
+# xdg-open examples/focus/out/final.mp4  # Linux
 ```
 
 應會看到 1080p、24 fps 的無聲影片，品管結果為 `PASS`。
@@ -257,3 +260,9 @@ node bin/shotflow.mjs blender render mug --final --eevee --samples 32 --no-capti
 安裝環境和語音時會下載套件與模型。`capture` 和 `record` 會開啟指定網站。提供參考影片網址時，`yt-dlp` 會下載影片與字幕，改用本機檔案即可省去這一步。[詳細連網說明](docs/advanced.zh-TW.md#network-use)
 
 [進階安裝、平台需求、CLI 用法與舊版名稱對照](docs/advanced.zh-TW.md) · [SKILL.md](SKILL.md)
+
+## 專案資源
+
+[版本紀錄](CHANGELOG.md) · [貢獻指南](CONTRIBUTING.md) · [所有示範檔](demo_modes/) · [專案結構與 CLI](docs/advanced.zh-TW.md#專案結構)
+
+[SKILL.md](SKILL.md) 會依需求選用[工作流程指南](references/)。例如，改計時器的按鈕文字只需讀取[動態圖文](references/motion-graphics.md)，把照片做成短片只需讀取[照片短片](references/slideshow.md)。

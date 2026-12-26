@@ -1,6 +1,5 @@
 /**
  * ShotFlow Audio Beat & Onset Detector
- * Inspired by cth9191/animate (beat-mapped cuts & loudest moment after silence).
  * Decodes any audio track via ffmpeg into mono 16kHz f32le PCM and extracts
  * energy peaks for music-synced video transitions.
  */

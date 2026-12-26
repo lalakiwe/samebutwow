@@ -2,6 +2,8 @@
 
 > **Language**: **English** | [繁體中文 (Traditional Chinese)](README.zh-TW.md)
 
+[![CI](https://github.com/lalakiwe/shotflow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lalakiwe/shotflow/actions/workflows/ci.yml) [![Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE) [![Package version](https://img.shields.io/github/package-json/v/lalakiwe/shotflow)](CHANGELOG.md)
+
 **Render and check videos locally with zero LLM tokens.**
 
 Tell your AI agent what to change, from a new headline to a vertical cut. The agent uses tokens to update your ShotFlow project. ShotFlow then renders the MP4 and runs automated checks on your computer. Reuse your existing assets and you can export more versions without spending video generation credits.
@@ -66,9 +68,9 @@ For example, “Read this repo and use the pacing of my attached reel to make a 
 
 ## Set up ShotFlow
 
-Using Windows? Follow the [Windows setup instructions](docs/advanced.md#windows) for PowerShell and Git Bash.
+[Windows setup](docs/advanced.md#windows) · [Requirements by mode](docs/advanced.md#requirements-by-mode)
 
-### macOS
+### macOS and Linux
 
 Install Git, Node.js 20+ with npm, FFmpeg (including ffprobe and libx264) and Google Chrome. This example needs no API key, voice service or source footage.
 
@@ -99,7 +101,8 @@ Once installed, open the repository in your agent and [try the timer example](#m
 ```bash
 node bin/shotflow.mjs render examples/focus --no-tts
 node bin/shotflow.mjs check examples/focus/out/final.mp4 --silent-ok
-open examples/focus/out/final.mp4
+open examples/focus/out/final.mp4      # macOS
+# xdg-open examples/focus/out/final.mp4  # Linux
 ```
 
 Expect a silent 1080p video at 24 fps and a QC result of `PASS`.
@@ -257,3 +260,9 @@ Local rendering can still use online services. By default, `edge-tts` sends narr
 Setup and voice installation download packages and models. The `capture` and `record` commands visit the requested website. Reference URLs use `yt-dlp` to download video and captions. Use a local reference file to avoid that download. [Full network details](docs/advanced.md#network-use)
 
 [Advanced setup, platform requirements, CLI recipes and legacy names](docs/advanced.md) · [SKILL.md](SKILL.md)
+
+## Project resources
+
+[Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [All demo files](demo_modes/) · [Repository structure and CLI](docs/advanced.md#repository-structure)
+
+[SKILL.md](SKILL.md) routes your request to a [workflow guide](references/). A Focus timer copy edit adds only [Motion Graphics](references/motion-graphics.md) to the shared instructions. A photo slideshow adds only [Slideshow](references/slideshow.md).

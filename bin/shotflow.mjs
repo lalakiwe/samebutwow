@@ -285,7 +285,7 @@ async function main() {
       console.log(`local voice (${lang}): ${name}${installed.includes(name) ? "" : `  [not installed: shotflow voices install ${name}]`}  (used with --offline, by name, and as the fallback)`);
     }
     console.log(`edge-tts:   ${which("edge-tts") || "not installed"} (the default narration voice in every language; online)`);
-    console.log("More piper voices: https://huggingface.co/rhasspy/piper-voices (install with 'shotflow voices install <name>')");
+    console.log("Install another local voice with 'shotflow voices install <name>'.");
     return;
   }
 
