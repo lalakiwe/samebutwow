@@ -8,6 +8,8 @@
 
 想換文案、縮短片尾或改成直式？只要告訴 AI Agent 要改什麼。Agent 會使用 token 修改專案，接著由 SameButWow 在你的電腦上輸出 MP4 並檢查成片。沿用現有素材，就能多做幾個版本，無需再花影片生成點數。
 
+[造訪官網](https://samebutwow-site.samebutwow.workers.dev/?lang=zh)，體驗互動示範並試用範例提示詞。
+
 [![專注計時器示範，依序呈現主標、三個步驟與行動按鈕](demo_modes/focus.gif)](demo_modes/focus.mp4?raw=true)
 
 [下載 8 秒 MP4](demo_modes/focus.mp4?raw=true) · [八種範例](#examples) · [安裝](#install) · [進階指南與舊版名稱對照](docs/advanced.zh-TW.md)

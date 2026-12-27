@@ -8,6 +8,8 @@
 
 Tell your AI agent what to change, from a new headline to a vertical cut. The agent uses tokens to update your SameButWow project. SameButWow then renders the MP4 and runs automated checks on your computer. Reuse your existing assets and you can export more versions without spending video generation credits.
 
+[Visit the official website](https://samebutwow-site.samebutwow.workers.dev/) for interactive demos and prompts you can try with your agent.
+
 [![Focus timer demo with three animated slides](demo_modes/focus.gif)](demo_modes/focus.mp4?raw=true)
 
 [Download the 8-second MP4](demo_modes/focus.mp4?raw=true) · [Eight examples](#examples) · [Install](#install) · [Advanced guide and old names](docs/advanced.md)
