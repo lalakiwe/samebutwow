@@ -433,6 +433,7 @@ test("T2-8-1: Chinese narration with digits or Latin words is timed token by tok
   assert.deepEqual(estimateWordTimings("Water at 92 degrees.", 3).map((c) => c.word), ["Water", "at", "92", "degrees."]);
   // "用SameButWow做" keeps the Latin word whole.
   assert.deepEqual(estimateWordTimings("用SameButWow做影片", 3).map((c) => c.word), ["用", "SameButWow", "做", "影", "片"]);
+  assert.deepEqual(estimateWordTimings("Try 超長ProductName today!", 3).map((c) => c.word), ["Try", "超", "長", "ProductName", "today!"]);
 });
 
 test("T1-8-1: 'samebutwow narrate' speaks the clips before the keyframe images exist and says how to get the subtitles later", { skip: POSIX_SKIP }, () => {

@@ -69,7 +69,12 @@ export function estimateWordTimings(text, durationSec) {
   if (!trimmed) return [];
   // Chinese, Japanese and Korean text: one token per character, with a run of Latin letters or digits (a
   // command name, a number) kept whole, whether or not the text has spaces. Other text: one token per word.
-  const tokens = isCjkText(trimmed) ? trimmed.match(/[A-Za-z0-9][A-Za-z0-9.%°'’_-]*|\S/gu) || [] : trimmed.split(/\s+/).filter(Boolean);
+  // A long product name can dominate the letter count in a short CJK phrase.
+  // Split mixed words locally so unrelated English words keep their punctuation.
+  const cjk = isCjkText(trimmed);
+  const tokens = trimmed.split(/\s+/).flatMap(word =>
+    cjk || CJK_CHAR.test(word) ? word.match(/[A-Za-z0-9][A-Za-z0-9.%°'’_-]*|\S/gu) : [word]
+  );
   if (tokens.length === 0) return [];
   const totalChars = tokens.reduce((acc, t) => acc + t.length, 0) || 1;
   let cursor = 0.15;
