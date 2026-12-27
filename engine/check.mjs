@@ -6,8 +6,8 @@ import { ENV_WITH_PATH } from "./env.mjs";
 
 const MAX_FFMPEG_BUFFER = 32 * 1024 * 1024;
 
-/** Markers ShotFlow writes into the comment tag of files it makes, so the check knows what they are. */
-export const SHOTFLOW_TAGS = { silent: "shotflow:silent-by-request", draft: "shotflow:draft" };
+/** Markers SameButWow writes into the comment tag of files it makes, so the check knows what they are. */
+export const SAMEBUTWOW_TAGS = { silent: "samebutwow:silent-by-request", draft: "samebutwow:draft" };
 
 /** Loudness within this many LU of -14 LUFS is on target (platforms normalize around -14). */
 const LUFS_TOLERANCE_LU = 1.0;
@@ -132,7 +132,7 @@ export function generateTransitionTriplets(videoPath, cutTimes = [], outPath, op
     durationSec = Math.max(0.1, Number.parseFloat(out) || 1);
   }
 
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "shotflow-triplets-"));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "samebutwow-triplets-"));
   const safeEnd = Math.max(0, durationSec - 0.05);
   try {
     let idx = 0;
@@ -202,10 +202,10 @@ export function checkVideo(videoPath, opts = {}) {
   const variableFrameRate =
     Number.isFinite(nominalFps) && Number.isFinite(averageFps) && averageFps > 0 && Math.abs(nominalFps - averageFps) / nominalFps > 0.01;
   const durationSec = Number(Number.parseFloat(probe.format?.duration || "0").toFixed(2));
-  // Tags ShotFlow writes into its own files (see SHOTFLOW_TAGS): silent on purpose, or a draft render.
+  // Tags SameButWow writes into its own files (see SAMEBUTWOW_TAGS): silent on purpose, or a draft render.
   const fileComment = String(probe.format?.tags?.comment || "");
-  const silentByRequest = fileComment.includes(SHOTFLOW_TAGS.silent);
-  const isDraft = fileComment.includes(SHOTFLOW_TAGS.draft);
+  const silentByRequest = fileComment.includes(SAMEBUTWOW_TAGS.silent);
+  const isDraft = fileComment.includes(SAMEBUTWOW_TAGS.draft);
   const silentOk = Boolean(opts.silentOk) || silentByRequest;
   // Size and overall bitrate: a delivery file far above BITRATE_WARN_MBPS is reported (it uploads slowly and gains nothing).
   const fileBytes = Number(probe.format?.size) || fs.statSync(videoPath).size;
@@ -504,7 +504,7 @@ export function checkVideo(videoPath, opts = {}) {
       code: "AUDIO_SILENT",
       severity: silentOk ? "info" : "error",
       fix: silentByRequest
-        ? "The audio track is silent for the whole video: ShotFlow made this file without sound on purpose (no --audio was given)."
+        ? "The audio track is silent for the whole video: SameButWow made this file without sound on purpose (no --audio was given)."
         : opts.silentOk
         ? "The audio track is silent for the whole video (accepted: --silent-ok)."
         : "The audio track is silent for the whole video. If that is intended, run check with --silent-ok. Otherwise add sound and render again: narration (render without --no-tts), a music bed (assets/bgm.wav), or for a parallax render --audio <file>.",
@@ -535,14 +535,14 @@ export function checkVideo(videoPath, opts = {}) {
     actionableIssues.push({
       code: "LUFS_OUT_OF_RANGE",
       severity: "warn",
-      fix: `Integrated loudness is ${lufs.integratedLufs} LUFS; the target is -14 (within ${LUFS_TOLERANCE_LU} LU). Render again without --no-lufs, or run 'shotflow master <file>' (a fixed gain of ${(-14 - lufs.integratedLufs).toFixed(1)} dB, with a limiter if peaks would pass -1.5 dBTP).`,
+      fix: `Integrated loudness is ${lufs.integratedLufs} LUFS; the target is -14 (within ${LUFS_TOLERANCE_LU} LU). Render again without --no-lufs, or run 'samebutwow master <file>' (a fixed gain of ${(-14 - lufs.integratedLufs).toFixed(1)} dB, with a limiter if peaks would pass -1.5 dBTP).`,
     });
   }
   if (isDraft) {
     actionableIssues.push({
       code: "DRAFT_RENDER",
       severity: "warn",
-      fix: "This file is a draft render (reduced size or frame rate, preview quality). Render the final ('shotflow blender render <dir> --final', or '--final --eevee') before delivering.",
+      fix: "This file is a draft render (reduced size or frame rate, preview quality). Render the final ('samebutwow blender render <dir> --final', or '--final --eevee') before delivering.",
     });
   }
   if (bitrateHigh) {

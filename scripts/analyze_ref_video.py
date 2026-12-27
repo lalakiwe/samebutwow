@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ShotFlow Reference Video Analyzer (Track C)
+SameButWow Reference Video Analyzer (Track C)
 Extracts auto-scaled timestamped frames + time-synced captions/transcript from a
 local video file or URL (YouTube, TikTok, Vimeo, Loom, X, etc. via yt-dlp) so an
 AI agent can analyze editing style, pacing, framing, typography, and narrative arc.
@@ -23,7 +23,7 @@ import tempfile
 from pathlib import Path
 
 os.environ["PATH"] = (
-    f"/opt/homebrew/bin:/usr/local/bin:{os.path.expanduser('~/.shotflow-venv/bin')}:"
+    f"/opt/homebrew/bin:/usr/local/bin:{os.path.expanduser('~/.samebutwow-venv/bin')}:"
     + os.environ.get("PATH", "")
 )
 
@@ -179,7 +179,7 @@ def download_video(url: str, work_dir: Path) -> tuple[str, dict, list[tuple[str,
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Analyze a reference video for ShotFlow.")
+    parser = argparse.ArgumentParser(description="Analyze a reference video for SameButWow.")
     parser.add_argument("source", help="Video URL (YouTube/TikTok/etc.) or local file path")
     parser.add_argument("--start", default=None, help="Start timestamp (SS, MM:SS, or HH:MM:SS)")
     parser.add_argument("--end", default=None, help="End timestamp (SS, MM:SS, or HH:MM:SS)")
@@ -198,7 +198,7 @@ def main() -> None:
 
     max_frames = max(1, min(args.max_frames, HARD_MAX_FRAMES))
     auto_temp = args.out_dir is None
-    work_dir = Path(args.out_dir).resolve() if args.out_dir else Path(tempfile.mkdtemp(prefix="shotflow_ref_"))
+    work_dir = Path(args.out_dir).resolve() if args.out_dir else Path(tempfile.mkdtemp(prefix="samebutwow_ref_"))
     try:
         work_dir.mkdir(parents=True, exist_ok=True)
         frames_dir = work_dir / "frames"

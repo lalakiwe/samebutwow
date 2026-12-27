@@ -3,9 +3,9 @@
     "id": "scene_01",
     "layout": "hero",
     "badge": "INTRODUCING",
-    "headline": "ShotFlow",
+    "headline": "SameButWow",
     "subheadline": "From repo or creative brief to finished MP4.",
-    "narration": "Meet ShotFlow, a local-first engine for product launches and explainers.",
+    "narration": "Meet SameButWow, a local-first engine for product launches and explainers.",
     "sfx": "whoosh",
     "durationSec": 4.2
   },
@@ -13,14 +13,14 @@
     "id": "scene_02",
     "layout": "code",
     "headline": "Start with a single command",
-    "windowTitle": "ShotFlow CLI",
+    "windowTitle": "SameButWow CLI",
     "codeLines": [
       {
-        "text": "shotflow init ./launch --format product-launch",
+        "text": "samebutwow init ./launch --format product-launch",
         "triggerWord": "command"
       },
       {
-        "text": "shotflow render ./launch",
+        "text": "samebutwow render ./launch",
         "triggerWord": "render"
       },
       {
@@ -63,10 +63,10 @@
   {
     "id": "scene_04",
     "layout": "cta",
-    "headline": "ShotFlow",
+    "headline": "SameButWow",
     "subheadline": "Open Source Local Video Engine",
-    "ctaPill": "github.com/lalakiwe/shotflow",
-    "narration": "Try ShotFlow today and ship your launch video in minutes.",
+    "ctaPill": "github.com/lalakiwe/samebutwow",
+    "narration": "Try SameButWow today and ship your launch video in minutes.",
     "sfx": "chime",
     "durationSec": 3.8
   }

@@ -1,11 +1,11 @@
-# Contributing to ShotFlow
+# Contributing to SameButWow
 
 Start with the [installation steps](README.md#install) and [platform requirements](docs/advanced.md#requirements-by-mode). Run commands from the repository root with Node.js 20 or later. Install Chrome or Chromium, FFmpeg with ffprobe and libx264, Git and Python 3. On Windows, run the Bash scripts in Git Bash or WSL2.
 
 ```sh
 npm ci
 npx playwright-core install ffmpeg
-node bin/shotflow.mjs doctor
+node bin/samebutwow.mjs doctor
 npm run lint
 npm run test:fast
 ```
@@ -17,9 +17,9 @@ For skill changes, keep shared decisions in [SKILL.md](SKILL.md) and workflow de
 ```bash
 sandbox=$(mktemp -d)
 HOME="$sandbox" bash scripts/install_agents.sh --agents codex
-skill="$sandbox/.codex/skills/shotflow"
-node "$skill/bin/shotflow.mjs" render "$skill/examples/focus" --no-tts
-node "$skill/bin/shotflow.mjs" check "$skill/examples/focus/out/final.mp4" --silent-ok
+skill="$sandbox/.codex/skills/samebutwow"
+node "$skill/bin/samebutwow.mjs" render "$skill/examples/focus" --no-tts
+node "$skill/bin/samebutwow.mjs" check "$skill/examples/focus/out/final.mp4" --silent-ok
 ```
 
 The expected result is an eight-second 1920×1080 video at 24 fps and a passing check. The sample stays in the temporary folder.

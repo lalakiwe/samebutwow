@@ -34,7 +34,7 @@ test("RL-5: one render per project at a time; a stale lock is ignored and the lo
   const dir = tmpDir("lock");
   try {
     writeProject(dir, { title: "Lock", look: "studio", size: "1:1" }, [{ layout: "hero", headline: "lock", durationSec: 0.3 }]);
-    const lock = path.join(dir, ".shotflow_render.lock");
+    const lock = path.join(dir, ".samebutwow_render.lock");
     fs.writeFileSync(lock, String(process.pid)); // this test process is alive, so the lock is live
     let res = runCli(["render", dir, "--no-tts", "--quiet"]);
     assert.equal(res.status, 1, "a second render in the same project must be refused");
@@ -89,12 +89,12 @@ test("RL-5: an interrupted render removes its temp files and lock and leaves no 
     const exited = new Promise((resolve) => child.on("close", (code, signal) => resolve({ code, signal })));
     await started;
     await new Promise((r) => setTimeout(r, 700)); // let it write some frames
-    assert.ok(fs.existsSync(path.join(dir, ".shotflow_build")), "frames are being written");
+    assert.ok(fs.existsSync(path.join(dir, ".samebutwow_build")), "frames are being written");
     child.kill("SIGINT");
     const { code } = await exited;
     assert.equal(code, 130, `interrupted render should exit 130, got ${code}: ${stderr.slice(-200)}`);
-    assert.equal(fs.existsSync(path.join(dir, ".shotflow_build")), false, "temp directory must be removed");
-    assert.equal(fs.existsSync(path.join(dir, ".shotflow_render.lock")), false, "lock must be removed");
+    assert.equal(fs.existsSync(path.join(dir, ".samebutwow_build")), false, "temp directory must be removed");
+    assert.equal(fs.existsSync(path.join(dir, ".samebutwow_render.lock")), false, "lock must be removed");
     const out = fs.existsSync(path.join(dir, "out")) ? fs.readdirSync(path.join(dir, "out")) : [];
     assert.deepEqual(out.filter((f) => f.startsWith("final")), [], "no final or partial video may exist");
   } finally {
@@ -119,8 +119,8 @@ while [ $# -gt 0 ]; do case "$1" in --output_file) out="$2"; shift;; esac; shift
 echo x >> "${counter}"
 ffmpeg -y -v error -f lavfi -i "sine=frequency=220:duration=1.2" -ar 22050 -ac 1 "$out"
 `, { mode: 0o755 });
-    const env = { ...process.env, SHOTFLOW_VENV_DIR: venv, SHOTFLOW_PIPER_DIR: voices };
-    delete env.SHOTFLOW_PIPER_MODEL;
+    const env = { ...process.env, SAMEBUTWOW_VENV_DIR: venv, SAMEBUTWOW_PIPER_DIR: voices };
+    delete env.SAMEBUTWOW_PIPER_MODEL;
     const calls = () => (fs.existsSync(counter) ? fs.readFileSync(counter, "utf8").trim().split("\n").length : 0);
     const proj = path.join(dir, "proj");
     const scenes = [

@@ -3,7 +3,7 @@ import Vision
 import CoreImage
 import AppKit
 
-/// Generic macOS Vision foreground instance segmentation for ShotFlow.
+/// Generic macOS Vision foreground instance segmentation for SameButWow.
 /// Usage:
 ///   swift segment_plates.swift <input_file_or_dir> <output_dir> [--split-instances] [--json]
 let args = Array(CommandLine.arguments.dropFirst())
@@ -49,11 +49,11 @@ func writeMask(_ maskCI: CIImage, extent: CGRect, to url: URL) throws {
     let sy = extent.height / max(1, maskCI.extent.height)
     let scaled = maskCI.transformed(by: CGAffineTransform(scaleX: sx, y: sy)).cropped(to: extent)
     guard let cg = ciContext.createCGImage(scaled, from: extent) else {
-        throw NSError(domain: "ShotFlowSegment", code: 1, userInfo: [NSLocalizedDescriptionKey: "Failed to create CGImage"])
+        throw NSError(domain: "SameButWowSegment", code: 1, userInfo: [NSLocalizedDescriptionKey: "Failed to create CGImage"])
     }
     let rep = NSBitmapImageRep(cgImage: cg)
     guard let png = rep.representation(using: .png, properties: [:]) else {
-        throw NSError(domain: "ShotFlowSegment", code: 2, userInfo: [NSLocalizedDescriptionKey: "Failed to encode PNG"])
+        throw NSError(domain: "SameButWowSegment", code: 2, userInfo: [NSLocalizedDescriptionKey: "Failed to encode PNG"])
     }
     try png.write(to: url)
 }

@@ -166,10 +166,10 @@ const CLIP_ENCODER_THREADS = 4;
  * 715 frames at 1920x1080, whole render: 1 process 38 s / 1.3 GB across all processes, 2 processes
  * 23 s / 2.0 GB, 3 processes 18 s / 2.7 GB (the earlier single-page JPEG capture: 26 s / 1.6 GB).
  * The default is 2 where there are at least 4 cores and 8 GB of memory, otherwise 1.
- * `requested` is the --workers option; SHOTFLOW_RENDER_WORKERS is used when it is absent.
+ * `requested` is the --workers option; SAMEBUTWOW_RENDER_WORKERS is used when it is absent.
  */
 export function captureLayout(requested, cpuCount = os.cpus().length, totalMemBytes = os.totalmem()) {
-  const raw = requested ?? process.env.SHOTFLOW_RENDER_WORKERS;
+  const raw = requested ?? process.env.SAMEBUTWOW_RENDER_WORKERS;
   if (raw !== undefined && raw !== null && raw !== "") {
     const asked = Number(raw);
     if (!Number.isInteger(asked) || asked < 1 || asked > MAX_CAPTURE_WORKERS) {
@@ -555,10 +555,10 @@ export async function renderProject(projectDir, opts = {}) {
   const offline = Boolean(opts.offline);
   const googleFonts = offline ? [] : config.googleFonts || [];
   const outDir = path.join(projectDir, "out");
-  const tmpDir = path.join(projectDir, ".shotflow_build");
+  const tmpDir = path.join(projectDir, ".samebutwow_build");
   // Progress goes to stderr so stdout stays machine-readable; --quiet silences it.
   const log = opts.quiet ? () => {} : (msg) => process.stderr.write(`${msg}\n`);
-  const keepTemp = Boolean(opts.keepTemp) || process.env.SHOTFLOW_DEBUG === "1";
+  const keepTemp = Boolean(opts.keepTemp) || process.env.SAMEBUTWOW_DEBUG === "1";
   const startedAt = Date.now();
   const commands = [];
   const ffmpeg = (args) => {
@@ -569,7 +569,7 @@ export async function renderProject(projectDir, opts = {}) {
   let succeeded = false;
 
   // One render per project at a time: two runs would share (and delete) each other's temp files.
-  const lockPath = path.join(projectDir, ".shotflow_render.lock");
+  const lockPath = path.join(projectDir, ".samebutwow_render.lock");
   const lockOwner = readLockOwner(lockPath);
   if (lockOwner && lockOwner !== process.pid) {
     throw new Error(`Another render is running for this project (pid ${lockOwner}). Wait for it to finish, or delete ${lockPath} if that process is gone.`);
@@ -585,7 +585,7 @@ export async function renderProject(projectDir, opts = {}) {
     cleaned = true;
     if (activePipe) activePipe.kill();
     if (partialPath) fs.rmSync(partialPath, { force: true });
-    // Keep intermediates on request, and after a failure when SHOTFLOW_DEBUG=1, so the run can be inspected.
+    // Keep intermediates on request, and after a failure when SAMEBUTWOW_DEBUG=1, so the run can be inspected.
     if (keepTemp) log(`[debug] intermediate files kept in ${tmpDir}${succeeded ? "" : " (render did not finish)"}`);
     else fs.rmSync(tmpDir, { recursive: true, force: true });
     fs.rmSync(lockPath, { force: true });
@@ -617,7 +617,7 @@ export async function renderProject(projectDir, opts = {}) {
         pace: config.pace || 1.0,
         noTts: opts.noTts || outFormat === "gif",
         offline,
-        cacheDir: path.join(projectDir, ".shotflow_cache", "tts"),
+        cacheDir: path.join(projectDir, ".samebutwow_cache", "tts"),
         // --no-tts-cache: speak every clip again and put the new recording in the cache.
         refreshCache: opts.ttsCache === false,
       });
@@ -887,7 +887,7 @@ export async function renderProject(projectDir, opts = {}) {
     const manifestPath = path.join(outDir, "render.json");
     let sceneStart = 0;
     const manifest = {
-      shotflowVersion: JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).version,
+      samebutwowVersion: JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).version,
       ffmpegVersion: ffmpegVersion(),
       renderedAt: new Date().toISOString(),
       elapsedSec: Number(((Date.now() - startedAt) / 1000).toFixed(2)),

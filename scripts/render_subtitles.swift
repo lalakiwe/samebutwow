@@ -66,9 +66,9 @@ func renderCuePNG(_ cue: Cue, width: Int, height: Int, fontSize: CGFloat, outPat
     NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current = nsCtx
 
-    // Font: SHOTFLOW_SUB_FONT (a font name such as "PingFangTC-Semibold") if set; otherwise PingFang TC for
+    // Font: SAMEBUTWOW_SUB_FONT (a font name such as "PingFangTC-Semibold") if set; otherwise PingFang TC for
     // Chinese, Japanese and Korean text and Helvetica Neue for the rest; the system font if neither is found.
-    let wanted = ProcessInfo.processInfo.environment["SHOTFLOW_SUB_FONT"].flatMap { $0.isEmpty ? nil : $0 }
+    let wanted = ProcessInfo.processInfo.environment["SAMEBUTWOW_SUB_FONT"].flatMap { $0.isEmpty ? nil : $0 }
     let hasCJK = cue.text.unicodeScalars.contains { (0x3040...0x30FF).contains($0.value) || (0x3400...0x9FFF).contains($0.value) || (0xAC00...0xD7AF).contains($0.value) }
     let font = wanted.flatMap { NSFont(name: $0, size: fontSize) }
         ?? NSFont(name: hasCJK ? "PingFangTC-Medium" : "Helvetica Neue", size: fontSize)
@@ -95,7 +95,7 @@ func renderCuePNG(_ cue: Cue, width: Int, height: Int, fontSize: CGFloat, outPat
     ]
 
     let attrStr = NSMutableAttributedString(string: cue.text, attributes: baseAttrs)
-    let brandTerms = (ProcessInfo.processInfo.environment["SHOTFLOW_BRAND_TERMS"] ?? "")
+    let brandTerms = (ProcessInfo.processInfo.environment["SAMEBUTWOW_BRAND_TERMS"] ?? "")
         .split(separator: ",")
         .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
         .filter { !$0.isEmpty }
@@ -169,9 +169,9 @@ let outDir = CommandLine.arguments[2]
 let width = Int(CommandLine.arguments[3]) ?? 1080
 let height = Int(CommandLine.arguments[4]) ?? 1920
 // Text size: 5% of the frame's short side (54 px on 1080), the same as Mode 1B's bold captions, so it reads on a phone.
-// Override with the fifth argument or SHOTFLOW_SUB_FONT_SIZE (pixels).
+// Override with the fifth argument or SAMEBUTWOW_SUB_FONT_SIZE (pixels).
 let defaultFont = max(12.0, round(CGFloat(min(width, height)) * 0.05))
-let sizeText = CommandLine.arguments.count >= 6 ? CommandLine.arguments[5] : (ProcessInfo.processInfo.environment["SHOTFLOW_SUB_FONT_SIZE"] ?? "")
+let sizeText = CommandLine.arguments.count >= 6 ? CommandLine.arguments[5] : (ProcessInfo.processInfo.environment["SAMEBUTWOW_SUB_FONT_SIZE"] ?? "")
 let fontSize = Double(sizeText).flatMap { $0 >= 8 ? CGFloat($0) : nil } ?? defaultFont
 
 let cues = parseSRT(srtPath)

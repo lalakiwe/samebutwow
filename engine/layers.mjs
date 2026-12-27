@@ -8,7 +8,7 @@ import { COLOR_VF, h264Args, movieTimescaleArgs, muxDuration } from "./encode.mj
 import { createFrameGrabber, openFramePipe } from "./framepipe.mjs";
 import { muxProgramAudio } from "./audio.mjs";
 import { safeJson } from "./html.mjs";
-import { SHOTFLOW_TAGS } from "./check.mjs";
+import { SAMEBUTWOW_TAGS } from "./check.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SEGMENT_SWIFT = path.resolve(__dirname, "../scripts/segment_plates.swift");
@@ -424,7 +424,7 @@ export function buildLayersManifest(scenes, options = {}) {
 
 /**
  * Generates a self-contained deterministic 60fps 2.5D parallax HTML renderer
- * exposing `window.renderAtTime(t)` for ShotFlow Playwright frame capture.
+ * exposing `window.renderAtTime(t)` for SameButWow Playwright frame capture.
  */
 export function buildParallaxHtml(manifest, { inlineAssets = {} } = {}) {
   const { width, height, camera, atmosphere, scenes } = manifest;
@@ -435,7 +435,7 @@ export function buildParallaxHtml(manifest, { inlineAssets = {} } = {}) {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>ShotFlow 2.5D Parallax</title>
+<title>SameButWow 2.5D Parallax</title>
 <style>
   html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #0b0b0e; display: grid; place-items: center; overflow: hidden; }
   canvas { width: 100%; height: 100%; max-width: 100vw; max-height: 100vh; object-fit: contain; display: block; }
@@ -793,7 +793,7 @@ export async function prepareLayersProject(inputPath, outDir, options = {}) {
   const executablePath = options.chromePath || findChrome();
   const browser = await launchChrome(chromium, { headless: true, ...(executablePath ? { executablePath } : {}) });
   const page = await browser.newPage();
-  await page.addScriptTag({ content: `window.shotflowFillHole = ${fillHoleFromSurroundings.toString()};\nwindow.shotflowMeasureFill = ${measureFillEdge.toString()};` });
+  await page.addScriptTag({ content: `window.samebutwowFillHole = ${fillHoleFromSurroundings.toString()};\nwindow.samebutwowMeasureFill = ${measureFillEdge.toString()};` });
 
   const scenes = [];
   const verifyReports = [];
@@ -851,11 +851,11 @@ export async function prepareLayersProject(inputPath, outDir, options = {}) {
         }
 
         // The background plate: the hole the subject leaves is filled with the picture next to it.
-        const filled = window.shotflowFillHole(srcData, rawHole, w, h, growPx === null ? {} : { growPx });
+        const filled = window.samebutwowFillHole(srcData, rawHole, w, h, growPx === null ? {} : { growPx });
         const hole = filled.hole;
         const bgImg = new ImageData(filled.rgba, w, h);
         const bd = bgImg.data;
-        const fillEdge = window.shotflowMeasureFill(bd, hole, w, h);
+        const fillEdge = window.samebutwowMeasureFill(bd, hole, w, h);
         const bgC = document.createElement("canvas");
         bgC.width = w; bgC.height = h;
         const bgCtx = bgC.getContext("2d");
@@ -1120,7 +1120,7 @@ export async function renderParallaxProject(projectDir, options = {}) {
   const absDir = path.resolve(projectDir);
   const manifestPath = path.join(absDir, "layers.json");
   if (!fs.existsSync(manifestPath)) {
-    throw new Error(`Missing layers.json in ${absDir}. Run 'shotflow layers <input> --out <dir>' first.`);
+    throw new Error(`Missing layers.json in ${absDir}. Run 'samebutwow layers <input> --out <dir>' first.`);
   }
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
   const fps = Number(options.fps || manifest.fps || 60);
@@ -1149,8 +1149,8 @@ export async function renderParallaxProject(projectDir, options = {}) {
     "-vf", COLOR_VF,
     ...h264Args({ fps }),
     "-r", String(fps),
-    // No --audio: the silent track is the tool's doing, and the file says so for 'shotflow check'.
-    ...(hasAudio ? ["-an"] : ["-c:a", "aac", "-b:a", "192k", "-t", muxDuration(totalFrames / fps), "-metadata", `comment=${SHOTFLOW_TAGS.silent}`]),
+    // No --audio: the silent track is the tool's doing, and the file says so for 'samebutwow check'.
+    ...(hasAudio ? ["-an"] : ["-c:a", "aac", "-b:a", "192k", "-t", muxDuration(totalFrames / fps), "-metadata", `comment=${SAMEBUTWOW_TAGS.silent}`]),
     ...movieTimescaleArgs(String(fps)),
     "-movflags", "+faststart",
     pictureOut

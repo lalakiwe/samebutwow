@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 REAL_HOME="${HOME:-$(getent passwd "$(id -u)" 2>/dev/null | cut -d: -f6 || echo "")}"
-export PATH="/opt/homebrew/bin:/usr/local/bin:${SHOTFLOW_VENV_DIR:-$HOME/.shotflow-venv}/bin:$REAL_HOME/.shotflow-venv/bin:$PATH"
+export PATH="/opt/homebrew/bin:/usr/local/bin:${SAMEBUTWOW_VENV_DIR:-$HOME/.samebutwow-venv}/bin:$REAL_HOME/.samebutwow-venv/bin:$PATH"
 
-# ShotFlow Mode 1A Local Renderer (Pure FFmpeg)
+# SameButWow Mode 1A Local Renderer (Pure FFmpeg)
 # Combines keyframe images (p01.png..pNN.png), optional per-segment audio (a01.mp3..aNN.mp3),
 # optional subtitles.srt, and optional bgm.{mp3,wav,m4a,aac} into final.mp4 with smooth
 # Ken Burns motion (zoom in, zoom out, pan right, pan left in rotation; a picture much taller or wider than
-# the frame is travelled along instead; SHOTFLOW_MOVES=in,hold,left sets the move picture by picture) and
-# hard cuts between segments, or dissolves and a closing fade with SHOTFLOW_TRANSITION=dissolve.
+# the frame is travelled along instead; SAMEBUTWOW_MOVES=in,hold,left sets the move picture by picture) and
+# hard cuts between segments, or dissolves and a closing fade with SAMEBUTWOW_TRANSITION=dissolve.
 # Images are scaled to fill the frame; anything outside the target aspect ratio is cropped or panned across.
 #
 # Usage:
@@ -37,7 +37,7 @@ case "$ASPECT" in
     ;;
 esac
 
-if [[ "${SHOTFLOW_RES:-}" == "360p" ]]; then
+if [[ "${SAMEBUTWOW_RES:-}" == "360p" ]]; then
   case "$ASPECT" in
     9:16) WIDTH=360; HEIGHT=640 ;;
     16:9) WIDTH=640; HEIGHT=360 ;;
@@ -45,8 +45,8 @@ if [[ "${SHOTFLOW_RES:-}" == "360p" ]]; then
     4:5)  WIDTH=360; HEIGHT=450 ;;
   esac
 fi
-RAW_W="${SHOTFLOW_WIDTH:-$WIDTH}"
-RAW_H="${SHOTFLOW_HEIGHT:-$HEIGHT}"
+RAW_W="${SAMEBUTWOW_WIDTH:-$WIDTH}"
+RAW_H="${SAMEBUTWOW_HEIGHT:-$HEIGHT}"
 WIDTH=$(( (RAW_W > 0 ? RAW_W : 1080) / 2 * 2 ))
 HEIGHT=$(( (RAW_H > 0 ? RAW_H : 1920) / 2 * 2 ))
 if (( WIDTH < 2 )); then WIDTH=2; fi
@@ -68,7 +68,7 @@ while IFS= read -r line; do
 done < <(printf '%s\n' "${IMAGES[@]}" | sort)
 IMAGES=("${SORTED_IMAGES[@]}")
 
-WORK_DIR="$PROJECT_DIR/.shotflow_tmp"
+WORK_DIR="$PROJECT_DIR/.samebutwow_tmp"
 trap 'rm -rf "$WORK_DIR"' EXIT
 rm -rf "$WORK_DIR"
 mkdir -p "$WORK_DIR"
@@ -85,14 +85,14 @@ echo "Rendering ${#IMAGES[@]} segments at ${WIDTH}x${HEIGHT} (${FPS}fps)..."
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Compiles a Swift helper once and reuses it: the binary is cached under
-# ${SHOTFLOW_CACHE_DIR:-~/.shotflow-cache}/bin, keyed by the source file's hash.
+# ${SAMEBUTWOW_CACHE_DIR:-~/.samebutwow-cache}/bin, keyed by the source file's hash.
 # Prints the binary path, or nothing when it cannot be built.
 swift_cached_bin() {
   local src="$1"
   local name hash cache_dir bin tmp
   name="$(basename "${src%.swift}")"
   hash="$(shasum -a 256 "$src" 2>/dev/null | cut -c1-16)"
-  cache_dir="${SHOTFLOW_CACHE_DIR:-$REAL_HOME/.shotflow-cache}/bin"
+  cache_dir="${SAMEBUTWOW_CACHE_DIR:-$REAL_HOME/.samebutwow-cache}/bin"
   bin="$cache_dir/${name}-${hash}"
   if [[ -n "$hash" && -x "$bin" ]]; then
     printf '%s' "$bin"
@@ -137,13 +137,13 @@ audio_count=0
 AUDIO_INPUTS=()
 AUDIO_FILTERS=""
 AUDIO_LABELS=""
-# Transitions: hard cuts by default. SHOTFLOW_TRANSITION=dissolve blends each still into the next over
-# SHOTFLOW_DISSOLVE_SEC (default 0.5 s) starting at the cut, and fades the last frames to black; the video
+# Transitions: hard cuts by default. SAMEBUTWOW_TRANSITION=dissolve blends each still into the next over
+# SAMEBUTWOW_DISSOLVE_SEC (default 0.5 s) starting at the cut, and fades the last frames to black; the video
 # keeps its length and every narration clip its place, because each still is simply rendered a little longer.
-TRANSITION="${SHOTFLOW_TRANSITION:-cut}"
-DISSOLVE_SEC="${SHOTFLOW_DISSOLVE_SEC:-0.5}"
+TRANSITION="${SAMEBUTWOW_TRANSITION:-cut}"
+DISSOLVE_SEC="${SAMEBUTWOW_DISSOLVE_SEC:-0.5}"
 if [[ "$TRANSITION" != "cut" && "$TRANSITION" != "dissolve" ]]; then
-  echo "Error: SHOTFLOW_TRANSITION must be cut or dissolve (got '$TRANSITION')." >&2
+  echo "Error: SAMEBUTWOW_TRANSITION must be cut or dissolve (got '$TRANSITION')." >&2
   exit 1
 fi
 DISSOLVE_FRAMES=0
@@ -155,18 +155,18 @@ SEG_FRAMES=()
 IMAGE_COUNT="${#IMAGES[@]}"
 
 # The move of each picture: by default they rotate (zoom in, zoom out, pan right, pan left).
-# SHOTFLOW_MOVES=in,hold,left sets them picture by picture; "auto" or a missing entry keeps the rotation.
+# SAMEBUTWOW_MOVES=in,hold,left sets them picture by picture; "auto" or a missing entry keeps the rotation.
 MOVE_NAMES="auto, in, out, right, left, up, down, hold"
 MOVES=()
-if [[ -n "${SHOTFLOW_MOVES:-}" ]]; then
-  IFS=',' read -r -a MOVES <<< "${SHOTFLOW_MOVES// /}"
+if [[ -n "${SAMEBUTWOW_MOVES:-}" ]]; then
+  IFS=',' read -r -a MOVES <<< "${SAMEBUTWOW_MOVES// /}"
   for i in "${!MOVES[@]}"; do
     case "${MOVES[$i]}" in
       auto|in|out|right|left|up|down|hold|"") ;;
-      *) echo "Error: SHOTFLOW_MOVES: unknown move '${MOVES[$i]}' for picture $((i + 1)). Moves: ${MOVE_NAMES}." >&2; exit 1 ;;
+      *) echo "Error: SAMEBUTWOW_MOVES: unknown move '${MOVES[$i]}' for picture $((i + 1)). Moves: ${MOVE_NAMES}." >&2; exit 1 ;;
     esac
   done
-  echo "  moves: $(printf '%s' "${SHOTFLOW_MOVES// /}" | sed 's/,/, /g')"
+  echo "  moves: $(printf '%s' "${SAMEBUTWOW_MOVES// /}" | sed 's/,/, /g')"
 fi
 
 for img in "${IMAGES[@]}"; do
@@ -246,7 +246,7 @@ for img in "${IMAGES[@]}"; do
       hold)  z0="1.0";  z1="1.0";  px0="0"; px1="0"; py0="0"; py1="0" ;;
     esac
     # The helper reports heavy aspect crops on stderr (fd 3 is this script's stdout); no extra probe process needed.
-    SHOTFLOW_CROP_NOTE="$ASPECT" "$KB_BIN" "$img" "$WIDTH" "$HEIGHT" "$FPS" "$render_dur" "$z0" "$z1" "$px0" "$px1" "$py0" "$py1" 2>&3 | \
+    SAMEBUTWOW_CROP_NOTE="$ASPECT" "$KB_BIN" "$img" "$WIDTH" "$HEIGHT" "$FPS" "$render_dur" "$z0" "$z1" "$px0" "$px1" "$py0" "$py1" 2>&3 | \
       ffmpeg -y -v error -f rawvideo -pix_fmt bgra -s "${WIDTH}x${HEIGHT}" -r "$FPS" -i - \
         -frames:v "$render_frames" -vf "$COLOR_VF" "${X264_ARGS[@]}" "${TIMESCALE_ARGS[@]}" -r "$FPS" -an \
         "$clip"
@@ -401,7 +401,7 @@ if [[ -f "$PROJECT_DIR/subtitles.srt" ]]; then
     )
   elif [[ "$(uname -s)" == "Darwin" ]] && [[ -f "$SCRIPT_DIR/render_subtitles.swift" ]] && SUB_BIN="$(swift_cached_bin "$SCRIPT_DIR/render_subtitles.swift")" && [[ -n "$SUB_BIN" ]]; then
     # Text is 5% of the frame's short side in PingFang TC (CJK) or Helvetica Neue. To change it:
-    #   SHOTFLOW_SUB_FONT_SIZE=<pixels>   SHOTFLOW_SUB_FONT=<font name, e.g. PingFangTC-Semibold>
+    #   SAMEBUTWOW_SUB_FONT_SIZE=<pixels>   SAMEBUTWOW_SUB_FONT=<font name, e.g. PingFangTC-Semibold>
     echo "Burning in proportional subtitles via CoreGraphics overlay..."
     SUB_DIR="$WORK_DIR/subs"
     MANIFEST_JSON="$("$SUB_BIN" "$PROJECT_DIR/subtitles.srt" "$SUB_DIR" "$WIDTH" "$HEIGHT")"

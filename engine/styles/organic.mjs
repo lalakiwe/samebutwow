@@ -1,5 +1,5 @@
 /**
- * ShotFlow Organic Hand-Drawn Primitives & Rigged Interactive Character System
+ * SameButWow Organic Hand-Drawn Primitives & Rigged Interactive Character System
  * - Polar organic blobs & wet-edge watercolor blooms
  * - Cold-press paper grain & tapered shadow hatching
  * - Faint pencil construction arcs & botanical sprigs
@@ -403,7 +403,7 @@ export function drawOrganicShape(ctx, pathFn, fillStyle, strokeColor, style = {}
 }
 
 /**
- * Generic post-processing medium pass for all 35 ShotFlow styles.
+ * Generic post-processing medium pass for all 35 SameButWow styles.
  */
 export function applyMediumPostProcess(ctx, canvas, style = {}, boil = 0) {
   const w = canvas.width;

@@ -1,7 +1,7 @@
 /**
- * ShotFlow Photo-to-Style Recreation & Style-from-Reference Engine
+ * SameButWow Photo-to-Style Recreation & Style-from-Reference Engine
  * - Samples any input photo into an RGB + Sobel edge grid via ffmpeg
- * - Redraws the photo stroke-by-stroke across all 35 ShotFlow procedural styles
+ * - Redraws the photo stroke-by-stroke across all 35 SameButWow procedural styles
  * - Extracts a brand-new custom style kit (palette, contrast, edge density) from any reference image
  */
 
@@ -82,7 +82,7 @@ export function generatePhotoRecreateHtml(photoPath, outDir, opts = {}) {
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>ShotFlow Photo Recreate — ${escapeHtml(styleId)}</title>
+  <title>SameButWow Photo Recreate — ${escapeHtml(styleId)}</title>
   <style>
     body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #14100d; }
     canvas { box-shadow: 0 20px 60px rgba(0,0,0,0.6); background: ${bgColor}; }

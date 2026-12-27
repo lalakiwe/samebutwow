@@ -34,9 +34,9 @@ jobs:
       - run: npm run lint
       - name: Run all tests including Blender renders
         env:
-          SHOTFLOW_TEST_BLENDER: '1'
+          SAMEBUTWOW_TEST_BLENDER: '1'
           # Hosted Metal exceeded the Cycles deadline. Eevee still exercises the GPU.
-          SHOTFLOW_TEST_CYCLES_CPU: '1'
+          SAMEBUTWOW_TEST_CYCLES_CPU: '1'
         shell: bash
         run: |
           set -o pipefail

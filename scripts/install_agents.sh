@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# ShotFlow multi-agent skill installer
+# SameButWow multi-agent skill installer
 # Usage: ./scripts/install_agents.sh [--agents claude,codex,cursor,windsurf,gemini,all] [--link] [--dry-run] [--no-deps]
 # Copy mode installs SKILL.md plus everything the CLI needs (bin/, engine/, scripts/, references/, package files)
 # and then runs `npm ci --omit=dev` in the destination unless --no-deps is given.
@@ -47,11 +47,11 @@ fi
 
 target_dir_for() {
   case "$1" in
-    claude)   echo "${HOME}/.claude/skills/shotflow" ;;
-    codex)    echo "${HOME}/.codex/skills/shotflow" ;;
-    cursor)   echo "${HOME}/.cursor/skills/shotflow" ;;
-    windsurf) echo "${HOME}/.codeium/windsurf/skills/shotflow" ;;
-    gemini)   echo "${HOME}/.gemini/skills/shotflow" ;;
+    claude)   echo "${HOME}/.claude/skills/samebutwow" ;;
+    codex)    echo "${HOME}/.codex/skills/samebutwow" ;;
+    cursor)   echo "${HOME}/.cursor/skills/samebutwow" ;;
+    windsurf) echo "${HOME}/.codeium/windsurf/skills/samebutwow" ;;
+    gemini)   echo "${HOME}/.gemini/skills/samebutwow" ;;
     *)
       echo "Unsupported agent: $1" >&2
       return 1
@@ -78,7 +78,7 @@ for agent in "${AGENT_LIST[@]}"; do
   else
     mkdir -p "$DEST"
     cp "$REPO_DIR/SKILL.md" "$DEST/SKILL.md"
-    # bin/ and the package files are required: SKILL.md drives everything through `node bin/shotflow.mjs`.
+    # bin/ and the package files are required: SKILL.md drives everything through `node bin/samebutwow.mjs`.
     for sub in bin scripts engine examples references; do
       if [[ -d "$REPO_DIR/$sub" ]]; then
         rm -rf "$DEST/$sub"
@@ -94,7 +94,7 @@ for agent in "${AGENT_LIST[@]}"; do
       if command -v npm >/dev/null 2>&1 && (cd "$DEST" && npm ci --omit=dev --no-audit --no-fund >/dev/null 2>&1); then
         echo "[deps] npm packages installed in $DEST"
       else
-        echo "[deps] could not run 'npm ci' in $DEST; run it there before rendering (shotflow doctor will tell you)" >&2
+        echo "[deps] could not run 'npm ci' in $DEST; run it there before rendering (samebutwow doctor will tell you)" >&2
       fi
     fi
     echo "[installed] $agent -> $DEST"

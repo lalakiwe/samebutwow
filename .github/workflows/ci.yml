@@ -61,6 +61,6 @@ jobs:
         run: choco install ffmpeg -y --no-progress
       - run: npm ci
       - if: matrix.suite == 'media'
-        name: Install Playwright's ffmpeg (video capture for 'shotflow record')
+        name: Install Playwright's ffmpeg (video capture for 'samebutwow record')
         run: npx playwright-core install ffmpeg
       - run: npm run test:e2e:${{ matrix.suite }}

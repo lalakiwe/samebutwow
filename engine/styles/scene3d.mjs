@@ -1,5 +1,5 @@
 /**
- * Generic 3D / 2.5D style & animation helpers for ShotFlow Mode 1C (Three.js / WebGL).
+ * Generic 3D / 2.5D style & animation helpers for SameButWow Mode 1C (Three.js / WebGL).
  * Curates 10 genuinely distinct 3D-native visual styles (while still mapping any of the
  * 35 2D STYLE_KITS IDs as a fallback) without coupling to any specific scene or subject.
  */

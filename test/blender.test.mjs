@@ -14,7 +14,7 @@ test("findBlenderBinary returns structured detection result", () => {
 });
 
 test("initBlenderProject scaffolds Audio-First timeline, valid Python bpy script, and preview.html", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shotflow-blender-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "samebutwow-blender-"));
   try {
     const res = initBlenderProject(dir, {
       title: "Blender Unit Test",
@@ -53,10 +53,10 @@ test("initBlenderProject scaffolds Audio-First timeline, valid Python bpy script
 });
 
 test("CLI --help lists blender and --triplets, and doctor prints blender status", () => {
-  const cli = path.resolve(import.meta.dirname, "../bin/shotflow.mjs");
+  const cli = path.resolve(import.meta.dirname, "../bin/samebutwow.mjs");
   const help = execFileSync(process.execPath, [cli, "--help"], { encoding: "utf8" });
-  assert.match(help, /shotflow blender init/);
-  assert.match(help, /shotflow blender render/);
+  assert.match(help, /samebutwow blender init/);
+  assert.match(help, /samebutwow blender render/);
   assert.match(help, /--triplets/);
 
   const doc = execFileSync(process.execPath, [cli, "doctor"], { encoding: "utf8" });
@@ -64,7 +64,7 @@ test("CLI --help lists blender and --triplets, and doctor prints blender status"
 });
 
 test("T7D-7-1: running blender init again keeps an edited scene_builder.py; --force replaces it and leaves a backup", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shotflow-blender-keep-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "samebutwow-blender-keep-"));
   const opts = { title: "Keep", size: "9:16", fps: 30, noTts: true, beats: [{ id: "01", title: "Hook", narration: "Opening beat.", durationSec: 2.0 }] };
   try {
     const first = initBlenderProject(dir, opts);
@@ -123,7 +123,7 @@ test("T6-7-1 / T6-7-2: Mode 1D caption cues come from the timeline, and render o
   assert.ok(cues[1].endSec <= 5 && cues[2].startSec >= 7.2 && cues[3].endSec <= 10.2 + 0.001, JSON.stringify(cues));
   for (let i = 1; i < cues.length; i++) assert.ok(cues[i].startSec >= cues[i - 1].endSec - 1e-6, "cues do not overlap");
 
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shotflow-blender-opts-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "samebutwow-blender-opts-"));
   try {
     const res = initBlenderProject(dir, { title: "Opts", noTts: true, beats: [{ id: "01", title: "A", narration: "x", durationSec: 2 }] });
     const script = fs.readFileSync(res.scriptPath, "utf8");
@@ -137,15 +137,15 @@ test("T6-7-1 / T6-7-2: Mode 1D caption cues come from the timeline, and render o
       await assert.rejects(() => renderBlenderProject(dir, { scale: 5 }), /--scale is a resolution percentage from 10 to 100/);
       // A script from before these options existed is recognised instead of failing inside Blender.
       fs.writeFileSync(res.scriptPath, "import bpy\n");
-      await assert.rejects(() => renderBlenderProject(dir, { stills: "1" }), /older ShotFlow and does not read --samples, --scale or --stills/);
+      await assert.rejects(() => renderBlenderProject(dir, { stills: "1" }), /older SameButWow and does not read --samples, --scale or --stills/);
     }
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test("T6-7-1 / T6-7-3: a Blender draft has burned-in captions, subtitles.srt, and its own cover and contact sheet", { skip: !findBlenderBinary().found ? "Blender is not installed" : process.env.SHOTFLOW_TEST_BLENDER !== "1" ? "set SHOTFLOW_TEST_BLENDER=1 to run full Blender render tests" : false }, () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shotflow-blender-real-"));
+test("T6-7-1 / T6-7-3: a Blender draft has burned-in captions, subtitles.srt, and its own cover and contact sheet", { skip: !findBlenderBinary().found ? "Blender is not installed" : process.env.SAMEBUTWOW_TEST_BLENDER !== "1" ? "set SAMEBUTWOW_TEST_BLENDER=1 to run full Blender render tests" : false }, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "samebutwow-blender-real-"));
   try {
     // Stand-in voice: 1.0 s of tone, 0.4 s pause, 1.2 s of tone.
     const venv = path.join(dir, "venv");
@@ -159,7 +159,7 @@ out=""
 while [ $# -gt 0 ]; do case "$1" in --output_file) out="$2"; shift;; esac; shift; done
 ffmpeg -y -v error -f lavfi -i "sine=frequency=220:duration=2.6" -af "volume='if(between(t,1.0,1.4),0,1)':eval=frame" -ar 22050 -ac 1 "$out"
 `, { mode: 0o755 });
-    const env = { ...process.env, SHOTFLOW_VENV_DIR: venv, SHOTFLOW_PIPER_DIR: voices };
+    const env = { ...process.env, SAMEBUTWOW_VENV_DIR: venv, SAMEBUTWOW_PIPER_DIR: voices };
     const proj = path.join(dir, "proj");
     const spec = path.join(dir, "beats.json");
     fs.writeFileSync(spec, JSON.stringify({ title: "Scale", beats: [{ id: "01", title: "Appear", narration: "A pocket scale appears. It wakes up quietly." }] }));
@@ -194,7 +194,7 @@ ffmpeg -y -v error -f lavfi -i "sine=frequency=220:duration=2.6" -af "volume='if
 });
 
 test("TR-7-2: Mode 1D Chinese titles stay legible: add_text has a bold weight, and an outline offset on Chinese text is reported", { skip: findBlenderBinary().found ? false : "Blender is not installed" }, () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shotflow-blender-glyph-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "samebutwow-blender-glyph-"));
   // How much of the text's bounding box is background enclosed by strokes: the counters of 續 and 航.
   // Fattened outlines merge and leave only slivers. (Counting the enclosed regions does not work: fused
   // strokes leave more small ones.) Measured on this render: regular 0.027, bold 0.041, fused 0.007.
@@ -287,7 +287,7 @@ shoot("nobold", lambda: sb.add_text("續航", location=(0.0, 0.0, 0.0), size=1.0
     assert.equal(lines.nobold.font, lines.regular.font, label);
     assert.equal(lines.nobold.offset, 0, label);
     assert.ok(Math.abs(lines.nobold.height - lines.regular.height) < 0.001 && seen.nobold.enclosed >= 0.018, label);
-    assert.match(run.stdout, /\[shotflow\] note: no bold font with Chinese glyphs was found; bold text uses the regular font\./);
+    assert.match(run.stdout, /\[samebutwow\] note: no bold font with Chinese glyphs was found; bold text uses the regular font\./);
     assert.equal(lines.nobold.warnings, "[]", label);
     // Only the fattened Chinese text is reported.
     assert.equal(lines.regular.warnings, "[]", label);
@@ -298,8 +298,8 @@ shoot("nobold", lambda: sb.add_text("續航", location=(0.0, 0.0, 0.0), size=1.0
   }
 });
 
-test("TR-7-2: 'shotflow blender render' reports Chinese text with an outline offset, and only for the render that has it", { skip: findBlenderBinary().found ? false : "Blender is not installed" }, () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shotflow-blender-warn-"));
+test("TR-7-2: 'samebutwow blender render' reports Chinese text with an outline offset, and only for the render that has it", { skip: findBlenderBinary().found ? false : "Blender is not installed" }, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "samebutwow-blender-warn-"));
   const script = path.join(dir, "scene_builder.py");
   const render = () => {
     const run = spawnSync(process.execPath, [CLI, "blender", "render", dir, "--draft", "--stills", "0.5"], { encoding: "utf8", timeout: 240000 });
@@ -336,8 +336,8 @@ test("TR-7-2: 'shotflow blender render' reports Chinese text with an outline off
   }
 });
 
-test("FU-7-4 / TR-7-6: a Mode 1D final keeps render data between frames, denoises on the render device, reports its settings, and warns when it is smaller than the project", { skip: !findBlenderBinary().found ? "Blender is not installed" : process.env.SHOTFLOW_TEST_BLENDER !== "1" ? "set SHOTFLOW_TEST_BLENDER=1 to run full Blender render tests" : false }, () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shotflow-blender-final-"));
+test("FU-7-4 / TR-7-6: a Mode 1D final keeps render data between frames, denoises on the render device, reports its settings, and warns when it is smaller than the project", { skip: !findBlenderBinary().found ? "Blender is not installed" : process.env.SAMEBUTWOW_TEST_BLENDER !== "1" ? "set SAMEBUTWOW_TEST_BLENDER=1 to run full Blender render tests" : false }, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "samebutwow-blender-final-"));
   const render = (...flags) => {
     // Let the CLI time out Blender first, then allow a minute for cleanup and reporting.
     const timeline = JSON.parse(fs.readFileSync(path.join(dir, "timeline.json"), "utf8"));
@@ -348,7 +348,7 @@ test("FU-7-4 / TR-7-6: a Mode 1D final keeps render data between frames, denoise
   };
   try {
     const { timelinePath } = initBlenderProject(dir, { size: "16:9", fps: 12, title: "Final", noTts: true, offline: true, beats: [{ title: "One", narration: "One.", durationSec: 2 }] });
-    const cpuOnly = process.env.SHOTFLOW_TEST_CYCLES_CPU === "1";
+    const cpuOnly = process.env.SAMEBUTWOW_TEST_CYCLES_CPU === "1";
     if (cpuOnly) {
       const timeline = JSON.parse(fs.readFileSync(timelinePath, "utf8"));
       timeline.gpuBackend = "CPU";
@@ -362,7 +362,7 @@ test("FU-7-4 / TR-7-6: a Mode 1D final keeps render data between frames, denoise
     assert.deepEqual([s.mode, s.engine, s.width, s.height, s.percentage, s.samples], ["final", "CYCLES", 1920, 1080, 100, 48], JSON.stringify(s));
     assert.equal(s.persistentData, true, "render data is kept between frames");
     assert.equal(s.denoiseOnGpu, s.device === "GPU", "the denoiser runs on the GPU whenever the render does");
-    assert.match(full.run.stdout, /\[shotflow\] final render settings: \{"mode": "final"/);
+    assert.match(full.run.stdout, /\[samebutwow\] final render settings: \{"mode": "final"/);
     if (s.device === "CPU") assert.match(full.run.stdout, /Cycles found no GPU device/);
     assert.deepEqual([full.warned, full.result.renderWarnings], [[], []]);
     assert.equal(full.result.stills.length, 2);
@@ -389,8 +389,8 @@ test("FU-7-4 / TR-7-6: a Mode 1D final keeps render data between frames, denoise
   }
 });
 
-test("T14-8-1: 'blender render --final --eevee' gives a full-size, full-frame-rate final when Cycles does not fit the time", { skip: !findBlenderBinary().found ? "Blender is not installed" : process.env.SHOTFLOW_TEST_BLENDER !== "1" ? "set SHOTFLOW_TEST_BLENDER=1 to run full Blender render tests" : false }, () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shotflow-blender-eevee-"));
+test("T14-8-1: 'blender render --final --eevee' gives a full-size, full-frame-rate final when Cycles does not fit the time", { skip: !findBlenderBinary().found ? "Blender is not installed" : process.env.SAMEBUTWOW_TEST_BLENDER !== "1" ? "set SAMEBUTWOW_TEST_BLENDER=1 to run full Blender render tests" : false }, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "samebutwow-blender-eevee-"));
   try {
     initBlenderProject(dir, { size: "16:9", fps: 30, title: "Fast final", noTts: true, offline: true, beats: [{ title: "One", narration: "One.", durationSec: 1 }] });
     const run = spawnSync(process.execPath, [CLI, "blender", "render", dir, "--final", "--eevee"], { encoding: "utf8", timeout: 400000 });
@@ -405,7 +405,7 @@ test("T14-8-1: 'blender render --final --eevee' gives a full-size, full-frame-ra
     assert.match(path.basename(result.videoPath), /^final\.mp4$/);
     // The help and the skill name the option and say what it trades.
     const help = execFileSync(process.execPath, [CLI, "--help"], { encoding: "utf8" });
-    assert.match(help, /shotflow blender render [^\n]*\[--eevee\]/);
+    assert.match(help, /samebutwow blender render [^\n]*\[--eevee\]/);
     const skill = fs.readFileSync(path.join(import.meta.dirname, "..", "references", "blender-3d.md"), "utf8");
     const final = skill.slice(skill.indexOf("  5. **Final.**"), skill.indexOf("  6. **QC.**"));
     assert.match(final, /--final --eevee/);

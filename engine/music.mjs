@@ -1,5 +1,5 @@
 /**
- * ShotFlow Procedural Music & Key-Tuned SFX Synthesizer (Pure Node.js WAV)
+ * SameButWow Procedural Music & Key-Tuned SFX Synthesizer (Pure Node.js WAV)
  */
 
 import fs from "node:fs";

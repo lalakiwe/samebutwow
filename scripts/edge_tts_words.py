@@ -2,7 +2,7 @@
 """Synthesizes one narration with edge-tts and writes word-level timings.
 
 The edge-tts command line (7.x) only writes one subtitle cue per sentence; the Python API can
-return a time for every word. ShotFlow runs this helper with the Python that has edge-tts installed.
+return a time for every word. SameButWow runs this helper with the Python that has edge-tts installed.
 
     edge_tts_words.py --voice zh-TW-HsiaoChenNeural --rate +0% --file text.txt \
         --write-media out.mp3 --write-words out.json

@@ -69,7 +69,12 @@ export function estimateWordTimings(text, durationSec) {
   if (!trimmed) return [];
   // Chinese, Japanese and Korean text: one token per character, with a run of Latin letters or digits (a
   // command name, a number) kept whole, whether or not the text has spaces. Other text: one token per word.
-  const tokens = isCjkText(trimmed) ? trimmed.match(/[A-Za-z0-9][A-Za-z0-9.%°'’_-]*|\S/gu) || [] : trimmed.split(/\s+/).filter(Boolean);
+  // A long product name can dominate the letter count in a short CJK phrase.
+  // Split mixed words locally so unrelated English words keep their punctuation.
+  const cjk = isCjkText(trimmed);
+  const tokens = trimmed.split(/\s+/).flatMap(word =>
+    cjk || CJK_CHAR.test(word) ? word.match(/[A-Za-z0-9][A-Za-z0-9.%°'’_-]*|\S/gu) : [word]
+  );
   if (tokens.length === 0) return [];
   const totalChars = tokens.reduce((acc, t) => acc + t.length, 0) || 1;
   let cursor = 0.15;
@@ -283,7 +288,7 @@ export function isPiperVoice(voice) {
 
 /** Folder that holds downloaded piper voices (<name>.onnx plus <name>.onnx.json). */
 export function piperVoiceDir() {
-  return process.env.SHOTFLOW_PIPER_DIR || path.join(os.homedir(), ".shotflow-cache", "piper");
+  return process.env.SAMEBUTWOW_PIPER_DIR || path.join(os.homedir(), ".samebutwow-cache", "piper");
 }
 
 /** Path of an installed piper model for a voice name or .onnx path, or null. */
@@ -340,7 +345,7 @@ export function mixedVoiceNotice(spoken) {
 
 /** Calls to edge-tts per clip before the next engine is used, and the base pause between them. */
 const EDGE_TRIES = 4;
-const EDGE_RETRY_MS = Number(process.env.SHOTFLOW_TTS_RETRY_MS) >= 0 && process.env.SHOTFLOW_TTS_RETRY_MS !== undefined ? Number(process.env.SHOTFLOW_TTS_RETRY_MS) : 1500;
+const EDGE_RETRY_MS = Number(process.env.SAMEBUTWOW_TTS_RETRY_MS) >= 0 && process.env.SAMEBUTWOW_TTS_RETRY_MS !== undefined ? Number(process.env.SAMEBUTWOW_TTS_RETRY_MS) : 1500;
 
 /** Printed once per run when narration goes to edge-tts. */
 export const ONLINE_NOTICE =
@@ -352,7 +357,7 @@ export function planNarration({ text = "", voice, offline = false, ttsEngine, av
   const attempts = [];
   const wantsPiper = isPiperVoice(voice);
   const edgeVoice = voice && !wantsPiper ? voice : DEFAULT_VOICES[lang];
-  const defaultPiper = process.env.SHOTFLOW_PIPER_MODEL || PIPER_DEFAULT_VOICES[lang] || null;
+  const defaultPiper = process.env.SAMEBUTWOW_PIPER_MODEL || PIPER_DEFAULT_VOICES[lang] || null;
   const piperName = (v) => path.basename(String(v)).replace(/\.onnx$/i, "");
 
   const addPiper = (requested, { explain }) => {
@@ -366,7 +371,7 @@ export function planNarration({ text = "", voice, offline = false, ttsEngine, av
       attempts.push({ engine: "piper", voice: piperName(requested), model });
       return;
     }
-    if (explain) notices.push(`piper voice '${piperName(requested)}' is not installed: run 'shotflow voices install ${piperName(requested)}'.`);
+    if (explain) notices.push(`piper voice '${piperName(requested)}' is not installed: run 'samebutwow voices install ${piperName(requested)}'.`);
     if (requested !== defaultPiper) addPiper(defaultPiper, { explain: false });
   };
   const askedEdge = Boolean(voice) && !wantsPiper;
@@ -553,7 +558,7 @@ function synthesizeFresh(scene, outDir, opts = {}) {
     } catch (err) {
       for (const leftover of [mp3Path, vttPath, textPath]) fs.rmSync(leftover, { force: true });
       // A voice that cannot speak the text is the caller's mistake, not an engine outage: do not paper over it.
-      if (err?.code === "SHOTFLOW_TTS_VOICE") throw err;
+      if (err?.code === "SAMEBUTWOW_TTS_VOICE") throw err;
       failures.push({ engine: attempt.engine, message: String(err?.stderr?.toString()?.trim() || err?.message || err).split(/\r?\n/).slice(-1)[0] });
     }
   }
@@ -725,7 +730,7 @@ const RUNNERS = {
         `No installed macOS voice can speak '${attempt.voice}'. Install one in System Settings > Accessibility > Spoken Content, ` +
           "install edge-tts ('./scripts/setup.sh --mode 1b'), pass a --voice for an installed language, or use --no-tts."
       );
-      err.code = "SHOTFLOW_TTS_VOICE";
+      err.code = "SAMEBUTWOW_TTS_VOICE";
       throw err;
     }
     fs.writeFileSync(textPath, text + "\n", "utf8");
@@ -744,7 +749,7 @@ const RUNNERS = {
     try {
       assertPlausibleSpeech(text, speechSec, `say:${sayVoice}`);
     } catch (err) {
-      err.code = "SHOTFLOW_TTS_VOICE";
+      err.code = "SAMEBUTWOW_TTS_VOICE";
       throw err;
     }
     const durationSec = speechSec + 0.45;
@@ -1148,12 +1153,12 @@ export function findPiperBinary() {
 
 /**
  * Speaks `text` into one MP3 with the same voice policy as a render (see planNarration).
- * For scripts that need a narration file outside a ShotFlow project, such as Mode 1A stills.
+ * For scripts that need a narration file outside a SameButWow project, such as Mode 1A stills.
  */
 export function narrateToFile(text, outPath, opts = {}) {
   const outDir = path.dirname(outPath);
   fs.mkdirSync(outDir, { recursive: true });
-  const id = `.shotflow_tts_${process.pid}`;
+  const id = `.samebutwow_tts_${process.pid}`;
   const res = synthesizeSceneAudio({ id, narration: text }, outDir, { voice: opts.voice, pace: opts.pace || 1.0, offline: Boolean(opts.offline) });
   fs.renameSync(res.audioPath, outPath);
   fs.rmSync(path.join(outDir, `${id}.vtt`), { force: true });

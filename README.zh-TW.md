@@ -1,12 +1,12 @@
-# ShotFlow（繁體中文說明）
+# SameButWow（繁體中文說明）
 
 > **語言切換**：[English](README.md) | **繁體中文 (Traditional Chinese)**
 
-[![CI](https://github.com/lalakiwe/shotflow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lalakiwe/shotflow/actions/workflows/ci.yml) [![Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE) [![GitHub Release](https://img.shields.io/github/v/release/lalakiwe/shotflow)](https://github.com/lalakiwe/shotflow/releases/latest) · [版本紀錄](CHANGELOG.md)
+[![CI](https://github.com/lalakiwe/samebutwow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lalakiwe/samebutwow/actions/workflows/ci.yml) [![Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE) [![GitHub Release](https://img.shields.io/github/v/release/lalakiwe/samebutwow)](https://github.com/lalakiwe/samebutwow/releases/latest) · [版本紀錄](CHANGELOG.md)
 
 **本機渲染與自動品管，不消耗 LLM token。**
 
-想換文案、縮短片尾或改成直式？只要告訴 AI Agent 要改什麼。Agent 會使用 token 修改專案，接著由 ShotFlow 在你的電腦上輸出 MP4 並檢查成片。沿用現有素材，就能多做幾個版本，無需再花影片生成點數。
+想換文案、縮短片尾或改成直式？只要告訴 AI Agent 要改什麼。Agent 會使用 token 修改專案，接著由 SameButWow 在你的電腦上輸出 MP4 並檢查成片。沿用現有素材，就能多做幾個版本，無需再花影片生成點數。
 
 [![專注計時器示範，依序呈現主標、三個步驟與行動按鈕](demo_modes/focus.gif)](demo_modes/focus.mp4?raw=true)
 
@@ -27,31 +27,31 @@
 | 完成其餘五版的方式 | 新增付費生成次數 | 新增影片生成費 |
 |---|---:|---:|
 | 每版重新生成 | 5 | US$10 |
-| 沿用 ShotFlow 專案，在本機渲染 | 0 | US$0 |
+| 沿用 SameButWow 專案，在本機渲染 | 0 | US$0 |
 
 **這個情境可省 US$10。** US$2 是試算單價。請用自己能省下的付費生成次數乘以實際單價。若原本就能免費改版，這筆差額為零。
 
-試算只計影片生成費。本機運算、AI 助理、付費配音或新素材仍可能有成本。若需要全新鏡頭，ShotFlow 可準備逐鏡提示詞與首尾幀，交給 [Google Flow](https://flow.google.com/) 生成時仍可能消耗點數。
+試算只計影片生成費。本機運算、AI 助理、付費配音或新素材仍可能有成本。若需要全新鏡頭，SameButWow 可準備逐鏡提示詞與首尾幀，交給 [Google Flow](https://flow.google.com/) 生成時仍可能消耗點數。
 
 ## 除了省錢，還能保留什麼？
 
-| 製作時的需求 | ShotFlow 提供的做法 |
+| 製作時的需求 | SameButWow 提供的做法 |
 |---|---|
 | 產品功能要有依據 | 讓助理從程式碼、README 或規格文件核對賣點，再從參考片分析剪接節奏。 |
 | 保留已確認的內容 | 請 Agent 沿用原本的節奏與風格，只改指定場景，另存新版。 |
-| 上架前知道哪裡要檢查 | `shotflow check` 檢測黑畫面、畫面凍結和影音長度差異，並可輸出總覽圖供人工檢查排版。 |
+| 上架前知道哪裡要檢查 | `samebutwow check` 檢測黑畫面、畫面凍結和影音長度差異，並可輸出總覽圖供人工檢查排版。 |
 
 ## 第一次用，先試這一句
 
-> 用 ShotFlow 做一支 8 秒的專注計時器廣告，先講好處，再列三個步驟，最後用按鈕邀請觀眾開始。繁中、無聲，直接輸出 MP4。
+> 用 SameButWow 做一支 8 秒的專注計時器廣告，先講好處，再列三個步驟，最後用按鈕邀請觀眾開始。繁中、無聲，直接輸出 MP4。
 
 [安裝技能](#agent)後，把這句貼給 Agent。請保留專案和 MP4，之後就能接著請 Agent 改版。
 
 1. **素材**　說出想法、提供產品專案或附上參考影片，三者可以混用。
-2. **影片**　說明想看到的畫面，或指定只要 Flow 提示詞。ShotFlow 會選擇做法。
+2. **影片**　說明想看到的畫面，或指定只要 Flow 提示詞。SameButWow 會選擇做法。
 3. **風格**　可指定水彩、工程藍圖或極簡風。省略時會參考影片、品牌或預設樣式。
 
-例如「讀取這個專案，照我附的短片節奏做一支 30 秒極簡風發表影片」。ShotFlow 會從專案確認產品功能，從短片分析剪接節奏，再用動態圖文呈現。
+例如「讀取這個專案，照我附的短片節奏做一支 30 秒極簡風發表影片」。SameButWow 會從專案確認產品功能，從短片分析剪接節奏，再用動態圖文呈現。
 
 <a id="examples"></a>
 
@@ -66,19 +66,21 @@
 
 <a id="install"></a>
 
-## 安裝 ShotFlow
+## 安裝 SameButWow
 
 [Windows 安裝步驟](docs/advanced.zh-TW.md#windows) · [依模式查看系統需求](docs/advanced.zh-TW.md#requirements-by-mode)
+
+**從 v1.1.0 升級？** 請先更新 Git 遠端網址，執行 `npm ci` 並重新安裝 Agent 技能。舊腳本請改用 `node bin/samebutwow.mjs` 和 `SAMEBUTWOW_` 環境變數前綴。自訂動畫請把繪圖物件指定給 `SAMEBUTWOW_SCENE`。以下指令適用於新版原始碼。[完整升級說明](CHANGELOG.md#unreleased)
 
 ### macOS 與 Linux
 
 先安裝 Git、Node.js 20 以上版本（含 npm）、FFmpeg（含 ffprobe 與 libx264）和 Google Chrome。這個範例不需要 API 金鑰、語音服務或自備素材。
 
 ```bash
-git clone https://github.com/lalakiwe/shotflow.git
-cd shotflow
+git clone https://github.com/lalakiwe/samebutwow.git
+cd samebutwow
 npm ci
-node bin/shotflow.mjs doctor
+node bin/samebutwow.mjs doctor
 ```
 
 <a id="agent"></a>
@@ -90,7 +92,7 @@ node bin/shotflow.mjs doctor
 ```bash
 bash scripts/install_agents.sh --agents codex --dry-run
 bash scripts/install_agents.sh --agents codex
-node ~/.codex/skills/shotflow/bin/shotflow.mjs --help
+node ~/.codex/skills/samebutwow/bin/samebutwow.mjs --help
 ```
 
 安裝完成後，在 Agent 中開啟這個專案，試試[計時器廣告範例](#motion-graphics)。
@@ -99,8 +101,8 @@ node ~/.codex/skills/shotflow/bin/shotflow.mjs --help
 <summary>選用：在終端機驗證範例</summary>
 
 ```bash
-node bin/shotflow.mjs render examples/focus --no-tts
-node bin/shotflow.mjs check examples/focus/out/final.mp4 --silent-ok
+node bin/samebutwow.mjs render examples/focus --no-tts
+node bin/samebutwow.mjs check examples/focus/out/final.mp4 --silent-ok
 open examples/focus/out/final.mp4      # macOS
 # xdg-open examples/focus/out/final.mp4  # Linux
 ```
@@ -119,7 +121,7 @@ open examples/focus/out/final.mp4      # macOS
 
 [![柴犬逛夜市](demo_modes/walk.jpg)](demo_modes/walk.mp4?raw=true)
 
-> 用 ShotFlow 照片短片範例裡的前三張夜市插畫做一支直式無聲短片，每張兩秒，鏡頭緩慢推拉。
+> 用 SameButWow 照片短片範例裡的前三張夜市插畫做一支直式無聲短片，每張兩秒，鏡頭緩慢推拉。
 
 <details>
 <summary>選用：本機渲染指令</summary>
@@ -144,7 +146,7 @@ bash scripts/render_ffmpeg.sh walk 9:16 2
 
 **先請 Agent 做第一版**
 
-> 用 ShotFlow 的專注計時器範例做一支 8 秒橫式無聲 MP4，保留原本三幕和「Pick one task」按鈕。另存一份專案，等一下我要改版。
+> 用 SameButWow 的專注計時器範例做一支 8 秒橫式無聲 MP4，保留原本三幕和「Pick one task」按鈕。另存一份專案，等一下我要改版。
 
 **看完後，接著說**
 
@@ -156,7 +158,7 @@ bash scripts/render_ffmpeg.sh walk 9:16 2
 <summary>選用：本機渲染指令</summary>
 
 ```bash
-node bin/shotflow.mjs render examples/focus --no-tts
+node bin/samebutwow.mjs render examples/focus --no-tts
 ```
 
 </details>
@@ -167,13 +169,13 @@ node bin/shotflow.mjs render examples/focus --no-tts
 
 [![日出手沖咖啡](demo_modes/coffee.jpg)](demo_modes/coffee.mp4?raw=true)
 
-> 用 ShotFlow 畫一支直式手沖咖啡動畫。晨光裡，咖啡豆落入手搖磨豆機，細口壺繞圈注水，最後讓冒著熱氣的笑臉杯眨眨眼。用復古孔版印刷風，搭配英文字幕和配樂，不加旁白，直接渲染。
+> 用 SameButWow 畫一支直式手沖咖啡動畫。晨光裡，咖啡豆落入手搖磨豆機，細口壺繞圈注水，最後讓冒著熱氣的笑臉杯眨眨眼。用復古孔版印刷風，搭配英文字幕和配樂，不加旁白，直接渲染。
 
 <details>
 <summary>選用：本機渲染指令</summary>
 
 ```bash
-node bin/shotflow.mjs style-gallery --render --from-spec examples/coffee.json --scene examples/coffee.js --style riso --aspect 9:16 --out coffee --no-tts
+node bin/samebutwow.mjs style-gallery --render --from-spec examples/coffee.json --scene examples/coffee.js --style riso --aspect 9:16 --out coffee --no-tts
 ```
 
 </details>
@@ -186,16 +188,16 @@ node bin/shotflow.mjs style-gallery --render --from-spec examples/coffee.json --
 
 [![Solstice 橘釉咖啡杯](demo_modes/mug.jpg)](demo_modes/mug.mp4?raw=true)
 
-> 用 ShotFlow 和 Blender 建立帶象牙色杯緣的Solstice 橘釉咖啡杯，在攝影棚燈光下緩慢橫移推近，讓杯把留在右側。先檢查橫式草稿，再用 Eevee 輸出正式版 MP4。
+> 用 SameButWow 和 Blender 建立帶象牙色杯緣的Solstice 橘釉咖啡杯，在攝影棚燈光下緩慢橫移推近，讓杯把留在右側。先檢查橫式草稿，再用 Eevee 輸出正式版 MP4。
 
 <details>
 <summary>選用：本機渲染指令</summary>
 
 ```bash
-node bin/shotflow.mjs blender init mug --from-spec examples/mug/beats.json --size 16:9 --fps 24 --no-tts
+node bin/samebutwow.mjs blender init mug --from-spec examples/mug/beats.json --size 16:9 --fps 24 --no-tts
 python3 examples/mug/customize.py mug
-node bin/shotflow.mjs blender render mug --draft --no-captions
-node bin/shotflow.mjs blender render mug --final --eevee --samples 32 --no-captions
+node bin/samebutwow.mjs blender render mug --draft --no-captions
+node bin/samebutwow.mjs blender render mug --final --eevee --samples 32 --no-captions
 ```
 
 </details>
@@ -210,7 +212,7 @@ node bin/shotflow.mjs blender render mug --final --eevee --samples 32 --no-capti
 
 ### 文字生影片 · 純文字起步
 
-> 用 ShotFlow 寫五段直式 Flow 影片提示詞。紅柴犬 Haru 戴鼠尾草綠領巾逛台灣夜市，水彩風、無字，不提供圖片。
+> 用 SameButWow 寫五段直式 Flow 影片提示詞。紅柴犬 Haru 戴鼠尾草綠領巾逛台灣夜市，水彩風、無字，不提供圖片。
 
 先用 `v01` 試拍燈籠下推近 Haru 的鏡頭，再依序使用到 `v05`。
 
@@ -220,7 +222,7 @@ node bin/shotflow.mjs blender render mug --final --eevee --samples 32 --no-capti
 
 ### 指定首幀 · 固定第一張畫面
 
-> 用 ShotFlow 替五張 Haru 逛夜市的水彩圖各寫一段直式 Flow 提示詞。第一鏡從巷口圖開始，讓柴犬抬起前腳打招呼。
+> 用 SameButWow 替五張 Haru 逛夜市的水彩圖各寫一段直式 Flow 提示詞。第一鏡從巷口圖開始，讓柴犬抬起前腳打招呼。
 
 把[巷口圖](demo_modes/cloud_assets/plates/plate_01a_hd.jpg)設為首幀 `p01`，搭配 `v01`。其餘四組依相同方式操作。
 
@@ -230,7 +232,7 @@ node bin/shotflow.mjs blender render mug --final --eevee --samples 32 --no-capti
 
 ### 指定首尾幀 · 指定起點和終點
 
-> 用 ShotFlow 規劃 Haru 逛夜市的五個直式 Flow 鏡頭。每鏡固定開頭和結尾兩張圖，描述中間運鏡。
+> 用 SameButWow 規劃 Haru 逛夜市的五個直式 Flow 鏡頭。每鏡固定開頭和結尾兩張圖，描述中間運鏡。
 
 將[起始圖](demo_modes/cloud_assets/plates/plate_01a_hd.jpg)和[結束圖](demo_modes/cloud_assets/plates/plate_01b_hd.jpg)設為 `p01-1`、`p01-2`，再貼上 `v01`。五鏡共十張圖。
 
@@ -240,7 +242,7 @@ node bin/shotflow.mjs blender render mug --final --eevee --samples 32 --no-capti
 
 ### 批次分鏡 · 九格分鏡先試一鏡
 
-> 用 ShotFlow 把 Haru 逛夜市的九宮格拆成九個直式鏡頭，準備 Gemini Agent 指令，第一鏡試做後停下來讓我確認。
+> 用 SameButWow 把 Haru 逛夜市的九宮格拆成九個直式鏡頭，準備 Gemini Agent 指令，第一鏡試做後停下來讓我確認。
 
 附上[九宮格](demo_modes/cloud_assets/storyboard_grid.jpg)。確認 `Shot_01` 的領巾顏色與構圖，再核准 `Shot_02` 到 `Shot_09`。
 
@@ -250,12 +252,12 @@ node bin/shotflow.mjs blender render mug --final --eevee --samples 32 --no-capti
 
 | 需求 | 提示詞 | 預期產出 |
 |---|---|---|
-| 角色三視圖 | 用 ShotFlow 寫出紅狐小皮的三視圖提示詞，白耳尖、綠圍巾，背景用中性色。 | 正面、側面、背面三組提示詞，都保留相同毛色與圍巾。 |
-| 素材命名 | 用 ShotFlow 幫指定首尾幀的兩個鏡頭命名，每鏡有首幀、尾幀與影片，只列檔名。 | 第一鏡為 `p01-1.png`、`p01-2.png`、`v01.mp4`，第二鏡改用 `02`。 |
+| 角色三視圖 | 用 SameButWow 寫出紅狐小皮的三視圖提示詞，白耳尖、綠圍巾，背景用中性色。 | 正面、側面、背面三組提示詞，都保留相同毛色與圍巾。 |
+| 素材命名 | 用 SameButWow 幫指定首尾幀的兩個鏡頭命名，每鏡有首幀、尾幀與影片，只列檔名。 | 第一鏡為 `p01-1.png`、`p01-2.png`、`v01.mp4`，第二鏡改用 `02`。 |
 
 ## 哪些功能會連網？
 
-本機渲染預設使用 `edge-tts`，會把旁白文字送到 Microsoft。專案若指定 Google Fonts，也可能下載字型。需要離線渲染時，請 Agent 使用 `shotflow render --offline`，搭配本機語音或加上 `--no-tts` 製作無聲版。
+本機渲染預設使用 `edge-tts`，會把旁白文字送到 Microsoft。專案若指定 Google Fonts，也可能下載字型。需要離線渲染時，請 Agent 使用 `samebutwow render --offline`，搭配本機語音或加上 `--no-tts` 製作無聲版。
 
 安裝環境和語音時會下載套件與模型。`capture` 和 `record` 會開啟指定網站。提供參考影片網址時，`yt-dlp` 會下載影片與字幕，改用本機檔案即可省去這一步。[詳細連網說明](docs/advanced.zh-TW.md#network-use)
 

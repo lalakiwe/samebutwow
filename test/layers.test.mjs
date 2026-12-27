@@ -171,8 +171,8 @@ test("keyWhiteExteriorToRgba removes connected white border while preserving int
 });
 
 test("CLI --help exposes layers and parallax subcommands", () => {
-  const out = execFileSync(process.execPath, [path.join(ROOT, "bin", "shotflow.mjs"), "--help"], { encoding: "utf8" });
-  assert.ok(out.includes("shotflow layers"));
+  const out = execFileSync(process.execPath, [path.join(ROOT, "bin", "samebutwow.mjs"), "--help"], { encoding: "utf8" });
+  assert.ok(out.includes("samebutwow layers"));
   assert.ok(out.includes("--from-spec"));
-  assert.ok(out.includes("shotflow parallax"));
+  assert.ok(out.includes("samebutwow parallax"));
 });

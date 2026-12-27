@@ -23,46 +23,46 @@ import { PIPER_DEFAULT_VOICES, findPiperBinary, installPiperVoice, listPiperVoic
 
 const PKG_VERSION = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
-const USAGE = `ShotFlow Native Engine (v${PKG_VERSION})
+const USAGE = `SameButWow Native Engine (v${PKG_VERSION})
 
 Usage:
-  shotflow init <dir> [--format product-launch|narrated-explainer|vertical-short] [--look midnight|studio|editorial|blueprint] [--size 16:9|9:16|4:5|1:1] [--lang en|zh-TW] [--force]
-  shotflow capture <url> --out <dir>
-  shotflow record <url> --out <dir> [--steps steps.json] [--duration 6]
-  shotflow render <dir> [--size 16:9|9:16|4:5|1:1] [--format mp4|gif|mov] [--transparent] [--fps 30] [--voice <voice>] [--no-tts] [--no-tts-cache] [--no-lufs] [--offline] [--workers <1-8>] [--quiet] [--keep-temp] [--gif-width <px>] [--gif-fps <n>]
-  shotflow tts <text> --out <file.mp3> [--words <times.json>] [--file <text-file>] [--voice <voice>] [--pace 1.0] [--offline]
-  shotflow voices [install <piper-voice>]
-  shotflow narrate <mode-1a-dir> [--voice <voice>] [--pace 1.0] [--offline] [--force] [--default-sec 5]   (a01.txt... -> a01.mp3..., then subtitles.srt)
-  shotflow subtitles <mode-1a-dir> [--default-sec 5]   (rebuilds subtitles.srt from the clips and their word times)
-  shotflow music [--style <21-styles>] [--sfx digital|organico|cinematico|minimo|juguete] [--duration 20] [--seed 1024] [--out bgm.wav]
-  shotflow beats <audio-file> [--count 8] [--min-gap 1.2] [--out beats.json]
-  shotflow vary [--catalog items.json] [--variants 3] [--sensitive] [--prefer musica=tranquila,colores=claro] [--seed 2026] [--out variations.json] [--batch-out <dir>] [--options]
-  shotflow compare <ref-image> <render-image> [--out compare.png]
-  shotflow recreate <photo> [--style <35-styles>] [--out <dir>]
-  shotflow style-from-ref <image> [--name custom] [--out <dir>]
-  shotflow preview-look <dir> [--looks midnight,studio,editorial,blueprint] [--out <dir>]
-  shotflow storyboard <dir> [--out <dir>]
-  shotflow artwork <html-file> [--duration 4] [--fps 24] [--out <dir>]
-  shotflow layers <image-or-dir> --out <dir> [--from-spec <spec.json>] [--layers 2] [--size 9:16|16:9|4:5|1:1] [--depth low|medium|high] [--camera orbit-lite|dolly-in|dolly-out|pan-left|pan-right|push-pull] [--particles dust|snow|bokeh|embers|fairy_motes|stars|rain|none] [--fps 60] [--duration 4] [--mask-dir <dir>] [--split-instances]
-  shotflow parallax <dir> [--fps 60] [--out-name parallax.mp4] [--audio <bgm.wav|mp3>] [--rebuild]
-  shotflow export-backend <dir> --backend remotion|hyperframes [--out <dir>]
-  shotflow style-gallery [--out <html-or-dir>] [--style <kit-id>] [--aspect 9:16|4:5|1:1|16:9] [--from-spec <beats.json>] [--scene <scene.js>] [--styles <id,id,...>] [--new-scene <scene.js>] [--title <title>] [--duration 6] [--render] [--res 720|1080] [--voice <tts-voice>] [--music <style>] [--no-tts] [--offline] [--fps 24] [--pace 1.0]
-  shotflow blender init <dir> [--from-spec <beats.json>] [--size 9:16|16:9|1:1|4:5] [--fps 30] [--title <title>] [--voice <voice>] [--pace 1.0] [--music <style>] [--no-tts] [--offline] [--force]
-  shotflow master <audio-or-video> [--out <file>]
-  shotflow blender render <dir> [--draft|--final] [--eevee] [--stills <sec,sec,...>] [--samples <n>] [--scale <10-100>] [--no-captions] [--export-glb] [--timeout <seconds>]
-  shotflow check <video.mp4> [--lufs] [--strict-lufs] [--silent-ok] [--json] [--contact-sheet <out.jpg>] [--triplets <out.jpg>] [--ai-people] [--ai-disclosed] [--beats <beats.json>] [--cuts <t1,t2,...>]
-  shotflow doctor [--json]
-  shotflow --help
+  samebutwow init <dir> [--format product-launch|narrated-explainer|vertical-short] [--look midnight|studio|editorial|blueprint] [--size 16:9|9:16|4:5|1:1] [--lang en|zh-TW] [--force]
+  samebutwow capture <url> --out <dir>
+  samebutwow record <url> --out <dir> [--steps steps.json] [--duration 6]
+  samebutwow render <dir> [--size 16:9|9:16|4:5|1:1] [--format mp4|gif|mov] [--transparent] [--fps 30] [--voice <voice>] [--no-tts] [--no-tts-cache] [--no-lufs] [--offline] [--workers <1-8>] [--quiet] [--keep-temp] [--gif-width <px>] [--gif-fps <n>]
+  samebutwow tts <text> --out <file.mp3> [--words <times.json>] [--file <text-file>] [--voice <voice>] [--pace 1.0] [--offline]
+  samebutwow voices [install <piper-voice>]
+  samebutwow narrate <mode-1a-dir> [--voice <voice>] [--pace 1.0] [--offline] [--force] [--default-sec 5]   (a01.txt... -> a01.mp3..., then subtitles.srt)
+  samebutwow subtitles <mode-1a-dir> [--default-sec 5]   (rebuilds subtitles.srt from the clips and their word times)
+  samebutwow music [--style <21-styles>] [--sfx digital|organico|cinematico|minimo|juguete] [--duration 20] [--seed 1024] [--out bgm.wav]
+  samebutwow beats <audio-file> [--count 8] [--min-gap 1.2] [--out beats.json]
+  samebutwow vary [--catalog items.json] [--variants 3] [--sensitive] [--prefer musica=tranquila,colores=claro] [--seed 2026] [--out variations.json] [--batch-out <dir>] [--options]
+  samebutwow compare <ref-image> <render-image> [--out compare.png]
+  samebutwow recreate <photo> [--style <35-styles>] [--out <dir>]
+  samebutwow style-from-ref <image> [--name custom] [--out <dir>]
+  samebutwow preview-look <dir> [--looks midnight,studio,editorial,blueprint] [--out <dir>]
+  samebutwow storyboard <dir> [--out <dir>]
+  samebutwow artwork <html-file> [--duration 4] [--fps 24] [--out <dir>]
+  samebutwow layers <image-or-dir> --out <dir> [--from-spec <spec.json>] [--layers 2] [--size 9:16|16:9|4:5|1:1] [--depth low|medium|high] [--camera orbit-lite|dolly-in|dolly-out|pan-left|pan-right|push-pull] [--particles dust|snow|bokeh|embers|fairy_motes|stars|rain|none] [--fps 60] [--duration 4] [--mask-dir <dir>] [--split-instances]
+  samebutwow parallax <dir> [--fps 60] [--out-name parallax.mp4] [--audio <bgm.wav|mp3>] [--rebuild]
+  samebutwow export-backend <dir> --backend remotion|hyperframes [--out <dir>]
+  samebutwow style-gallery [--out <html-or-dir>] [--style <kit-id>] [--aspect 9:16|4:5|1:1|16:9] [--from-spec <beats.json>] [--scene <scene.js>] [--styles <id,id,...>] [--new-scene <scene.js>] [--title <title>] [--duration 6] [--render] [--res 720|1080] [--voice <tts-voice>] [--music <style>] [--no-tts] [--offline] [--fps 24] [--pace 1.0]
+  samebutwow blender init <dir> [--from-spec <beats.json>] [--size 9:16|16:9|1:1|4:5] [--fps 30] [--title <title>] [--voice <voice>] [--pace 1.0] [--music <style>] [--no-tts] [--offline] [--force]
+  samebutwow master <audio-or-video> [--out <file>]
+  samebutwow blender render <dir> [--draft|--final] [--eevee] [--stills <sec,sec,...>] [--samples <n>] [--scale <10-100>] [--no-captions] [--export-glb] [--timeout <seconds>]
+  samebutwow check <video.mp4> [--lufs] [--strict-lufs] [--silent-ok] [--json] [--contact-sheet <out.jpg>] [--triplets <out.jpg>] [--ai-people] [--ai-disclosed] [--beats <beats.json>] [--cuts <t1,t2,...>]
+  samebutwow doctor [--json]
+  samebutwow --help
 
 Narration voice: the edge-tts neural voice of the narration's language (English: en-US-AndrewNeural,
 Chinese: zh-TW-HsiaoChenNeural) unless --voice or "voice" in video.json names another one. edge-tts sends
-the narration text to an online service. A piper voice name (see 'shotflow voices', for example
+the narration text to an online service. A piper voice name (see 'samebutwow voices', for example
 en_US-lessac-high) is spoken by piper on this machine, and --offline always uses piper.
 `;
 
 /**
  * Reads a story beat spec (`[{ title, narration, ... }]` or `{ title, beats: [...] }`).
- * Rejects files that are not story specs, most commonly the audio-beat JSON written by `shotflow beats`.
+ * Rejects files that are not story specs, most commonly the audio-beat JSON written by `samebutwow beats`.
  */
 function loadBeatSpec(specPath) {
   const raw = JSON.parse(fs.readFileSync(path.resolve(specPath), "utf8"));
@@ -72,7 +72,7 @@ function loadBeatSpec(specPath) {
   }
   const usable = beats.filter((b) => b && typeof b === "object" && (b.title || b.headline || b.narration || b.subtitle));
   if (usable.length === 0) {
-    const hint = beats.some((b) => b && typeof b === "object" && "timeSec" in b) ? " This looks like the output of 'shotflow beats' (audio beat times), which is a different file." : "";
+    const hint = beats.some((b) => b && typeof b === "object" && "timeSec" in b) ? " This looks like the output of 'samebutwow beats' (audio beat times), which is a different file." : "";
     throw new Error(`${specPath}: no beat has a title or narration, so there is nothing to show or say.${hint}`);
   }
   return { beats, title: !Array.isArray(raw) && raw.title ? raw.title : undefined };
@@ -112,12 +112,12 @@ async function main() {
       },
     });
     const dir = positionals[0];
-    if (!dir) throw new Error("Missing target directory: shotflow init <dir>");
+    if (!dir) throw new Error("Missing target directory: samebutwow init <dir>");
     if (!FORMATS[values.format]) throw new Error(`Unknown format '${values.format}'.`);
     if (!LOOKS[values.look]) throw new Error(`Unknown look '${values.look}'.`);
     if (!SIZES[values.size]) throw new Error(`Unknown size '${values.size}'.`);
     const created = createStarterProject(path.resolve(dir), values);
-    console.log(`Initialized ShotFlow project (${values.format}, ${values.look}, ${values.size}) at ${created.dir}`);
+    console.log(`Initialized SameButWow project (${values.format}, ${values.look}, ${values.size}) at ${created.dir}`);
     console.log("Created files:", created.files.join(", "));
     return;
   }
@@ -129,7 +129,7 @@ async function main() {
       options: { out: { type: "string", default: "./capture_assets" } },
     });
     const url = positionals[0];
-    if (!url) throw new Error("Missing URL: shotflow capture <url> --out <dir>");
+    if (!url) throw new Error("Missing URL: samebutwow capture <url> --out <dir>");
     const result = await captureSite(url, path.resolve(values.out), { chromePath: findChrome() });
     console.log(JSON.stringify(result, null, 2));
     return;
@@ -146,7 +146,7 @@ async function main() {
       },
     });
     const url = positionals[0];
-    if (!url) throw new Error("Missing URL: shotflow record <url> --out <dir>");
+    if (!url) throw new Error("Missing URL: samebutwow record <url> --out <dir>");
     const steps = values.steps ? JSON.parse(fs.readFileSync(path.resolve(values.steps), "utf8")) : [];
     const result = await recordSite(url, path.resolve(values.out), {
       steps,
@@ -251,7 +251,7 @@ async function main() {
       },
     });
     const dir = positionals[0];
-    if (!dir) throw new Error(`Usage: shotflow ${command} <mode-1a-project-dir>`);
+    if (!dir) throw new Error(`Usage: samebutwow ${command} <mode-1a-project-dir>`);
     if (command === "narrate") {
       const pace = Number(values.pace);
       if (!(pace >= 0.5 && pace <= 2)) throw new Error(`--pace must be between 0.5 and 2 (got '${values.pace}').`);
@@ -262,7 +262,7 @@ async function main() {
     }
     // Narration usually comes first: the keyframes may still be on their way from an image model.
     if (command === "narrate" && !fs.readdirSync(dir).some((f) => /^p\d+\.(png|jpe?g|webp)$/i.test(f))) {
-      console.log(`subtitles.srt is not written yet: there are no keyframe images (p01.png, p02.png, ...) in ${dir}. Add them, then run 'shotflow subtitles ${dir}'.`);
+      console.log(`subtitles.srt is not written yet: there are no keyframe images (p01.png, p02.png, ...) in ${dir}. Add them, then run 'samebutwow subtitles ${dir}'.`);
       return;
     }
     const res = writeMode1aSubtitles(dir, { defaultSec: Number(values["default-sec"]) || 5 });
@@ -282,10 +282,10 @@ async function main() {
     console.log(`piper:      ${findPiperBinary() || "not installed (run ./scripts/setup.sh --mode 1b)"}`);
     console.log(`voices in ${piperVoiceDir()}: ${installed.length ? installed.join(", ") : "none"}`);
     for (const [lang, name] of Object.entries(PIPER_DEFAULT_VOICES)) {
-      console.log(`local voice (${lang}): ${name}${installed.includes(name) ? "" : `  [not installed: shotflow voices install ${name}]`}  (used with --offline, by name, and as the fallback)`);
+      console.log(`local voice (${lang}): ${name}${installed.includes(name) ? "" : `  [not installed: samebutwow voices install ${name}]`}  (used with --offline, by name, and as the fallback)`);
     }
     console.log(`edge-tts:   ${which("edge-tts") || "not installed"} (the default narration voice in every language; online)`);
-    console.log("Install another local voice with 'shotflow voices install <name>'.");
+    console.log("Install another local voice with 'samebutwow voices install <name>'.");
     return;
   }
 
@@ -293,7 +293,7 @@ async function main() {
     // Loudness for a mix made outside the engine: the same measured gain and limiter the renders use.
     const { values, positionals } = parseArgs({ args: rest, allowPositionals: true, options: { out: { type: "string" } } });
     const input = positionals[0];
-    if (!input) throw new Error("Usage: shotflow master <audio-or-video> [--out <file>]");
+    if (!input) throw new Error("Usage: samebutwow master <audio-or-video> [--out <file>]");
     const ext = path.extname(input);
     const out = values.out || path.join(path.dirname(input), `${path.basename(input, ext)}_master${ext || ".wav"}`);
     const { masterFile } = await import("../engine/audio.mjs");
@@ -335,7 +335,7 @@ async function main() {
       },
     });
     const audioPath = positionals[0];
-    if (!audioPath) throw new Error("Missing audio file: shotflow beats <audio-file>");
+    if (!audioPath) throw new Error("Missing audio file: samebutwow beats <audio-file>");
     const res = detectBeats(path.resolve(audioPath), {
       count: Number(values.count),
       minGapSec: Number(values["min-gap"]),
@@ -395,7 +395,7 @@ async function main() {
       options: { out: { type: "string", default: "compare.png" } },
     });
     const [refImg, renImg] = positionals;
-    if (!refImg || !renImg) throw new Error("Usage: shotflow compare <ref-image> <render-image> [--out compare.png]");
+    if (!refImg || !renImg) throw new Error("Usage: samebutwow compare <ref-image> <render-image> [--out compare.png]");
     const res = compareStyleImages(path.resolve(refImg), path.resolve(renImg), path.resolve(values.out));
     console.log(JSON.stringify(res, null, 2));
     return;
@@ -411,7 +411,7 @@ async function main() {
       },
     });
     const photo = positionals[0];
-    if (!photo) throw new Error("Usage: shotflow recreate <photo> [--style <style>] [--out <dir>]");
+    if (!photo) throw new Error("Usage: samebutwow recreate <photo> [--style <style>] [--out <dir>]");
     const res = generatePhotoRecreateHtml(path.resolve(photo), path.resolve(values.out), { style: values.style });
     console.log(JSON.stringify(res, null, 2));
     return;
@@ -427,7 +427,7 @@ async function main() {
       },
     });
     const img = positionals[0];
-    if (!img) throw new Error("Usage: shotflow style-from-ref <image> [--name custom] [--out <dir>]");
+    if (!img) throw new Error("Usage: samebutwow style-from-ref <image> [--name custom] [--out <dir>]");
     const res = extractStyleFromReference(path.resolve(img), values.name, path.resolve(values.out));
     console.log(JSON.stringify(res, null, 2));
     return;
@@ -477,7 +477,7 @@ async function main() {
       },
     });
     const htmlFile = positionals[0];
-    if (!htmlFile) throw new Error("Usage: shotflow artwork <html-file> [--duration 4] [--fps 24] [--out <dir>]");
+    if (!htmlFile) throw new Error("Usage: samebutwow artwork <html-file> [--duration 4] [--fps 24] [--out <dir>]");
     const res = await exportArtworkTrio(path.resolve(htmlFile), path.resolve(values.out), {
       durationSec: Number(values.duration),
       fps: Number(values.fps),
@@ -507,7 +507,7 @@ async function main() {
     });
     const inputPath = positionals[0];
     if (!inputPath && !values["from-spec"]) {
-      throw new Error("Usage: shotflow layers <image-or-dir> --out <dir> [--from-spec <spec.json>] [--size 9:16] [--depth medium] [--fps 60]");
+      throw new Error("Usage: samebutwow layers <image-or-dir> --out <dir> [--from-spec <spec.json>] [--size 9:16] [--depth medium] [--fps 60]");
     }
     const res = values["from-spec"]
       ? await assembleSemanticLayers(values["from-spec"], values.out, {
@@ -621,7 +621,7 @@ async function main() {
       if (fs.existsSync(target)) throw new Error(`${target} already exists; choose another name or delete it first.`);
       fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.copyFileSync(new URL("../engine/mode1c/scene_template.js", import.meta.url), target);
-      console.log(`Wrote ${target}. Edit drawBeat(), then preview with: shotflow style-gallery --from-spec <beats.json> --scene ${values["new-scene"]} --out <dir>`);
+      console.log(`Wrote ${target}. Edit drawBeat(), then preview with: samebutwow style-gallery --from-spec <beats.json> --scene ${values["new-scene"]} --out <dir>`);
       return;
     }
     if (values.scene && !fs.existsSync(path.resolve(values.scene))) throw new Error(`Scene file not found: ${values.scene}`);
@@ -753,7 +753,7 @@ async function main() {
       console.log(JSON.stringify(res, null, 2));
       return;
     }
-    throw new Error("Usage: shotflow blender <init|render> <dir> [options]");
+    throw new Error("Usage: samebutwow blender <init|render> <dir> [options]");
   }
 
   if (command === "check") {
@@ -774,7 +774,7 @@ async function main() {
       },
     });
     const videoPath = positionals[0];
-    if (!videoPath) throw new Error("Missing video path: shotflow check <video.mp4>");
+    if (!videoPath) throw new Error("Missing video path: samebutwow check <video.mp4>");
     const beatsData = values.beats ? JSON.parse(fs.readFileSync(path.resolve(values.beats), "utf8")) : null;
     const cutTimes = values.cuts ? values.cuts.split(",").map(Number).filter((n) => !Number.isNaN(n)) : null;
 
@@ -793,7 +793,7 @@ async function main() {
     if (values.json) {
       console.log(JSON.stringify(report, null, 2));
     } else {
-      console.log(`=== ShotFlow QC Report: ${path.basename(videoPath)} ===`);
+      console.log(`=== SameButWow QC Report: ${path.basename(videoPath)} ===`);
       console.log(`  Resolution: ${report.video.width}x${report.video.height} @ ${report.video.fps}fps (${report.video.durationSec}s)`);
       console.log(`  Audio:      ${report.audio.present ? `${report.audio.meanVolumeDb} dB mean / ${report.audio.maxVolumeDb} dB max` : "NO AUDIO STREAM"}`);
       if (report.audio.lufs) console.log(`  Loudness:   ${report.audio.lufs.integratedLufs} LUFS integrated, true peak ${report.audio.lufs.truePeakDbfs} dBFS`);
@@ -817,7 +817,7 @@ async function main() {
     return;
   }
 
-  throw new Error(`Unknown command '${command}'. Run 'shotflow --help'.`);
+  throw new Error(`Unknown command '${command}'. Run 'samebutwow --help'.`);
 }
 
 main().catch((err) => {

@@ -1,5 +1,5 @@
 /**
- * ShotFlow Audio Beat & Onset Detector
+ * SameButWow Audio Beat & Onset Detector
  * Decodes any audio track via ffmpeg into mono 16kHz f32le PCM and extracts
  * energy peaks for music-synced video transitions.
  */

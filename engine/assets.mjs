@@ -7,10 +7,10 @@ import { ENV_WITH_PATH } from "./env.mjs";
 
 const require = createRequire(import.meta.url);
 
-export const FONT_CACHE_DIR = process.env.SHOTFLOW_FONT_CACHE || path.join(os.homedir(), ".shotflow-cache", "fonts");
+export const FONT_CACHE_DIR = process.env.SAMEBUTWOW_FONT_CACHE || path.join(os.homedir(), ".samebutwow-cache", "fonts");
 
 /**
- * Whether `name` is an icon ShotFlow can draw. Returns null when the icon set is not installed (then no
+ * Whether `name` is an icon SameButWow can draw. Returns null when the icon set is not installed (then no
  * icon can be checked, and none is drawn).
  */
 export function lucideIconExists(name) {
@@ -120,7 +120,7 @@ export function loadRoughJsInlineScript() {
 }
 
 /**
- * Loads any cached .woff2/.ttf fonts from ~/.shotflow-cache/fonts as inline @font-face CSS.
+ * Loads any cached .woff2/.ttf fonts from ~/.samebutwow-cache/fonts as inline @font-face CSS.
  * Also supports optional Google Fonts <link> stylesheet tag when online.
  */
 export function loadCachedFontCss(googleFontFamilies = []) {

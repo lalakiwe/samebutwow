@@ -118,8 +118,8 @@ test("NF-7: caption lines are balanced instead of leaving one- or two-word orpha
 test("NF-9 / PF-2: the number of capture processes is bounded and a bad --workers value is refused", async () => {
   const { captureLayout, MAX_CAPTURE_WORKERS } = await import("../engine/renderer.mjs");
   const GB = 1024 ** 3;
-  const saved = process.env.SHOTFLOW_RENDER_WORKERS;
-  delete process.env.SHOTFLOW_RENDER_WORKERS;
+  const saved = process.env.SAMEBUTWOW_RENDER_WORKERS;
+  delete process.env.SAMEBUTWOW_RENDER_WORKERS;
   try {
     // Default: two processes on a machine with room for them, otherwise one. Never more without being asked.
     for (const cpus of [1, 2, 3]) assert.deepEqual(captureLayout(undefined, cpus, 64 * GB), { browsers: 1 });
@@ -131,12 +131,12 @@ test("NF-9 / PF-2: the number of capture processes is bounded and a bad --worker
     for (const bad of [0, -2, 1.5, "abc", MAX_CAPTURE_WORKERS + 1, 1000]) {
       assert.throws(() => captureLayout(bad), /--workers must be a whole number from 1 to 8/, `refused: ${bad}`);
     }
-    process.env.SHOTFLOW_RENDER_WORKERS = "3";
+    process.env.SAMEBUTWOW_RENDER_WORKERS = "3";
     assert.deepEqual(captureLayout(undefined, 12, 64 * GB), { browsers: 3 }, "environment variable is the fallback");
     assert.deepEqual(captureLayout(1, 12, 64 * GB), { browsers: 1 }, "the option beats the environment variable");
   } finally {
-    if (saved === undefined) delete process.env.SHOTFLOW_RENDER_WORKERS;
-    else process.env.SHOTFLOW_RENDER_WORKERS = saved;
+    if (saved === undefined) delete process.env.SAMEBUTWOW_RENDER_WORKERS;
+    else process.env.SAMEBUTWOW_RENDER_WORKERS = saved;
   }
 });
 
@@ -144,7 +144,7 @@ test("T3-7-2 / T3-7-3: Chinese captions break on words and punctuation, keep Lat
   const { buildCaptionChunks } = await import("../engine/tts.mjs");
   const PUNCT = /[，、。！？；：,.!?;:）」』》]/;
   const width = (s) => Array.from(s.replace(/\s+/g, " ")).reduce((n, ch) => n + (/[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef\u3000-\u303f]/.test(ch) ? 1 : 0.55), 0);
-  const text = "從一個想法、一份文件，或一個創意開始，一條指令就能畫分鏡、錄旁白、上字幕。最後，還要人工檢查黑畫面和音量。ShotFlow 幫你自動完成 Mode 1B 的影片。";
+  const text = "從一個想法、一份文件，或一個創意開始，一條指令就能畫分鏡、錄旁白、上字幕。最後，還要人工檢查黑畫面和音量。SameButWow 幫你自動完成 Mode 1B 的影片。";
   const lines = buildCaptionChunks(text, [], 20).map((c) => c.text);
   assert.equal(lines.join("").replace(/\s+/g, ""), text.replace(/\s+/g, ""), `lines: ${JSON.stringify(lines)}`);
   for (const line of lines) {
@@ -152,7 +152,7 @@ test("T3-7-2 / T3-7-3: Chinese captions break on words and punctuation, keep Lat
     assert.ok(width(line.replace(new RegExp(`${PUNCT.source}+$`), "")) <= 14.01, `line too wide: "${line}"`);
     assert.ok(Array.from(line.replace(new RegExp(PUNCT.source, "g"), "").trim()).length >= 2, `a line holds a single character: ${JSON.stringify(lines)}`);
   }
-  for (const word of ["檢查", "字幕", "旁白", "分鏡", "ShotFlow", "Mode 1B", "影片"]) {
+  for (const word of ["檢查", "字幕", "旁白", "分鏡", "SameButWow", "Mode 1B", "影片"]) {
     assert.ok(lines.some((l) => l.includes(word)), `"${word}" is split across lines: ${JSON.stringify(lines)}`);
   }
 
@@ -182,7 +182,7 @@ test("FU-7-3: Mode 1B content is sized to fill the free area of the frame, stays
   const scenes = {
     bento: { id: "b", layout: "bento", headline: "核心亮點一次掌握", cards: cards(4), narration: "內建詞級音畫同步、全本地零點數渲染、自動品質檢查，並支援各大社群平台尺寸。" },
     feature: { id: "f", layout: "feature", headline: "三個步驟完成", bullets: ["寫下每一段的旁白", "選擇版面與外觀", "一行指令輸出影片"], narration: "寫下旁白，選擇版面，然後輸出影片。" },
-    code: { id: "c", layout: "code", headline: "Quick start", codeLines: [{ text: "shotflow init ./launch --format product-launch" }, { text: "shotflow render ./launch" }], narration: "Two commands make the video." },
+    code: { id: "c", layout: "code", headline: "Quick start", codeLines: [{ text: "samebutwow init ./launch --format product-launch" }, { text: "samebutwow render ./launch" }], narration: "Two commands make the video." },
     hero: { id: "h", layout: "hero", badge: "INTRODUCING", headline: "My Product", subheadline: "從想法到成片，一條流程完成。", narration: "歡迎認識我們的產品。" },
     dense: { id: "d", layout: "bento", headline: "很多很多的重點需要一次放進同一個畫面裡", cards: cards(16), narration: "這一段放了太多東西。" },
   };
@@ -253,7 +253,7 @@ test("T13-9-1 / T1-8-10: a slower pace (a negative edge-tts rate) still reaches 
 
 test("T3-9-1: a Chinese caption line does not end on a number or a word like 每 that belongs to the measure word after it", async () => {
   const { buildCaptionChunks } = await import("../engine/tts.mjs");
-  for (const text of ["ShotFlow 內建四種本地渲染模式。", "它用 Mode 1B 把每一張投影片變成動畫。", "這個工具會把三十張圖片接成一支影片。"]) {
+  for (const text of ["SameButWow 內建四種本地渲染模式。", "它用 Mode 1B 把每一張投影片變成動畫。", "這個工具會把三十張圖片接成一支影片。"]) {
     const lines = buildCaptionChunks(text, [], 5).map((c) => c.text);
     assert.equal(lines.join("").replace(/\s/g, ""), text.replace(/\s/g, ""), "no characters are lost");
     for (const line of lines.slice(0, -1)) assert.doesNotMatch(line, /[一二三四五六七八九十百千萬兩幾每這那第0-9]$/, `a line ends inside a number phrase: ${JSON.stringify(lines)}`);
@@ -297,7 +297,7 @@ test("FU-7-9 / TR-7-10 / FU-6-9: English captions break after commas and never s
     ["For every scene, it names a layout, the words to show on screen, and the sentence to read aloud.", 2],
     ["A hidden web browser takes a screenshot of that page, thirty times for every second of video.", 1],
     ["The counter in the top corner is numbering those pictures right now.", 0],
-    ["ShotFlow reads your project, speaks every line with a local voice, and renders the frames one by one.", 2],
+    ["SameButWow reads your project, speaks every line with a local voice, and renders the frames one by one.", 2],
   ];
   for (const [text, commaLines] of cases) {
     const lines = buildCaptionChunks(text, [], 8).map((c) => c.text);
@@ -343,7 +343,7 @@ test("T10-8-1: captions can be asked for large, and every mode's burned-in capti
   const fs = await import("node:fs");
   const os = await import("node:os");
   const path = await import("node:path");
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shotflow-capl-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "samebutwow-capl-"));
   try {
     fs.writeFileSync(path.join(dir, "video.json"), JSON.stringify({ title: "T", captions: "large" }));
     fs.writeFileSync(path.join(dir, "scenes.json"), JSON.stringify([scene]));

@@ -5,11 +5,11 @@ import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { findChrome, findPython } from "../engine/env.mjs";
 
-// Keep compiled helper binaries out of the user's real ~/.shotflow-cache while testing.
-process.env.SHOTFLOW_CACHE_DIR ??= path.join(os.tmpdir(), "shotflow-test-cache");
+// Keep compiled helper binaries out of the user's real ~/.samebutwow-cache while testing.
+process.env.SAMEBUTWOW_CACHE_DIR ??= path.join(os.tmpdir(), "samebutwow-test-cache");
 
 export const ROOT = path.resolve(import.meta.dirname, "..");
-export const CLI = path.join(ROOT, "bin", "shotflow.mjs");
+export const CLI = path.join(ROOT, "bin", "samebutwow.mjs");
 export const IS_WIN = process.platform === "win32";
 export const POSIX_SKIP = IS_WIN ? "requires POSIX shell / bash scripts" : false;
 
@@ -18,7 +18,7 @@ export function findPythonBin() {
 }
 
 export function tmpDir(prefix) {
-  return fs.mkdtempSync(path.join(os.tmpdir(), `shotflow-${prefix}-`));
+  return fs.mkdtempSync(path.join(os.tmpdir(), `samebutwow-${prefix}-`));
 }
 
 /** Rendering tests need a Chromium binary and playwright-core. */
@@ -142,7 +142,7 @@ export function lumaRange(file) {
   return { low: Math.min(...run("YLOW")), high: Math.max(...run("YHIGH")) };
 }
 
-/** Asserts the delivery profile every ShotFlow MP4 should have. */
+/** Asserts the delivery profile every SameButWow MP4 should have. */
 export function assertDeliveryProfile(assert, file, { fps, label = path.basename(file) } = {}) {
   const { video } = probe(file);
   assert.equal(video.codec_name, "h264", `${label}: codec`);

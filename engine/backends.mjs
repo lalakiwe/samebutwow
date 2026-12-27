@@ -1,7 +1,7 @@
 /**
- * ShotFlow Multi-Backend Exporters (Remotion & HyperFrames)
- * Exports a ShotFlow project (video.json + scenes.json) into a complete multi-layout
- * Remotion TSX project (Root.tsx + ShotFlowComposition.tsx + props.json) or HyperFrames manifest.
+ * SameButWow Multi-Backend Exporters (Remotion & HyperFrames)
+ * Exports a SameButWow project (video.json + scenes.json) into a complete multi-layout
+ * Remotion TSX project (Root.tsx + SameButWowComposition.tsx + props.json) or HyperFrames manifest.
  */
 
 import fs from "node:fs";
@@ -22,7 +22,7 @@ export function exportRemotionProject(projectDir, outDir) {
   );
 
   const propsPath = path.join(outDir, "props.json");
-  const compPath = path.join(outDir, "ShotFlowComposition.tsx");
+  const compPath = path.join(outDir, "SameButWowComposition.tsx");
   const rootPath = path.join(outDir, "Root.tsx");
 
   fs.writeFileSync(propsPath, JSON.stringify({ video, look, size: sizeCfg, scenes }, null, 2));
@@ -43,13 +43,13 @@ export interface SceneItem {
   ctaPill?: string;
 }
 
-export interface ShotFlowProps {
+export interface SameButWowProps {
   video: { title?: string };
   look: { bg: string; text: string; accent: string; muted: string; surface: string; surfaceBorder: string };
   scenes: SceneItem[];
 }
 
-const SceneView: React.FC<{ scene: SceneItem; look: ShotFlowProps["look"] }> = ({ scene, look }) => {
+const SceneView: React.FC<{ scene: SceneItem; look: SameButWowProps["look"] }> = ({ scene, look }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const enter = spring({ frame, fps, config: { damping: 16, stiffness: 140 } });
@@ -90,7 +90,7 @@ const SceneView: React.FC<{ scene: SceneItem; look: ShotFlowProps["look"] }> = (
   );
 };
 
-export const ShotFlowComposition: React.FC<ShotFlowProps> = ({ look, scenes }) => {
+export const SameButWowComposition: React.FC<SameButWowProps> = ({ look, scenes }) => {
   const { fps } = useVideoConfig();
   let offset = 0;
   return (
@@ -112,13 +112,13 @@ export const ShotFlowComposition: React.FC<ShotFlowProps> = ({ look, scenes }) =
 
   const rootTsx = `import React from "react";
 import { Composition } from "remotion";
-import { ShotFlowComposition } from "./ShotFlowComposition";
+import { SameButWowComposition } from "./SameButWowComposition";
 import props from "./props.json";
 
 export const RemotionRoot: React.FC = () => (
   <Composition
-    id="ShotFlowMain"
-    component={ShotFlowComposition}
+    id="SameButWowMain"
+    component={SameButWowComposition}
     durationInFrames={${totalFrames}}
     fps={${fps}}
     width={${sizeCfg.width}}
