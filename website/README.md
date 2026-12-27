@@ -34,7 +34,7 @@ The rocket in `artwork.js` is an illustration for the site. The product films an
 
 An independent review in desktop and mobile Chrome found that visitors who went directly to the demo could miss the first prompt. Both moon prompts are now available together, and the page explains where to paste them. The hero links to the real before-and-after MP4s. Small displays can enlarge the player. The calculator also accommodates its maximum allowed value.
 
-A follow-up review compared the chapter layout with and without scroll snapping. The site uses natural scrolling through the product overview, Focus comparison, demo gallery, and savings.
+A follow-up review compared the chapter layout with and without scroll snapping. The site uses natural scrolling through the product overview, Focus comparison, demo gallery, and savings. The chapter bar follows the page position. Each labeled segment jumps to a chapter, while the Focus players have their own shared timeline. On short landscape screens, Film jumps directly to the player.
 
 Follow-up checks exercised English and Traditional Chinese at 390px and 1440px in Chrome. They covered prompt text with an isolated clipboard substitute, manual-copy fallback, playback, aspect ratio and style changes, language switching, and cost calculations. Layout checks spanned 320px to 1440px. The checks did not run the prompts through external services.
 

@@ -27,7 +27,9 @@ const calculator = `<div class="calculator">
 const intro = {
    heading: t('Same footage.<br><em>More wow.</em>', '同一份素材，<br><em>改出驚喜。</em>'),
    text: t('<a href="#demo">“Make it vertical. Keep the timing.”</a> Tell your AI agent what to change. Reuse the project and assets to export and check a new MP4 locally, with zero LLM tokens or video generation API calls.', '<a href="#demo">「改成直式，保留原本的節奏。」</a>告訴 AI 助理想改什麼。沿用專案和素材，在本機輸出並檢查新版 MP4，用 0 個 LLM token、0 次影片生成 API 呼叫。'),
-   actions: `<a class="primary" href="#demo">${play} ${t('Compare an 8-second edit','看 8 秒改版對照')}</a><a href="#start">${install} →</a>`,
+   actions: `<a class="primary" href="#demo">${t('Compare an 8-second edit','看 8 秒改版對照')} ↓</a>
+      <a class="intro-play" href="#launch">${play} ${t('Play 30-second intro','播放 30 秒介紹')}</a>
+      <a href="#start">${install} →</a>`,
    art: () => `<figure class="launch">
       <div class="wipe">
         ${launchArt(false)}${launchArt(true)}
@@ -50,7 +52,7 @@ const promptBox = (id, title, text, copyLabel) => `<div class="prompt">
   <p id="${id}">${text}</p>
 </div>`;
 const launchLanguage = t('en','zh');
-const launchFilm = `<section id="launch" class="block shell" aria-labelledby="launch-title">
+const launchFilm = `<section id="launch" class="block shell" aria-labelledby="launch-title" tabindex="-1">
   <div class="section-heading">
     <div>
       <p class="kicker">${t('Product film · 30 sec','產品短片 · 30 秒')}</p>
@@ -223,7 +225,7 @@ const blenderExample = `<section class="block shell" id="blender" aria-labelledb
     </div>
   </div>
 </section>`;
-const example = `<section id="demo" class="block shell" aria-labelledby="demo-title">
+const example = `<section id="demo" class="block shell" aria-labelledby="demo-title" tabindex="-1">
   <div class="section-heading">
     <div><p class="kicker">${t('A real revision · Focus timer','實際改版 · 專注計時器')}</p>
     <h2 id="demo-title">${t('Same ad. A vertical cut.', '再說一句，改成直式。')}</h2></div>
@@ -245,7 +247,7 @@ const example = `<section id="demo" class="block shell" aria-labelledby="demo-ti
     </div>
   </div>
 </section>`;
-const savings = `<section id="savings" class="block shell savings" aria-labelledby="savings-title">
+const savings = `<section id="savings" class="block shell savings" aria-labelledby="savings-title" tabindex="-1">
   <div><p class="kicker">${t('Savings calculator','費用試算')}</p>
     <h2 id="savings-title">${t('How much could you save on generation?', '你能省下多少生成費？')}</h2>
     <p>${t('Three headlines in two formats make six versions. If you already have one, you need five more. Enter how many paid generations you can avoid and the cost of each.', '三種標題各做兩種版型，一共六版。如果手上已有一版，就再做五版。輸入能少做幾次付費生成，以及每次的單價。')}</p>
@@ -253,9 +255,18 @@ const savings = `<section id="savings" class="block shell savings" aria-labelled
   </div><div class="receipt">${calculator}</div>
 </section>`;
 
+const chapters = [
+  ['top', t('Opening','開場')],
+  ['launch', t('Film','短片')],
+  ['demo', t('Compare','對照')],
+  ['demos', t('Demos','範例')],
+  ['savings', t('Savings','試算')],
+  ['start', t('Start','開始')],
+];
+
 document.body.innerHTML = `
   <a href="#main" class="skip">${t('Skip to content','跳到主內容')}</a>
-  <header id="top" class="shell">
+  <header id="top" class="shell" tabindex="-1">
     ${brand}
     <nav id="site-nav" aria-label="${t('Main navigation','主導覽')}">
       <a href="#launch">${t('30-second overview','30 秒介紹')}</a>
@@ -291,7 +302,7 @@ document.body.innerHTML = `
     </aside>
     <div class="chapter overview-chapter">${launchFilm}</div>
     <div class="chapter">${example}</div>
-    <section class="chapter demos-chapter" id="demos" aria-labelledby="demos-title">
+    <section class="chapter demos-chapter" id="demos" aria-labelledby="demos-title" tabindex="-1">
       <div class="chapter-heading shell">
         <h2 id="demos-title">${t('Explore what you can make','探索可以做什麼')}</h2>
         <nav class="demo-links" aria-label="${t('Browse examples','瀏覽範例')}">
@@ -306,8 +317,8 @@ document.body.innerHTML = `
     </section>
     <div class="chapter savings-chapter">
       ${savings}
-      <section class="paths block shell" id="start">
-        <h2>${t('Get started for free.', '免費開始使用。')}</h2>
+      <section class="paths block shell" id="start" aria-labelledby="start-title" tabindex="-1">
+        <h2 id="start-title">${t('Get started for free.', '免費開始使用。')}</h2>
         <div>
           <article><p class="kicker">${t('Render an MP4','輸出 MP4')}</p>
             <h3>SameButWow</h3>
@@ -321,6 +332,9 @@ document.body.innerHTML = `
       </section>
     </div>
   </main>
+  <nav id="chapter-nav" class="chapter-nav" aria-label="${t('Page chapters','頁面章節')}">
+    ${chapters.map(([id,label])=>`<a href="#${id}"><span class="chapter-track" aria-hidden="true"></span>${label}</a>`).join('')}
+  </nav>
   <footer class="shell">${brand}<a href="${repo}">GitHub ↗</a></footer>
   <dialog aria-label="${demos.moon.name}"><button id="close">${t('Close','關閉')} ×</button><video playsinline controls preload="none" poster="demos/moon/poster.jpg" src="demos/moon/final.mp4" aria-label="${demos.moon.name}">
     <track kind="subtitles" srclang="zh-Hant" label="繁體中文" src="demos/moon/zh.vtt" ${zh?'default':''}>
@@ -493,7 +507,25 @@ function stopPreview() {
   if (ready) send({play:false});
 }
 const launchVideo = $('#launch-video');
+const introPlay = $('.intro-play');
+const chapterNav = $('#chapter-nav');
+const filmChapterLink = chapterNav.querySelector('[href="#launch"]');
+const filmLinks = [introPlay, $('#site-nav a[href="#launch"]'), filmChapterLink, $('.launch-languages a')]
+  .map(link => [link, link.getAttribute('href').split('#')[0]]);
+const shortLandscape = window.matchMedia('(max-height: 500px) and (orientation: landscape)');
+function updateFilmLinks() {
+  const destination = shortLandscape.matches ? '#launch-video' : '#launch';
+  for (const [link, page] of filmLinks) link.setAttribute('href', page + destination);
+}
+shortLandscape.addEventListener('change', updateFilmLinks);
+updateFilmLinks();
+
 const standaloneVideos = [launchVideo, $('#blender-codex')];
+introPlay.addEventListener('click', event => {
+  if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    launchVideo.play().catch(() => {});
+  }
+});
 for (const link of document.querySelectorAll('#launch a[href^="#"]')) {
   link.addEventListener('click', event => {
     if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) launchVideo.pause();
@@ -674,3 +706,42 @@ $('#language').onclick=e=>{
   try {sessionStorage.setItem('switch:'+link, JSON.stringify(state));} catch {}
   location.assign(link);
 };
+
+const chapterLinks = [...chapterNav.querySelectorAll('a')];
+const chapterSections = chapters.map(([id]) => document.getElementById(id));
+let chapterFrame = 0;
+let currentChapter = -1;
+
+function updateChapterProgress() {
+  chapterFrame = 0;
+  const offset = Math.min(120, window.innerHeight * .18);
+  const position = Math.max(0, window.scrollY);
+  const starts = chapterSections.map(section => Math.max(0, section.getBoundingClientRect().top + window.scrollY - offset));
+  const active = Math.max(0, starts.findLastIndex(start => start <= position));
+  const start = starts[active];
+  const end = starts[active + 1] ?? document.documentElement.scrollHeight - window.innerHeight;
+  const progress = Math.min(100, 100 * (position - start) / Math.max(1, end - start));
+  for (const [index, link] of chapterLinks.entries()) {
+    const fill = index < active ? 100 : index === active ? Math.max(0, progress) : 0;
+    link.style.setProperty('--chapter-progress', `${fill}%`);
+  }
+  if (active !== currentChapter) {
+    chapterLinks[currentChapter]?.removeAttribute('aria-current');
+    chapterLinks[active].setAttribute('aria-current', 'location');
+    currentChapter = active;
+  }
+}
+
+function queueChapterProgress() {
+  if (!chapterFrame) chapterFrame = requestAnimationFrame(updateChapterProgress);
+}
+
+window.addEventListener('scroll', queueChapterProgress, {passive: true});
+window.addEventListener('resize', queueChapterProgress);
+new ResizeObserver(queueChapterProgress).observe(document.body);
+chapterNav.addEventListener('click', event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = event.target.closest('a');
+  if (link && link !== filmChapterLink) launchVideo.pause();
+});
+queueChapterProgress();
