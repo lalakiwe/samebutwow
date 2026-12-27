@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0 (unreleased)
+## [1.1.0](https://github.com/lalakiwe/shotflow/releases/tag/v1.1.0) — 2026-12-27 (UTC)
 
 ### Getting started
 
@@ -17,6 +17,7 @@
 
 | Date (UTC) | Merged changes |
 |---|---|
+| 2026-12-26 | Full Blender checks on Apple Silicon [#33](https://github.com/lalakiwe/shotflow/pull/33), on-demand skill guides and standard Apache 2.0 license text [#34](https://github.com/lalakiwe/shotflow/pull/34) |
 | 2026-12-26 | Windows support [#12](https://github.com/lalakiwe/shotflow/pull/12), guided examples [#13](https://github.com/lalakiwe/shotflow/pull/13), parallel CI [#30](https://github.com/lalakiwe/shotflow/pull/30), audio and frame capture fixes [#31](https://github.com/lalakiwe/shotflow/pull/31), separate Apple Silicon validation [#32](https://github.com/lalakiwe/shotflow/pull/32) |
 | 2026-12-23 | Slideshow, CJK timing and silent media smoke tests [#6](https://github.com/lalakiwe/shotflow/pull/6) |
 | 2026-12-22 | Shared environment detection and media quality checks [#5](https://github.com/lalakiwe/shotflow/pull/5) |

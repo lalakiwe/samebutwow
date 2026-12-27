@@ -2,7 +2,7 @@
 
 > **語言切換**：[English](README.md) | **繁體中文 (Traditional Chinese)**
 
-[![CI](https://github.com/lalakiwe/shotflow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lalakiwe/shotflow/actions/workflows/ci.yml) [![Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE) [![Package version](https://img.shields.io/github/package-json/v/lalakiwe/shotflow)](CHANGELOG.md)
+[![CI](https://github.com/lalakiwe/shotflow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lalakiwe/shotflow/actions/workflows/ci.yml) [![Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE) [![GitHub Release](https://img.shields.io/github/v/release/lalakiwe/shotflow)](https://github.com/lalakiwe/shotflow/releases/latest) · [版本紀錄](CHANGELOG.md)
 
 **本機渲染與自動品管，不消耗 LLM token。**
 
