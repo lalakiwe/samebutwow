@@ -11,7 +11,10 @@ if (zh) {
 }
 const play = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z" fill="currentColor"/></svg>';
 const pause = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4H10V20H5ZM14 4H19V20H14Z" fill="currentColor"/></svg>';
-const brand = `<a href="#top" class="brand"><svg viewBox="0 0 42 40" aria-hidden="true"><path d="M3 7Q3 3 7 5L31 19Q34 21 31 23L7 37Q3 39 3 35Z" fill="currentColor"/><path fill="var(--accent)" stroke="var(--paper)" stroke-width="2" d="M29 -4Q29 10 44 10Q29 10 29 25Q29 10 14 10Q29 10 29 -4Z"/></svg>SameButWow</a>`;
+const brand = `<a href="#top" class="brand"><picture>
+  <source media="(max-width: 820px), (max-height: 500px) and (orientation: landscape)" srcset="brand/wink-frame-compact.png">
+  <img src="brand/wink-frame.png" width="600" height="200" alt="SameButWow">
+</picture></a>`;
 const install = t('Get started free','免費開始使用');
 const watch = `<button class="watch secondary">${play} ${t('Play the square original','播放方形原片')} <small>0:41</small></button>`;
 const disclaimer = t('AI agent use, new assets and local computing may still cost money.', 'AI 助理用量、新素材和本機運算仍可能產生費用。');

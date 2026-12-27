@@ -9,6 +9,7 @@ const types = {
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.jpg': 'image/jpeg',
+  '.png': 'image/png',
   '.vtt': 'text/vtt; charset=utf-8',
   '.mp4': 'video/mp4',
   '.zip': 'application/zip',

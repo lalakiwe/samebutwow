@@ -18,8 +18,7 @@ svg{width:18px;height:18px;flex-shrink:0}
 header,footer,nav,.brand,.right,#language,.actions,.primary,.secondary,.nav-button,.watch,.tabs,.transport,.section-heading,aside,aside div,.kicker,.calculator label,.total{display:flex;align-items:center}
 header,footer{justify-content:space-between;font-size:15px;font-weight:550}
 header{height:87px;border-bottom:1px solid var(--line);position:relative;z-index:3}
-.brand{font-size:24px;font-weight:750;letter-spacing:-1.25px;gap:7px}
-.brand svg{width:36px;height:36px}
+.brand img{display:block;width:clamp(174px,21vw,220px);height:auto}
 nav{gap:clamp(16px,2.3vw,40px)}
 .right{gap:24px}
 #language{gap:7px;min-height:42px}
@@ -198,8 +197,7 @@ body:has(dialog[open],.monitor.enlarged) .chapter-nav{visibility:hidden}
 }
 @media(max-width:560px){
   .nav-button{display:none}
-  .brand{font-size:21px}
-  .brand svg{width:30px}
+  .brand img{width:clamp(158px,48vw,190px)}
   .hero{padding-top:38px;gap:30px}
   .kicker{font-size:11px;margin-bottom:14px}
   .lead{font-size:16px}
@@ -298,7 +296,6 @@ body:has(dialog[open],.monitor.enlarged) .chapter-nav{visibility:hidden}
 .savings{grid-template-columns:1fr minmax(0,1fr);padding-right:2%}
 @media (min-width:821px) and (max-width:1030px){
   header{font-size:14px}
-  .brand{font-size:21px}
   .right{gap:12px}
   .nav-button{padding-inline:13px}
   .feature{gap:3%;grid-template-columns:minmax(0,1fr) minmax(0,48%)}
