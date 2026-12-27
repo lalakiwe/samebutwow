@@ -6,29 +6,28 @@ const repo = 'https://github.com/lalakiwe/samebutwow';
 const setup = repo + t('#install','/blob/main/README.zh-TW.md#install');
 document.documentElement.lang = t('en','zh-Hant');
 if (zh) {
-  document.title = 'SameButWow — 告訴 AI 助理怎麼改，在本機輸出影片';
-  $('meta[name=description]').content = '沿用專案和素材，讓 SameButWow 在本機輸出並檢查 MP4。這兩個步驟不耗用 LLM token，也不呼叫影片生成 API。';
+  document.title = 'SameButWow — 請 AI 助理改影片，在本機輸出';
+  $('meta[name=description]').content = '請 AI 助理修改現有的 SameButWow 專案。沿用素材，在本機輸出並檢查 MP4，這兩個步驟用 0 個 LLM token，也不呼叫影片生成 API。';
 }
 const play = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z" fill="currentColor"/></svg>';
 const pause = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4H10V20H5ZM14 4H19V20H14Z" fill="currentColor"/></svg>';
 const brand = `<a href="#top" class="brand"><svg viewBox="0 0 42 40" aria-hidden="true"><path d="M3 7Q3 3 7 5L31 19Q34 21 31 23L7 37Q3 39 3 35Z" fill="currentColor"/><path fill="var(--accent)" stroke="var(--paper)" stroke-width="2" d="M29 -4Q29 10 44 10Q29 10 29 25Q29 10 14 10Q29 10 29 -4Z"/></svg>SameButWow</a>`;
 const install = t('Get started free','免費開始使用');
-const demoLink = t('Try the demo','體驗月相範例');
-const watch = `<button class="watch">${play} ${t('Watch film','播放月相影片')} <small>0:41</small></button>`;
-const disclaimer = t('Agent edits, new assets and local computing may still cost money.', 'AI 助理修改專案、新增素材和本機運算仍可能產生費用。');
+const watch = `<button class="watch secondary">${play} ${t('Play the square original','播放方形原片')} <small>0:41</small></button>`;
+const disclaimer = t('AI agent use, new assets and local computing may still cost money.', 'AI 助理用量、新素材和本機運算仍可能產生費用。');
 const calculator = `<div class="calculator">
   <div class="total"><span>${t('Estimated generation fees saved','預估省下的生成費')}</span>
     <output id="estimate" for="variants rate" aria-live="polite"></output></div>
-  <label for="variants">${t('Paid generations skipped','省下的付費生成次數')} <strong id="count">5</strong></label>
+  <label for="variants">${t('Paid generations avoided','少做的付費生成次數')} <strong id="count">5</strong></label>
   <input id="variants" type="range" min="0" max="20" value="5">
-  <label class="price" for="rate">${t('Price per generation','每次生成費用')} <span>US$ <input id="rate" type="number" min="0" max="100000" step="0.01" value="2" inputmode="decimal"></span></label>
+  <label class="price" for="rate">${t('Cost per paid generation','每次付費生成的單價')} <span>US$ <input id="rate" type="number" min="0" max="100000" step="0.01" value="2" inputmode="decimal"></span></label>
   <p class="fine" id="math"></p>
 </div>`;
 
 const intro = {
    heading: t('Same footage.<br><em>More wow.</em>', '同一份素材，<br><em>改出驚喜。</em>'),
-   text: t('<a href="#demo">“Make it vertical. Keep the timing.”</a> Tell your AI agent what to change. SameButWow reuses your project and exports the MP4 locally, saving video generation credits.', '<a href="#demo">「改成直式，保留原本的節奏。」</a>告訴 AI 助理想改哪裡，SameButWow 就能沿用專案和素材，在本機輸出 MP4，省下重新生成影片的點數。'),
-   actions: `<a class="primary" href="#moon">${play} ${demoLink}</a><a href="#start">${install} →</a>`,
+   text: t('<a href="#demo">“Make it vertical. Keep the timing.”</a> Tell your AI agent what to change. Reuse the project and assets to export and check a new MP4 locally, with zero LLM tokens or video generation API calls.', '<a href="#demo">「改成直式，保留原本的節奏。」</a>告訴 AI 助理想改什麼。沿用專案和素材，在本機輸出並檢查新版 MP4，用 0 個 LLM token、0 次影片生成 API 呼叫。'),
+   actions: `<a class="primary" href="#demo">${play} ${t('Compare an 8-second edit','看 8 秒改版對照')}</a><a href="#start">${install} →</a>`,
    art: () => `<figure class="launch">
       <div class="wipe">
         ${launchArt(false)}${launchArt(true)}
@@ -51,7 +50,7 @@ const promptBox = (id, title, text, copyLabel) => `<div class="prompt">
   <p id="${id}">${text}</p>
 </div>`;
 const launchLanguage = t('en','zh');
-const launchFilm = `<section id="launch" class="block launch-film" aria-labelledby="launch-title">
+const launchFilm = `<section id="launch" class="block shell" aria-labelledby="launch-title">
   <div class="section-heading">
     <div>
       <p class="kicker">${t('Product film · 30 sec','產品短片 · 30 秒')}</p>
@@ -59,39 +58,43 @@ const launchFilm = `<section id="launch" class="block launch-film" aria-labelled
     </div>
   </div>
   <div class="launch-player-grid">
-    <video id="launch-video" controls playsinline preload="none"
-      poster="media/launch-${launchLanguage}.jpg" src="media/launch-${launchLanguage}.mp4"
-      aria-label="${t('SameButWow product overview in English','SameButWow 繁中產品短片')}"></video>
+    <div class="launch-player">
+      <video id="launch-video" controls playsinline preload="none"
+        poster="media/launch-${launchLanguage}.jpg" src="media/launch-${launchLanguage}.mp4"
+        aria-label="${t('SameButWow product overview in English','SameButWow 繁中產品短片')}"></video>
+      <div class="launch-links">
+        <a href="#demo">${t('Compare the two Focus cuts','並排比較 Focus 的兩版影片')} ↓</a>
+        <div class="launch-languages" aria-label="${t('Film language','影片語言')}">
+          ${zh ? '<a href="./#launch" lang="en">English</a>' : '<span lang="en" aria-current="true">English</span>'}
+          ${zh ? '<span lang="zh-Hant" aria-current="true">繁體中文</span>' : '<a href="?lang=zh#launch" lang="zh-Hant">繁體中文</a>'}
+        </div>
+      </div>
+    </div>
     <div class="launch-next">
-      <p>${t('Your AI agent edits the project. SameButWow renders and checks the MP4 locally with 0 LLM tokens and 0 video generation API calls.', 'AI 助理改專案。SameButWow 在你的電腦渲染並檢查 MP4，用 0 LLM token、0 次影片生成 API 呼叫。')}</p>
+      <p>${t('Your AI agent edits the project. SameButWow reuses the assets and renders and checks the new MP4 on your computer.', 'AI 助理負責修改專案。SameButWow 沿用素材，在本機輸出新版 MP4 並檢查成片。')}</p>
       <div class="launch-costs">
-        <h3>${t('Five more versions of an existing video','已有影片，再做 5 版')}</h3>
-        <p>${t('Assume one paid regeneration per version at the example rates below.', '假設每版都需要重新生成一次，以下用示例單價試算。')}</p>
+        <h3>${t('Cost example · 5 more versions','費用試算：多做 5 版')}</h3>
+        <p>${t('For the API and app options, assume one paid generation per version at the example rates below.', '以下用示例單價試算。假設每多做一版，使用 API 或 App 都需要付費生成一次。')}</p>
         <dl>
           <div>
             <dt>${t('Regenerate via API','用影片生成 API 重做')}
-              <small>${t('5 × assumed US$2 per run','5 次 × 假設每次 US$2')}</small>
+              <small>${t('5 × US$2 per generation','5 次 × 每次 US$2')}</small>
             </dt><dd>US$10</dd>
           </div>
           <div>
-            <dt>${t('Regenerate in an AI video app','在 AI App 裡重新生成')}
-              <small>${t('5 × US$1 in video credits per run','5 次 × 影片點數折算每次 US$1')}</small>
+            <dt>${t('Regenerate in an AI video app','用 AI 影片生成 App 重做')}
+              <small>${t('5 × US$1 in video credits per generation','5 次 × 影片點數折算每次 US$1')}</small>
             </dt><dd>US$5</dd>
           </div>
           <div>
             <dt>${t('Reuse the project and export locally','沿用專案，在本機輸出')}
-              <small>${t('Model and video generation service fees only','輸出階段的模型與影片生成服務費')}</small>
+              <small>${t('Model and video generation fees for local export and checks','本機輸出與檢查的模型及影片生成費')}</small>
             </dt><dd>US$0</dd>
           </div>
         </dl>
-        <p>${t('If your plan already covers regeneration, you may pay nothing extra. Agent edits, new assets and local compute are separate.', '如果方案已包含所需點數或配額，重新生成可能無需加付。助理修改、新素材和本機運算另計。')}</p>
+        <p>${t('If your plan includes enough video credits, regeneration may cost you nothing extra.', '如果原本的方案有足夠點數，重新生成可能無需加付。')} ${disclaimer}</p>
       </div>
-      <div class="launch-languages" aria-label="${t('Film language','影片語言')}">
-        ${zh ? '<a href="./#launch" lang="en">English</a>' : '<span lang="en" aria-current="true">English</span>'}
-        ${zh ? '<span lang="zh-Hant" aria-current="true">繁體中文</span>' : '<a href="?lang=zh#launch" lang="zh-Hant">繁體中文</a>'}
-      </div>
-      <a class="text-link" href="#demo">${t('Compare the two Focus cuts','並排比較 Focus 的兩版影片')} ↓</a>
-      <a class="text-link" href="#savings">${t('Estimate your savings','試算你能省多少')} ↓</a>
+      <a href="#savings">${t('Estimate your savings on generation','試算能省多少生成費')} ↓</a>
     </div>
   </div>
 </section>`;
@@ -120,13 +123,13 @@ const moonFrameAlt = ({ label }, layout) => layout === 'vertical'
   : t(`Square original, ${label}`, `方形原版的${label}畫格`);
 const moonFrameLabel = ({ time, label }) => `0:${String(time).padStart(2,'0')} · ${label}`;
 const firstMoonFrame = moonFrames[defaultMoonFrame];
-const moonFeature = `<section class="feature" id="moon" aria-labelledby="moon-title">
+const moonFeature = `<section class="feature shell" id="moon" aria-labelledby="moon-title">
   <div class="film-copy">
-    <p class="kicker">${t('Featured film · 41 sec','精選影片 · 41 秒')}</p>
-    <h2 id="moon-title">${t('Why the Moon has phases', '為什麼會有月相？')}</h2>
-    <p class="moon-lead">${t('See how the same crayon scene fits a square video and a vertical cut. Move through both versions at the same time, then try changing the layout.', '同一幕蠟筆動畫，看看方形和直式的構圖有何不同。拖曳滑桿可一起切換畫格，再試試改版型。')}</p>
-    <div class="actions">${watch}<a href="#moon-preview" id="vertical">${t('Try the vertical preview','試改直式版')} ↓</a></div>
-    <small class="audio-note">${t('Square MP4 · English audio · EN / ZH subtitles','方形 MP4 · 英語配音 · 繁中與英文字幕')}</small>
+    <p class="kicker">${t('Layout comparison','版型對照')}</p>
+    <h3 id="moon-title">${t('Moon phases in two formats', '月相影片的兩種版型')}</h3>
+    <p class="moon-lead">${t('Use the slider to compare the same moment in the square original and the vertical cut. Try the interactive preview to change the aspect ratio or style.', '拖曳滑桿，比較同一幕在方形原版與直式改版的構圖。想試其他比例或風格，可以到互動預覽調整。')}</p>
+    <div class="actions"><a class="primary" href="#moon-preview" id="vertical">${t('Customize the vertical preview','試調直式預覽')} ↓</a>${watch}</div>
+    <small class="audio-note">${t('Square original: English narration with English and Traditional Chinese subtitles.', '方形原片為英文旁白，提供英文與繁中字幕。')}</small>
   </div>
   <figure class="moon-frames">
     <div class="moon-frame-pair">
@@ -146,8 +149,8 @@ const moonFeature = `<section class="feature" id="moon" aria-labelledby="moon-ti
     </figcaption>
   </figure>
   <div class="moon-commands">
-    ${promptBox('moon-prompt', t('Start a moon project','建立月相專案'), firstMoon)}
-    <p class="handoff"><a href="samebutwow-demo-projects.zip" download>${t('Download demo projects','下載範例專案')}</a> · ${t('Unzip in your SameButWow folder, then paste into Codex.','解壓到 SameButWow 資料夾，再把提示詞貼給 Codex。')}</p>
+    ${promptBox('moon-prompt', t('Prompt for the square original','重現方形原片的提示詞'), firstMoon, t('Copy the prompt for the square Moon original','複製月相方形原片的提示詞'))}
+    <p class="handoff"><a href="samebutwow-demo-projects.zip" download>${t('Download demo projects','下載範例專案')}</a> · ${t('Unzip them in your installed SameButWow folder, then paste the prompt into Codex.','解壓到已安裝的 SameButWow 資料夾，再把提示詞貼給 Codex。')}</p>
   </div>
 </section>`;
 
@@ -156,25 +159,27 @@ const demos = {
  coffee: {name:t('Pour-over coffee','手沖咖啡'), start:10, style:'pencil-watercolour', format:'4:5'},
  spring: {name:t('Spring & damping','彈簧與阻尼'), start:5}
 };
-const gallery = `<section id="interactive" class="block">
+const gallery = `<section id="interactive" class="block shell" aria-labelledby="interactive-title">
   <div class="section-heading">
-    <div><p class="kicker">${t('Interactive demos','互動範例')}</p>
-    <h2>${t('Try a look. Copy the prompt.', '選風格，複製提示詞。')}</h2></div>
-    <p><a href="samebutwow-demo-projects.zip" download>${t('Download demo projects','下載範例專案')}</a> · ${t('These previews are silent. After', '這裡是靜音預覽。')}<a href="#start">${t(' setup','完成安裝')}</a>${t(', paste the prompts into Codex or Claude Code to make your own version.', '後，把提示詞貼給 Codex 或 Claude Code，就能做出自己的版本。')}</p>
+    <h3 id="interactive-title">${t('Customize a demo', '調整範例')}</h3>
+    <p>${t('Try the options in the silent preview. To export an MP4, ', '先在無聲預覽中試調。想輸出 MP4，請先')}<a href="#start">${t('set up SameButWow','安裝 SameButWow')}</a>${t(', ', '並')}<a href="samebutwow-demo-projects.zip" download>${t('download the demo projects','下載範例專案')}</a>${t(', and paste the prompt into Codex.', '，再把提示詞貼給 Codex。')}</p>
   </div>
-  <p class="blender-jump"><a href="#blender">${t('See the Blender product film','觀看 Blender 商品短片')} ↓</a></p>
   <div class="tabs">${Object.entries(demos).map(([key,d])=>`<button data-demo="${key}">${d.name}</button>`).join('')}</div>
   <div id="moon-preview" class="moon-preview-nav" aria-labelledby="moon-preview-title" tabindex="-1">
     <div>
-      <h3 id="moon-preview-title">${t('Moon phases · Live preview','月相變化 · 即時預覽')}</h3>
+      <h4 id="moon-preview-title">${t('Moon phases · Interactive preview','月相變化 · 互動預覽')}</h4>
       <p id="moon-preview-format"></p>
     </div>
     <div class="moon-preview-actions">
-      <button class="watch" data-watch-moment>${play} ${t('Play original at this point','從這裡播放方形原片')}</button>
+      <button class="watch secondary" data-watch-moment>${play} ${t('Play the square original from here','從這裡播放方形原片')}</button>
       <a href="#moon">${t('Back to square and vertical frames','回到方形與直式對照')} ↑</a>
     </div>
   </div>
   <div class="studio">
+    <div class="tools editor-controls">
+      <h4 id="scene" aria-live="polite"></h4>
+      <div id="choices"></div>
+    </div>
     <div class="monitor">
       <iframe id="demo-frame" tabindex="-1" title="${demos.moon.name}" loading="lazy" sandbox="allow-scripts"></iframe>
       <div class="transport"><button id="play"></button><input aria-label="${t('Timeline','時間軸')}" type="range" id="seek" min="0" max="41" step=".05"><span id="clock"></span>
@@ -182,12 +187,10 @@ const gallery = `<section id="interactive" class="block">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg>
         </button></div>
     </div>
-    <div class="tools">
-      <h3 id="scene" aria-live="polite"></h3>
-      <div id="choices"></div>
+    <div class="tools editor-prompts">
       <div id="moon-sequence">
-        <p>${t('Unzip the demo projects and send step 1, then step 2 in the same Codex chat.', '解壓範例專案，在同一個 Codex 對話中依序送出兩段提示詞。')}</p>
-        <details><summary>${t('1 · Start a moon project','1 · 建立月相專案')}</summary>
+        <p>${t('Unzip the demo projects in your SameButWow folder. Send both prompts in order in the same Codex chat.', '把範例專案解壓到 SameButWow 資料夾，再在同一個 Codex 對話依序貼上兩段提示詞。')}</p>
+        <details><summary>${t('1 · Export the square original','1 · 輸出方形原片')}</summary>
           ${promptBox('starter',t('First prompt','第一段提示詞'),firstMoon)}
         </details>
       </div>
@@ -199,57 +202,32 @@ const blenderPrompt = t(
   'Make an eight-second product video for an orange ceramic coffee cup. Start close on the gold rim, show the latte art from above, then pull back to reveal the whole cup and saucer. Make it widescreen.',
   '幫我做一支 8 秒的橘色陶瓷咖啡杯商品影片。先特寫金色杯緣，再從上方拍拉花，最後拉遠，帶出整組杯盤。做成橫式。'
 );
-const blenderReproduction = t(
-  'Use SameButWow’s Solstice mug example in examples/mug. Keep the 3D model, lighting, and camera moves. Preview it in Blender, then export and check the eight-second widescreen MP4 using Eevee.',
-  '用 SameButWow 的 examples/mug 裡的 Solstice 範例。保留 3D 模型、打光和鏡頭運動。先在 Blender 預覽，再用 Eevee 輸出並檢查 8 秒橫式 MP4。'
-);
-const blenderExample = `<section class="block" id="blender" aria-labelledby="blender-title">
+const blenderExample = `<section class="block shell" id="blender" aria-labelledby="blender-title">
   <div class="section-heading">
-    <div><p class="kicker">Blender 3D</p>
-    <h2 id="blender-title">${t('Solstice coffee set','Solstice 咖啡杯組')}</h2></div>
-    <p>${t('Two eight-second product films, both rendered locally in Blender at 1080p.', '兩支 8 秒商品短片，都用 Blender 在本機輸出 1080p。')}</p>
+    <div><p class="kicker">${t('Blender 3D · Made with Codex','Blender 3D · Codex 製作')}</p>
+    <h3 id="blender-title">${t('Solstice coffee set','Solstice 咖啡杯組')}</h3></div>
   </div>
   <div class="blender-demo">
-    <div class="blender-version">
-      <h3>${t('Original Solstice demo','Solstice 原版示範')}</h3>
-      <figure>
-        <video id="blender-original" controls playsinline preload="none" poster="media/solstice.jpg" src="media/solstice.mp4" aria-label="${t('Original Solstice coffee set film','Solstice 咖啡杯組原版影片')}"></video>
-        <figcaption>${t('Original scene · Eevee','原始場景 · Eevee')}</figcaption>
-      </figure>
-      <details class="blender-reproduce">
-        <summary>${t('Recreate this exact demo','重現此範例')}</summary>
-        ${promptBox(
-          'blender-reproduction',
-          t('Use the original scene','沿用原始場景'),
-          blenderReproduction,
-          t('Copy original scene instructions','複製重現原版的指令')
-        )}
-        <a href="${repo}/tree/main/examples/mug">${t('Open the sample project','查看範例專案')} ↗</a>
-      </details>
-    </div>
-    <div class="blender-version">
-      <h3>${t('Made by Codex from the prompt','Codex 依提示詞製作')}</h3>
-      <figure>
-        <video id="blender-codex" controls playsinline preload="none" poster="media/solstice-codex.jpg" src="media/solstice-codex.mp4" aria-label="${t('Coffee cup film created by Codex from the prompt','Codex 依提示詞製作的咖啡杯影片')}"></video>
-        <figcaption>${t('New scene · Cycles · Silent','全新場景 · Cycles · 無聲')}</figcaption>
-      </figure>
-      <div class="blender-instructions">
-        ${promptBox(
-          'blender-prompt',
-          t('Codex prompt · English translation','Codex 收到的提示詞'),
-          blenderPrompt,
-          t('Copy Codex prompt','複製 Codex 提示詞')
-        )}
-        <p class="fine">${t('Codex built a fresh scene from the Traditional Chinese version of this prompt. To try it, set up SameButWow with Blender and Python 3.', 'Codex 用這段繁中提示詞建立了新場景。想試做的話，請先安裝 SameButWow、Blender 和 Python 3。')}</p>
-      </div>
+    <figure>
+      <video id="blender-codex" controls playsinline preload="none" poster="media/solstice-codex.jpg" src="media/solstice-codex.mp4" aria-label="${t('Coffee cup film created by Codex from the prompt','Codex 依提示詞製作的咖啡杯影片')}"></video>
+      <figcaption>${t('8 sec · 1080p · Silent · Rendered locally in Blender','8 秒 · 1080p · 無聲 · Blender 本機渲染')}</figcaption>
+    </figure>
+    <div class="blender-instructions">
+      ${promptBox(
+        'blender-prompt',
+        t('Codex prompt','Codex 收到的提示詞'),
+        blenderPrompt,
+        t('Copy Codex prompt','複製 Codex 提示詞')
+      )}
+      <p class="fine">${t('Codex built the 3D scene from the Traditional Chinese prompt and rendered it locally in Blender. To try it, install SameButWow, Blender and Python 3.', 'Codex 依這段繁中提示詞建立 3D 場景，再用 Blender 在本機輸出。想試做，請先安裝 SameButWow、Blender 和 Python 3。')}</p>
     </div>
   </div>
 </section>`;
-const example = `<section id="demo" class="block">
+const example = `<section id="demo" class="block shell" aria-labelledby="demo-title">
   <div class="section-heading">
-    <div><p class="kicker">${t('Focus timer ad','專注計時器廣告')}</p>
-    <h2>${t('One ad. Two formats.', '再說一句，改成直式。')}</h2></div>
-    <p>${t('Both MP4s use the same eight-second timeline. Compare the layout and the button in the last scene.', '兩支 MP4 沿用同一條 8 秒時間軸。比較兩種排版和片尾按鈕的文案。')}</p>
+    <div><p class="kicker">${t('A real revision · Focus timer','實際改版 · 專注計時器')}</p>
+    <h2 id="demo-title">${t('Same ad. A vertical cut.', '再說一句，改成直式。')}</h2></div>
+    <p>${t('Play both eight-second cuts together. Look for the new layout and button text in the last scene.', '同步播放兩支 8 秒影片，看看直式版的構圖和片尾按鈕文案怎麼改。')}</p>
   </div>
   <div class="cuts">
     <figure><video muted playsinline preload="none" poster="media/focus.jpg" src="media/focus.mp4" aria-label="${t('Original ad','橫式原版')}"></video><figcaption>${t('Original','原版')} · 16:9</figcaption></figure>
@@ -260,15 +238,17 @@ const example = `<section id="demo" class="block">
       <span id="both-clock">0:00 / 0:08</span>
     </div>
     <div class="ad-prompts">
-      ${promptBox('first-ad',t('1 · Start a project','1 · 建立專案'),firstAd)}
-      ${promptBox('revise-ad',t('2 · Ask for a revision','2 · 接著請助理改版'),reviseAd)}
+      <p class="prompt-steps">${t('Paste prompt 1, then prompt 2 in the same AI agent chat.', '在同一個 AI 助理對話中，先貼第 1 段，再貼第 2 段。')}</p>
+      ${promptBox('first-ad',t('1 · Export the widescreen original','1 · 輸出橫式原版'),firstAd,t('Copy the Focus original prompt','複製 Focus 原版提示詞'))}
+      ${promptBox('revise-ad',t('2 · Ask for a vertical cut','2 · 請助理改成直式'),reviseAd,t('Copy the Focus revision prompt','複製 Focus 改版提示詞'))}
+      <p class="handoff"><a href="${repo}/tree/main/examples/focus">${t('Open the bundled Focus project','查看內建的 Focus 範例專案')} ↗</a></p>
     </div>
   </div>
 </section>`;
-const savings = `<section id="savings" class="block savings">
+const savings = `<section id="savings" class="block shell savings" aria-labelledby="savings-title">
   <div><p class="kicker">${t('Savings calculator','費用試算')}</p>
-    <h2>${t('How much could you save?', '你能省下多少生成費？')}</h2>
-    <p>${t('Three headlines in two formats make six versions. If you already have one, you need five more. Enter how many paid generations you can skip and what each one costs.', '三種標題各做兩種版型，共六版。已經有一版，就還需要五版。輸入你能省下的付費生成次數和單價，看看能省多少。')}</p>
+    <h2 id="savings-title">${t('How much could you save on generation?', '你能省下多少生成費？')}</h2>
+    <p>${t('Three headlines in two formats make six versions. If you already have one, you need five more. Enter how many paid generations you can avoid and the cost of each.', '三種標題各做兩種版型，一共六版。如果手上已有一版，就再做五版。輸入能少做幾次付費生成，以及每次的單價。')}</p>
     <p class="fine">${disclaimer}</p>
   </div><div class="receipt">${calculator}</div>
 </section>`;
@@ -277,57 +257,69 @@ document.body.innerHTML = `
   <a href="#main" class="skip">${t('Skip to content','跳到主內容')}</a>
   <header id="top" class="shell">
     ${brand}
-    <nav>
+    <nav id="site-nav" aria-label="${t('Main navigation','主導覽')}">
       <a href="#launch">${t('30-second overview','30 秒介紹')}</a>
-      <a href="#interactive">${t('Demos','互動範例')}</a>
       <a href="#demo">${t('Before & after','前後對照')}</a>
+      <a href="#demos">${t('Demos','更多範例')}</a>
       <a href="#savings">${t('Savings','費用試算')}</a>
       <a class="mobile-start" href="#start">${install}</a>
     </nav>
     <div class="right">
       <a id="language" hreflang="${t('zh-Hant','en')}" lang="${t('zh-Hant','en')}" href="${zh?'./':'?lang=zh'}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12H22"/></svg>${t('繁中','EN')}</a>
       <a class="nav-button" href="#start">${t('Get started','開始使用')} ↓</a>
-      <button id="menu" aria-expanded="false" aria-label="${t('Navigation','導覽')}">☰</button>
+      <button id="menu" aria-controls="site-nav" aria-expanded="false" aria-label="${t('Navigation','導覽')}">☰</button>
     </div>
   </header>
-  <main id="main" class="shell">
-    <section class="hero">
+  <main id="main">
+    <section class="hero shell">
       <div class="copy">
         <p class="kicker"><i></i>${t('Open-source video renderer','開源影片渲染工具')}</p>
         <h1>${intro.heading}</h1>
         <p class="lead">${intro.text}</p>
         <a href="#savings" class="saving-link">
-          <span>${t('Skip 5 generations at US$2 each.', '假設每次生成 US$2，少生成 5 次，')} <b>${t('Save US$10', '省下 US$10')} ↘</b></span>
+          <span>${t('Example: avoid 5 paid generations at US$2 each.', '試算：少做 5 次付費生成，每次 US$2，')} <b>${t('US$10 saved', '可省 US$10')} ↘</b></span>
         </a>
         <div class="actions">${intro.actions}</div>
       </div>
       ${intro.art()}
     </section>
-    <aside>
+    <aside class="shell">
       <h3>${t('Local MP4 export & checks','本機輸出與檢查 MP4')}</h3>
       <div><strong>0</strong> ${t('LLM tokens','LLM token')}</div>
       <div><strong>0</strong> ${t('Video generation API calls','次影片生成 API 呼叫')}</div>
       <p>${disclaimer}</p>
     </aside>
-    ${launchFilm}
-    ${moonFeature}
-    ${gallery}
-    ${blenderExample}
-    ${example}
-    ${savings}
-    <section class="paths block" id="start">
-      <h2>${t('Get started for free.', '免費開始使用。')}</h2>
-      <div>
-        <article><p class="kicker">${t('Render an MP4','輸出 MP4')}</p>
-          <h3>SameButWow</h3>
-          <p>${t('Install the renderer and connect Codex or Claude Code. You’ll need Node.js 20+, Git, FFmpeg and Chrome. Open a chat in your project folder and paste the first prompt.', '安裝渲染工具並連接 Codex 或 Claude Code。你需要 Node.js 20 以上版本、Git、FFmpeg 和 Chrome。接著在專案資料夾開啟對話，貼上第一段提示詞。')}</p>
-          <a class="primary" href="${setup}">${t('Installation guide','安裝指南')} ↗</a></article>
-        <article><p class="kicker">${t('Plan a video','規劃影片')}</p>
-          <h3>Director Free</h3>
-          <p>${t('Use this agent skill to plan shot timing, captions and prompts before paying for new footage. It produces a storyboard only.', '先用這個 AI 助理技能規劃分鏡、時間、字幕和提示詞，再決定是否花錢生成新素材。此技能只輸出分鏡計畫。')}</p>
-          <a class="secondary" href="https://agensi.io/skills/samebutwow-director">${t('Try it on Agensi','到 Agensi 免費試用')} ↗</a></article>
+    <div class="chapter overview-chapter">${launchFilm}</div>
+    <div class="chapter">${example}</div>
+    <section class="chapter demos-chapter" id="demos" aria-labelledby="demos-title">
+      <div class="chapter-heading shell">
+        <h2 id="demos-title">${t('Explore what you can make','探索可以做什麼')}</h2>
+        <nav class="demo-links" aria-label="${t('Browse examples','瀏覽範例')}">
+          <a href="#moon">${t('Compare Moon layouts','比較月相版型')}</a>
+          <a href="#interactive">${t('Customize a demo','調整範例')}</a>
+          <a href="#blender">${t('See a 3D product film','看 3D 商品影片')}</a>
+        </nav>
       </div>
+      ${moonFeature}
+      ${gallery}
+      ${blenderExample}
     </section>
+    <div class="chapter savings-chapter">
+      ${savings}
+      <section class="paths block shell" id="start">
+        <h2>${t('Get started for free.', '免費開始使用。')}</h2>
+        <div>
+          <article><p class="kicker">${t('Render an MP4','輸出 MP4')}</p>
+            <h3>SameButWow</h3>
+            <p>${t('You’ll need Node.js 20+, Git, FFmpeg and Chrome. After setup, open your project in Codex or Claude Code and paste the <a href="#demo">first Focus prompt</a> to export the sample MP4.', '準備 Node.js 20 以上版本、Git、FFmpeg 和 Chrome。安裝後，用 Codex 或 Claude Code 開啟專案資料夾，貼上 <a href="#demo">Focus 的第一段提示詞</a>，就能輸出範例 MP4。')}</p>
+            <a class="primary" href="${setup}">${t('Install SameButWow','安裝 SameButWow')} ↗</a></article>
+          <article><p class="kicker">${t('Plan a storyboard','規劃分鏡')}</p>
+            <h3>Director Free</h3>
+            <p>${t('Turn a video brief into a timed storyboard, with captions and shot prompts you can review before paying to generate footage.', '把影片構想整理成含時間、字幕和鏡頭提示詞的分鏡計畫。先確認分鏡，再決定要不要付費生成素材。')}</p>
+            <a class="secondary" href="https://agensi.io/skills/samebutwow-director">${t('Plan with Director Free','用 Director Free 規劃分鏡')} ↗</a></article>
+        </div>
+      </section>
+    </div>
   </main>
   <footer class="shell">${brand}<a href="${repo}">GitHub ↗</a></footer>
   <dialog aria-label="${demos.moon.name}"><button id="close">${t('Close','關閉')} ×</button><video playsinline controls preload="none" poster="demos/moon/poster.jpg" src="demos/moon/final.mp4" aria-label="${demos.moon.name}">
@@ -352,14 +344,15 @@ for (const button of document.querySelectorAll('[data-copy]')) {
   };
 }
 
+const siteNav = $('#site-nav');
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape' && $('nav').classList.contains('open')) {
+  if(e.key==='Escape' && siteNav.classList.contains('open')) {
     $('#menu').click();
     $('#menu').focus();
   }
 });
-$('#menu').onclick = () => $('#menu').setAttribute('aria-expanded', String($('nav').classList.toggle('open')));
-$('nav').onclick = () => { $('nav').classList.remove('open'); $('#menu').setAttribute('aria-expanded','false'); };
+$('#menu').onclick = () => $('#menu').setAttribute('aria-expanded', String(siteNav.classList.toggle('open')));
+siteNav.onclick = () => { siteNav.classList.remove('open'); $('#menu').setAttribute('aria-expanded','false'); };
 function updateEstimate() {
   const count = $('#variants').valueAsNumber, rate = $('#rate');
   $('#count').textContent = count;
@@ -436,7 +429,7 @@ function syncControls() {
     );
   }
   $('#scene-prompt').closest('.prompt').querySelector('strong').textContent = active==='moon'
-    ? t('2 · Revise the video','2 · 修改影片') : t('Render this demo','輸出這個範例');
+    ? t('2 · Export your revised cut','2 · 輸出改版影片') : t('Prompt to export this demo','輸出此範例的提示詞');
   const prompt = {
     moon: t(
       `Use the same Moon phases demo project. Export a ${d.aspect} ${look} version with English captions. Reuse the English audio and timing. Keep the square original and check the new MP4.`,
@@ -482,6 +475,7 @@ function selectScene(key) {
   const d = demos[key];
   frame.title = d.name;
   $('#scene').textContent = d.name;
+  $('#scene').hidden = key === 'moon';
   $('#moon-sequence').hidden = $('#moon-preview').hidden = key !== 'moon';
   document.querySelectorAll('[data-demo]').forEach(button=>button.setAttribute('aria-pressed', String(key === button.dataset.demo)));
   $('#choices').innerHTML = key === 'spring'
@@ -498,7 +492,13 @@ function stopPreview() {
   playing = false;
   if (ready) send({play:false});
 }
-const standaloneVideos = document.querySelectorAll('#launch-video, .blender-demo video');
+const launchVideo = $('#launch-video');
+const standaloneVideos = [launchVideo, $('#blender-codex')];
+for (const link of document.querySelectorAll('#launch a[href^="#"]')) {
+  link.addEventListener('click', event => {
+    if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) launchVideo.pause();
+  });
+}
 function pauseStandaloneVideos(except) {
   for (const video of standaloneVideos) {
     if (video !== except) video.pause();
