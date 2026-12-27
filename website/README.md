@@ -8,7 +8,9 @@ node website/preview.mjs
 
 Open the [English product page](http://127.0.0.1:4173/) or [Traditional Chinese product page](http://127.0.0.1:4173/?lang=zh). The root defaults to English. The language switch preserves the illustration slider, moon phase, demo selection, settings, playhead and calculator inputs.
 
-The server only listens on loopback. It supports MP4 byte ranges and WebVTT. The site itself uses the static files in `public`. The existing Wrangler configuration points to that directory. No build step or hosted backend is required.
+The server only listens on loopback. It supports MP4 byte ranges and WebVTT. The site uses the static files in `public`.
+
+To check the Cloudflare deployment locally, run `npx wrangler dev --config website/wrangler.jsonc`. The Worker handles MP4 byte ranges for playback and seeking. Cloudflare serves the other assets directly.
 
 ## Product walkthrough
 
