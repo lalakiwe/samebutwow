@@ -1,0 +1,2513 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>為什麼 92°C 手沖咖啡更甘甜</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #161922;
+    --card: #1e2330;
+    --card-hover: #272d3d;
+    --border: rgba(245, 208, 123, 0.16);
+    --text: #f1ece1;
+    --muted: #9aa3b2;
+    --accent: #f5d07b;
+    --accent-2: #38bdf8;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    width: 100%; height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "PingFang TC", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    overflow: hidden;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    width: 100%;
+    height: 100%;
+  }
+  body.headless .layout {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: 1fr !important;
+  }
+  body.headless .sidebar,
+  body.headless .hud,
+  body.headless .topbar,
+  body.headless .safe-zone-overlay {
+    display: none !important;
+  }
+  body.headless .stage-wrap {
+    padding: 0;
+    background: #000;
+  }
+  body.headless canvas#stage {
+    background:#10121d;
+    border-radius: 0;
+    box-shadow: none;
+    width: 100vw;
+    height: 100vh;
+    max-width: 100vw;
+    max-height: 100vh;
+    object-fit: contain;
+  }
+  .main-col {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at center, #1b2232 0%, #0b0e14 100%);
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    background: rgba(15, 17, 23, 0.72);
+    backdrop-filter: blur(8px);
+    gap: 12px;
+    z-index: 4;
+  }
+  .topbar-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pill-btn {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .pill-btn:hover { background: var(--card-hover); }
+  .pill-btn.active {
+    background: rgba(245, 208, 123, 0.18);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .stage-wrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 20px 84px;
+    overflow: hidden;
+  }
+  .canvas-frame {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    max-height: 100%;
+  }
+  canvas#stage {
+    max-width: 100%;
+    max-height: calc(100vh - 140px);
+    border-radius: 14px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(245, 208, 123, 0.16);
+    background: #fff;
+    display: block;
+  }
+  .safe-zone-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: 14px;
+    display: none;
+  }
+  .safe-zone-overlay.visible { display: block; }
+  .safe-zone-inner {
+    position: absolute;
+    top: 11%;
+    bottom: 18%;
+    left: 6%;
+    right: 13%;
+    border: 1.5px dashed rgba(56, 189, 248, 0.72);
+    border-radius: 8px;
+  }
+  .safe-zone-inner::after {
+    content: "9:16 SOCIAL SAFE ZONE";
+    position: absolute;
+    top: -18px;
+    left: 0;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: rgba(56, 189, 248, 0.9);
+  }
+  .hud {
+    position: absolute;
+    left: 22px;
+    right: 22px;
+    bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(22, 25, 34, 0.88);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    z-index: 4;
+  }
+  .hud button {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .hud button.primary {
+    background: var(--accent);
+    color: #1c160c;
+    border-color: transparent;
+  }
+  .hud input[type="range"] {
+    flex: 1;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .hud .beat-lbl {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent-2);
+    min-width: 72px;
+  }
+  .hud .time-lbl {
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    color: var(--muted);
+    min-width: 88px;
+    text-align: right;
+  }
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    height: 100%;
+    overflow: hidden;
+  }
+  .sidebar-head {
+    padding: 14px 14px 10px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  }
+  .sidebar-title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .sidebar-title-row h1 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .sidebar-title-row span {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: monospace;
+  }
+  .search-box {
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(245, 208, 123, 0.22);
+    background: #0d1017;
+    color: var(--text);
+    font-size: 12.5px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .style-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .cat-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .cat-title {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .style-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .style-card {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 6px;
+    border-radius: 10px;
+    border: 1px solid rgba(245, 208, 123, 0.14);
+    background: var(--card);
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.14s, background 0.14s, transform 0.1s;
+  }
+  .style-card:hover {
+    background: var(--card-hover);
+    border-color: rgba(245, 208, 123, 0.45);
+  }
+  .style-card.active {
+    background: rgba(245, 208, 123, 0.14);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(245, 208, 123, 0.3);
+  }
+  .style-swatch {
+    width: 100%;
+    height: 30px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    position: relative;
+    overflow: hidden;
+  }
+  .style-swatch-dot {
+    position: absolute;
+    right: 6px;
+    bottom: 5px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.35);
+  }
+  .style-card-name {
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .style-card-id {
+    font-size: 9.5px;
+    color: var(--muted);
+    font-family: monospace;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @media (max-width: 860px) {
+    .layout {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr 290px;
+    }
+    .sidebar {
+      border-left: none;
+      border-top: 1px solid var(--border);
+    }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="main-col">
+    <div class="topbar">
+      <div class="topbar-title">為什麼 92°C 手沖咖啡更甘甜</div>
+      <div class="topbar-actions">
+        <button class="pill-btn" data-aspect="9:16">9:16</button>
+        <button class="pill-btn" data-aspect="4:5">4:5</button>
+        <button class="pill-btn" data-aspect="1:1">1:1</button>
+        <button class="pill-btn" data-aspect="16:9">16:9</button>
+        <button class="pill-btn" id="safeZoneBtn">Safe Zone</button>
+      </div>
+    </div>
+    <div class="stage-wrap">
+      <div class="canvas-frame">
+        <canvas id="stage"></canvas>
+        <div id="safeZoneOverlay" class="safe-zone-overlay">
+          <div class="safe-zone-inner"></div>
+        </div>
+      </div>
+    </div>
+    <div class="hud">
+      <button id="playBtn" class="primary">Pause</button>
+      <button id="restartBtn">Restart</button>
+      <span id="beatLbl" class="beat-lbl">Beat 1 / 4</span>
+      <input aria-label="Scene timeline" id="scrubber" type="range" min="0" max="61.9" step="0.02" value="0" />
+      <span id="timeLbl" class="time-lbl">0.00s / 61.90s</span>
+    </div>
+  </div>
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <div class="sidebar-title-row">
+        <h1>35 種視覺風格</h1>
+        <span id="styleCountLbl">35 / 35</span>
+      </div>
+      <input id="searchBox" class="search-box" type="search" placeholder="搜尋風格 (例: riso, sumi-e, embroidery)..." />
+    </div>
+    <div id="styleList" class="style-list"></div>
+  </aside>
+</div>
+
+<script>
+/**
+ * SameButWow Mode 1C Reusable Procedural Style Kits (All 35 Styles)
+ * Inspired by alexgreensh/anidoodle (Apache-2.0) & cth9191/animate (MIT).
+ * Every kit uses deterministic seeded math (no Math.random()) and supports
+ * progressive reveal (0..1) so marks draw in authentic medium order.
+ */
+
+function createRNG(seed) {
+  let s = seed >>> 0;
+  return function nextRand() {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+function clamp(v, lo, hi) {
+  return Math.max(lo, Math.min(hi, v));
+}
+
+function easeOutExpo(x) {
+  const t = clamp(x, 0, 1);
+  return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
+}
+
+function easeInOutCos(x) {
+  return 0.5 - 0.5 * Math.cos(Math.PI * clamp(x, 0, 1));
+}
+
+function springOut(x) {
+  const t = clamp(x, 0, 1);
+  if (t >= 1) return 1;
+  return 1 - Math.exp(-6.5 * t) * Math.cos(t * Math.PI * 3.2);
+}
+
+function hash2(a, b, seed = 0) {
+  const n = Math.sin(a * 12.9898 + b * 78.233 + seed * 37.719) * 43758.5453;
+  return n - Math.floor(n);
+}
+
+function progressivePolyline(ctx, points, color, progress = 1, lineWidth = 2, jitterAmp = 0, boil = 0) {
+  const p = clamp(progress, 0, 1);
+  if (points.length < 2 || p <= 0) return;
+  const totalSegs = points.length - 1;
+  const maxSeg = totalSegs * p;
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lineWidth;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(points[0][0], points[0][1]);
+  for (let i = 0; i < totalSegs; i++) {
+    if (i >= maxSeg) break;
+    const localP = clamp(maxSeg - i, 0, 1);
+    const [x1, y1] = points[i];
+    const [x2, y2] = points[i + 1];
+    const ex = x1 + (x2 - x1) * localP + (jitterAmp ? (hash2(x2, y2, boil + i) - 0.5) * jitterAmp : 0);
+    const ey = y1 + (y2 - y1) * localP + (jitterAmp ? (hash2(y2, x2, boil + i) - 0.5) * jitterAmp : 0);
+    ctx.lineTo(ex, ey);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function fillGradientRect(ctx, width, height, topColor, botColor) {
+  const bg = ctx.createLinearGradient(0, 0, 0, height);
+  bg.addColorStop(0, topColor);
+  bg.addColorStop(1, botColor);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, width, height);
+}
+
+const STYLE_KITS = {
+  // =========================================================================
+  // 1. INK, PENCIL & WASH (15 Styles)
+  // =========================================================================
+  crosshatch: {
+    id: "crosshatch",
+    label: "斜線排線素描 (Crosshatch)",
+    mediumOrder: ["paper-base", "hatch-shadow", "ink-contour"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F6ECD9", "#E8D7BC");
+    },
+    sketchLine(ctx, x1, y1, x2, y2, boil = 0, amp = 1.1, progress = 1) {
+      const p = clamp(progress, 0, 1);
+      if (p <= 0) return;
+      const ex = x1 + (x2 - x1) * p;
+      const ey = y1 + (y2 - y1) * p;
+      const mx = (x1 + ex) * 0.5 + (hash2(x1, y1, boil) - 0.5) * 2.0 * amp;
+      const my = (y1 + ey) * 0.5 + (hash2(x2, y2, boil) - 0.5) * 2.0 * amp;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.quadraticCurveTo(mx, my, ex, ey);
+      ctx.stroke();
+    },
+    hatchBox(ctx, x, y, w, h, spacing = 8, boil = 0, color = "rgba(56, 38, 28, 0.24)") {
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+      ctx.strokeStyle = color; ctx.lineWidth = 0.85;
+      for (let d = -h; d < w + h; d += spacing) {
+        this.sketchLine(ctx, x + d, y, x + d - h * 0.7, y + h, boil + d * 0.1, 0.6, 1);
+      }
+      ctx.restore();
+    }
+  },
+
+  sketchbook: {
+    id: "sketchbook",
+    label: "筆記本手繪 (Sketchbook)",
+    mediumOrder: ["spiral-paper", "graphite-line", "highlighter-sweep"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#FAF6EE", "#EFE8D8");
+      ctx.strokeStyle = "rgba(120, 150, 190, 0.16)";
+      ctx.lineWidth = 1;
+      for (let y = 36; y < height; y += 22) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+      }
+      ctx.fillStyle = "#C8BFB0";
+      for (let y = 18; y < height; y += 24) {
+        ctx.beginPath(); ctx.arc(10, y, 3.5, 0, Math.PI * 2); ctx.fill();
+      }
+    },
+    highlighterSweep(ctx, x, y, w, h, color = "rgba(255, 224, 92, 0.55)", progress = 1) {
+      const p = easeOutExpo(progress);
+      if (p <= 0) return;
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, w * p, h);
+      ctx.restore();
+    },
+    graphiteLine(ctx, pts, progress = 1, boil = 0) {
+      progressivePolyline(ctx, pts, "#333338", progress, 1.8, 0.9, boil);
+    }
+  },
+
+  "pencil-watercolour": {
+    id: "pencil-watercolour",
+    label: "鉛筆與水彩 (Pencil & Watercolour)",
+    mediumOrder: ["graphite-underdrawing", "light-wash", "dark-glaze"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#FBF7EF", "#F0E6D2");
+    },
+    pencilSketch(ctx, pts, progress = 1, boil = 0) {
+      progressivePolyline(ctx, pts, "rgba(74, 68, 62, 0.75)", progress, 1.4, 1.1, boil);
+    },
+    washBlob(ctx, cx, cy, rx, ry, color, progress = 1) {
+      const p = easeOutExpo(progress);
+      if (p <= 0) return;
+      ctx.save();
+      ctx.globalAlpha = 0.34 * p;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx * p, ry * p, 0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  },
+
+  "ink-line-wash": {
+    id: "ink-line-wash",
+    label: "墨線淡彩 (Ink & Line-Wash)",
+    mediumOrder: ["transparent-wash", "flexible-nib-ink", "accent-highlight"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F7F1E3", "#E9DFCA");
+    },
+    washLayer(ctx, x, y, w, h, color, progress = 1) {
+      ctx.save();
+      ctx.globalAlpha = 0.42 * easeOutExpo(progress);
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, w, h);
+      ctx.restore();
+    },
+    nibContour(ctx, pts, color = "#1E1916", progress = 1, boil = 0) {
+      progressivePolyline(ctx, pts, color, progress, 2.2, 0.8, boil);
+    }
+  },
+
+  "folk-tale-storybook": {
+    id: "folk-tale-storybook",
+    label: "民俗故事繪本 (Folk-Tale Storybook)",
+    mediumOrder: ["warm-parchment", "flat-folk-shape", "decorative-flourish"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F4E8D1", "#E5D0AD");
+    },
+    folkMotif(ctx, cx, cy, r, color, progress = 1) {
+      const s = springOut(progress);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(s, s);
+      ctx.fillStyle = color;
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.ellipse(Math.cos(a) * r * 0.5, Math.sin(a) * r * 0.5, r * 0.35, r * 0.2, a, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  },
+
+  storybook: {
+    id: "storybook",
+    label: "兒童繪本 (Storybook)",
+    mediumOrder: ["soft-ground", "gouache-shape", "warm-ink-outline"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#FFF8EC", "#F3E4CC");
+    },
+    drawShape(ctx, x, y, w, h, fill, stroke = "#4B3626", progress = 1) {
+      const s = springOut(progress);
+      ctx.save();
+      ctx.translate(x + w * 0.5, y + h * 0.5);
+      ctx.scale(s, s);
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2.0;
+      ctx.fillRect(-w * 0.5, -h * 0.5, w, h);
+      ctx.strokeRect(-w * 0.5, -h * 0.5, w, h);
+      ctx.restore();
+    }
+  },
+
+  "sumi-e": {
+    id: "sumi-e",
+    label: "水墨畫 (Sumi-e)",
+    mediumOrder: ["xuan-paper", "dry-brush-wash", "calligraphic-stroke"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F4EFE6", "#E7DFD0");
+    },
+    brushStroke(ctx, pts, color = "rgba(24, 24, 26, 0.88)", progress = 1, maxW = 8) {
+      const p = clamp(progress, 0, 1);
+      if (pts.length < 2 || p <= 0) return;
+      progressivePolyline(ctx, pts, color, p, maxW * (0.4 + 0.6 * p), 1.2, 0);
+    }
+  },
+
+  ballpoint: {
+    id: "ballpoint",
+    label: "原子筆素描 (Ballpoint)",
+    mediumOrder: ["paper-sheet", "dense-cross-hatching", "deep-ink-contour"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F7F8FA", "#EBEEF4");
+    },
+    ballpointHatch(ctx, x, y, w, h, color = "rgba(26, 52, 118, 0.35)", progress = 1) {
+      const p = clamp(progress, 0, 1);
+      ctx.save();
+      ctx.strokeStyle = color; ctx.lineWidth = 0.75;
+      const limit = Math.floor((w / 4) * p);
+      for (let i = 0; i < limit; i++) {
+        ctx.beginPath(); ctx.moveTo(x + i * 4, y); ctx.lineTo(x + i * 4 - 8, y + h); ctx.stroke();
+      }
+      ctx.restore();
+    }
+  },
+
+  "coloured-pencil": {
+    id: "coloured-pencil",
+    label: "色鉛筆 (Coloured Pencil)",
+    mediumOrder: ["tooth-paper", "layered-grain-fill", "burnished-edge"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#FAF5EA", "#EFE6D5");
+    },
+    pencilFill(ctx, x, y, w, h, color, progress = 1) {
+      const p = clamp(progress, 0, 1);
+      ctx.save();
+      ctx.strokeStyle = color; ctx.lineWidth = 2.0; ctx.globalAlpha = 0.65;
+      const cols = Math.floor((w / 2.8) * p);
+      for (let i = 0; i < cols; i++) {
+        ctx.beginPath(); ctx.moveTo(x + i * 2.8, y); ctx.lineTo(x + i * 2.8 + 4, y + h); ctx.stroke();
+      }
+      ctx.restore();
+    }
+  },
+
+  crayon: {
+    id: "crayon",
+    label: "蠟筆塗鴉 (Crayon)",
+    mediumOrder: ["rough-paper", "waxy-broken-stroke", "bold-outline"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#FFF9EE", "#F4EBD9");
+    },
+    crayonLine(ctx, pts, color, progress = 1, boil = 0) {
+      progressivePolyline(ctx, pts, color, progress, 4.5, 2.2, boil);
+    }
+  },
+
+  "charcoal-erasure": {
+    id: "charcoal-erasure",
+    label: "炭筆擦白 (Charcoal Erasure)",
+    mediumOrder: ["toned-charcoal-ground", "kneaded-eraser-light", "compressed-charcoal-dark"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#4A4642", "#2D2A27");
+    },
+    eraseHighlight(ctx, cx, cy, r, progress = 1) {
+      const p = easeOutExpo(progress);
+      if (p <= 0) return;
+      ctx.save();
+      ctx.fillStyle = "rgba(240, 232, 220, 0.72)";
+      ctx.beginPath(); ctx.arc(cx, cy, r * p, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  },
+
+  chalkboard: {
+    id: "chalkboard",
+    label: "黑板粉筆 (Chalkboard)",
+    mediumOrder: ["slate-board", "dusty-chalk-stroke", "colored-chalk-accent"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#23352C", "#18261F");
+    },
+    chalkLine(ctx, pts, color = "rgba(248, 246, 238, 0.88)", progress = 1, boil = 0) {
+      progressivePolyline(ctx, pts, color, progress, 2.6, 1.4, boil);
+    }
+  },
+
+  stipple: {
+    id: "stipple",
+    label: "點畫素描 (Stipple)",
+    mediumOrder: ["ivory-card", "dot-density-shading", "fine-ink-dots"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#FAF6ED", "#EDE4D3");
+    },
+    stippleBox(ctx, x, y, w, h, count = 120, color = "#231F1D", progress = 1, seed = 7) {
+      const rng = createRNG(seed);
+      const limit = Math.floor(count * clamp(progress, 0, 1));
+      ctx.save();
+      ctx.fillStyle = color;
+      for (let i = 0; i < limit; i++) {
+        ctx.beginPath();
+        ctx.arc(x + rng() * w, y + rng() * h, 0.8 + rng() * 0.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  },
+
+  "single-line-engraving": {
+    id: "single-line-engraving",
+    label: "銅版單線雕刻 (Single-Line Engraving)",
+    mediumOrder: ["cream-plate", "parallel-burin-lines", "continuous-contour"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F5EFE2", "#E8DEC9");
+    },
+    engraveLines(ctx, x, y, w, h, spacing = 4, color = "#2A2420", progress = 1) {
+      const p = clamp(progress, 0, 1);
+      ctx.save();
+      ctx.strokeStyle = color; ctx.lineWidth = 0.9;
+      const rows = Math.floor((h / spacing) * p);
+      for (let r = 0; r < rows; r++) {
+        ctx.beginPath(); ctx.moveTo(x, y + r * spacing); ctx.lineTo(x + w, y + r * spacing); ctx.stroke();
+      }
+      ctx.restore();
+    }
+  },
+
+  scratchboard: {
+    id: "scratchboard",
+    label: "刮畫板 (Scratchboard)",
+    mediumOrder: ["india-ink-ground", "white-gouged-lines", "cross-scratch-highlights"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#141416", "#0B0B0D");
+    },
+    scratchLine(ctx, pts, color = "#F6EFE2", progress = 1) {
+      progressivePolyline(ctx, pts, color, progress, 1.5, 0.5, 0);
+    }
+  },
+
+  // =========================================================================
+  // 2. PRINT, PAPER & CRAFT (9 Styles)
+  // =========================================================================
+  riso: {
+    id: "riso",
+    label: "孔版印刷 (Risograph)",
+    mediumOrder: ["ink-drum-1", "ink-drum-2-misregister", "halftone-screen"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F6EFE2", "#EBE0CB");
+    },
+    halftoneRect(ctx, x, y, w, h, color, step = 6, angle = 0.26, offsetX = 1.5, offsetY = 1.0) {
+      ctx.save();
+      ctx.fillStyle = color;
+      for (let py = y; py < y + h; py += step) {
+        for (let px = x; px < x + w; px += step) {
+          const jitter = Math.sin(px * angle + py * angle) * 0.4;
+          ctx.beginPath();
+          ctx.arc(px + offsetX, py + offsetY, Math.max(0.9, step * 0.24 + jitter), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+  },
+
+  "woodcut-ukiyo-e": {
+    id: "woodcut-ukiyo-e",
+    label: "浮世繪木刻 (Woodcut / Ukiyo-e)",
+    mediumOrder: ["washi-ground", "color-blocks", "keyblock-ink"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F3EAD5", "#E4D4B5");
+    },
+    printBlock(ctx, x, y, w, h, color, progress = 1) {
+      const p = easeOutExpo(progress);
+      if (p <= 0) return;
+      ctx.save();
+      ctx.globalAlpha = p;
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, w, h);
+      ctx.restore();
+    },
+    keyblock(ctx, pts, progress = 1) {
+      progressivePolyline(ctx, pts, "#1D1916", progress, 3.0, 0.4, 0);
+    }
+  },
+
+  "newsprint-halftone": {
+    id: "newsprint-halftone",
+    label: "報紙網點印刷 (Newsprint Halftone)",
+    mediumOrder: ["aged-newsprint", "cmyk-dot-grid", "bold-ink-headline"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#E6DFCE", "#D7CEBA");
+    },
+    dotScreen(ctx, x, y, w, h, color = "rgba(30, 28, 26, 0.45)", step = 5) {
+      STYLE_KITS.riso.halftoneRect(ctx, x, y, w, h, color, step, 0.78, 0, 0);
+    }
+  },
+
+  "cut-paper-collage": {
+    id: "cut-paper-collage",
+    label: "剪紙拼貼 (Cut Paper Collage)",
+    mediumOrder: ["drop-shadow", "torn-paper-shape", "surface-grain"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#EFE7D6", "#DFD3BC");
+    },
+    tornRect(ctx, x, y, w, h, color, seed = 1) {
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,0.22)";
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 4;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      for (let px = x; px <= x + w; px += 8) ctx.lineTo(px, y + (hash2(px, y, seed) - 0.5) * 2.2);
+      for (let py = y; py <= y + h; py += 8) ctx.lineTo(x + w + (hash2(x + w, py, seed) - 0.5) * 2.2, py);
+      for (let px = x + w; px >= x; px -= 8) ctx.lineTo(px, y + h + (hash2(px, y + h, seed) - 0.5) * 2.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+  },
+
+  "paper-craft": {
+    id: "paper-craft",
+    label: "立體紙雕 (Paper Craft)",
+    mediumOrder: ["folded-cardstock", "layered-elevation-shadow", "scored-crease"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F2ECE1", "#E2D9C8");
+    },
+    foldedCard(ctx, x, y, w, h, color, progress = 1) {
+      const s = springOut(progress);
+      ctx.save();
+      ctx.translate(x + w * 0.5, y + h * 0.5);
+      ctx.scale(s, s);
+      ctx.shadowColor = "rgba(0,0,0,0.25)";
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 6;
+      ctx.fillStyle = color;
+      ctx.fillRect(-w * 0.5, -h * 0.5, w, h);
+      ctx.restore();
+    }
+  },
+
+  embroidery: {
+    id: "embroidery",
+    label: "手工刺繡 (Embroidery)",
+    mediumOrder: ["linen-weave", "satin-stitch", "chain-stitch", "french-knot"],
+    drawBackground(ctx, width, height, baseTop = "#F3EBDD", baseBot = "#E5D7C0") {
+      fillGradientRect(ctx, width, height, baseTop, baseBot);
+      ctx.strokeStyle = "rgba(130, 108, 82, 0.08)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < width; x += 4) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); }
+      for (let y = 0; y < height; y += 4) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
+    },
+    drawLinenBackground(ctx, width, height, baseTop, baseBot) {
+      this.drawBackground(ctx, width, height, baseTop, baseBot);
+    },
+    chainStitch(ctx, points, color, progress = 1, lineWidth = 2.6, boil = 0) {
+      progressivePolyline(ctx, points, color, progress, lineWidth, 0.6, boil);
+    },
+    satinStitchRect(ctx, x, y, w, h, color, progress = 1, angle = 0.2, spacing = 3.2) {
+      const p = clamp(progress, 0, 1);
+      if (p <= 0) return;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+      const total = Math.ceil((w + h) / spacing);
+      const limit = Math.floor(total * p);
+      ctx.lineCap = "round";
+      for (let i = 0; i < limit; i++) {
+        const px = x + i * spacing - h * Math.tan(angle) * 0.5;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = spacing * 0.82;
+        ctx.beginPath(); ctx.moveTo(px, y - 2); ctx.lineTo(px + h * Math.tan(angle), y + h + 2); ctx.stroke();
+      }
+      ctx.restore();
+    },
+    frenchKnot(ctx, x, y, r, color, progress = 1) {
+      if (progress <= 0) return;
+      const scale = springOut(progress);
+      ctx.save();
+      ctx.translate(x, y); ctx.scale(scale, scale);
+      ctx.fillStyle = color; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  },
+
+  "vintage-scrapbook": {
+    id: "vintage-scrapbook",
+    label: "復古剪貼簿 (Vintage Scrapbook)",
+    mediumOrder: ["kraft-album-page", "photo-corner-tape", "ink-stamp"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#DFCFB2", "#CBB692");
+    },
+    washiTape(ctx, x, y, w, h, color = "rgba(196, 114, 92, 0.72)", angle = -0.25) {
+      ctx.save();
+      ctx.translate(x, y); ctx.rotate(angle);
+      ctx.fillStyle = color; ctx.fillRect(-w * 0.5, -h * 0.5, w, h);
+      ctx.restore();
+    }
+  },
+
+  "cyanotype-blueprint": {
+    id: "cyanotype-blueprint",
+    label: "氰版藍圖 (Cyanotype Blueprint)",
+    mediumOrder: ["prussian-blue-wash", "technical-grid", "white-draft-line"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#163D6B", "#0E294B");
+      ctx.strokeStyle = "rgba(220, 238, 255, 0.12)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < width; x += 24) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); }
+      for (let y = 0; y < height; y += 24) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
+    },
+    draftLine(ctx, pts, progress = 1) {
+      progressivePolyline(ctx, pts, "rgba(240, 248, 255, 0.92)", progress, 1.8, 0, 0);
+    }
+  },
+
+  "toy-brick": {
+    id: "toy-brick",
+    label: "積木方塊 (Toy Brick)",
+    mediumOrder: ["baseplate", "snapped-brick-body", "cylindrical-studs"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#EDF2F7", "#DCE5EF");
+    },
+    brick(ctx, x, y, w, h, color, progress = 1) {
+      const s = springOut(progress);
+      ctx.save();
+      ctx.translate(x + w * 0.5, y + h * 0.5);
+      ctx.scale(s, s);
+      ctx.fillStyle = color;
+      ctx.fillRect(-w * 0.5, -h * 0.5, w, h);
+      for (let sx = -w * 0.5 + 8; sx < w * 0.5 - 4; sx += 14) {
+        ctx.fillRect(sx, -h * 0.5 - 5, 8, 5);
+      }
+      ctx.restore();
+    }
+  },
+
+  // =========================================================================
+  // 3. PAINT, VECTOR, RETRO & 3D (11 Styles)
+  // =========================================================================
+  "painted-oil": {
+    id: "painted-oil",
+    label: "厚塗油畫 (Painted Oil)",
+    mediumOrder: ["toned-canvas", "impasto-underpaint", "thick-brush-highlight"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#D9CEB8", "#BBAE95");
+    },
+    impastoStroke(ctx, x, y, w, h, color, progress = 1) {
+      const p = easeOutExpo(progress);
+      if (p <= 0) return;
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.shadowColor = "rgba(0,0,0,0.22)";
+      ctx.shadowOffsetY = 2;
+      ctx.fillRect(x, y, w * p, h);
+      ctx.restore();
+    }
+  },
+
+  "mid-century-gouache": {
+    id: "mid-century-gouache",
+    label: "中世紀水粉插畫 (Mid-Century Gouache)",
+    mediumOrder: ["matte-ground", "crisp-organic-block", "dry-gouache-accent"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F5ECD8", "#E6D9BE");
+    },
+    gouacheBlock(ctx, x, y, w, h, color, progress = 1) {
+      const s = springOut(progress);
+      ctx.save();
+      ctx.translate(x + w * 0.5, y + h * 0.5);
+      ctx.scale(s, s);
+      ctx.fillStyle = color;
+      ctx.fillRect(-w * 0.5, -h * 0.5, w, h);
+      ctx.restore();
+    }
+  },
+
+  "broken-colour": {
+    id: "broken-colour",
+    label: "碎筆色彩印象派 (Broken Colour)",
+    mediumOrder: ["warm-ground", "juxtaposed-dabs", "luminous-flecks"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#EAE4D5", "#D7CEBA");
+    },
+    dabCluster(ctx, x, y, w, h, palette, count = 45, progress = 1, seed = 19) {
+      const rng = createRNG(seed);
+      const limit = Math.floor(count * clamp(progress, 0, 1));
+      for (let i = 0; i < limit; i++) {
+        ctx.fillStyle = palette[i % palette.length];
+        ctx.fillRect(x + rng() * w, y + rng() * h, 7 + rng() * 6, 4 + rng() * 4);
+      }
+    }
+  },
+
+  "dream-glaze": {
+    id: "dream-glaze",
+    label: "夢幻薄塗光暈 (Dream Glaze)",
+    mediumOrder: ["pastel-mist", "translucent-glaze", "soft-bloom-glow"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#2D2340", "#513A5E");
+    },
+    glazeOrb(ctx, cx, cy, r, color, progress = 1) {
+      const p = easeOutExpo(progress);
+      if (p <= 0) return;
+      const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, r * p);
+      g.addColorStop(0, color);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(cx, cy, r * p, 0, Math.PI * 2); ctx.fill();
+    }
+  },
+
+  "marker-comic": {
+    id: "marker-comic",
+    label: "麥克筆漫畫 (Marker Comic)",
+    mediumOrder: ["bristol-board", "alcohol-marker-fill", "brush-pen-ink"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#FFFFFF", "#F2F0EC");
+    },
+    markerPanel(ctx, x, y, w, h, fill, progress = 1) {
+      const s = springOut(progress);
+      ctx.save();
+      ctx.translate(x + w * 0.5, y + h * 0.5);
+      ctx.scale(s, s);
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = "#161618";
+      ctx.lineWidth = 3.0;
+      ctx.fillRect(-w * 0.5, -h * 0.5, w, h);
+      ctx.strokeRect(-w * 0.5, -h * 0.5, w, h);
+      ctx.restore();
+    }
+  },
+
+  "rubber-hose": {
+    id: "rubber-hose",
+    label: "復古橡皮管動畫 (Rubber-Hose)",
+    mediumOrder: ["vintage-reel-grain", "pie-eye-character-fill", "bendy-limb-ink"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#ECE3CE", "#D8CCB2");
+    },
+    hoseLimb(ctx, pts, color = "#1C1A18", progress = 1) {
+      progressivePolyline(ctx, pts, color, progress, 6.0, 0, 0);
+    }
+  },
+
+  "flat-vector": {
+    id: "flat-vector",
+    label: "扁平向量幾何 (Flat Vector)",
+    mediumOrder: ["clean-backdrop", "geometric-primitives", "crisp-accent"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F8FAFC", "#E2E8F0");
+    },
+    vectorBox(ctx, x, y, w, h, color, progress = 1) {
+      const s = springOut(progress);
+      ctx.save();
+      ctx.translate(x + w * 0.5, y + h * 0.5);
+      ctx.scale(s, s);
+      ctx.fillStyle = color;
+      ctx.fillRect(-w * 0.5, -h * 0.5, w, h);
+      ctx.restore();
+    }
+  },
+
+  math: {
+    id: "math",
+    label: "數理解說動畫 (Math / Manim)",
+    mediumOrder: ["black-stage", "coordinate-axes", "parametric-curve"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#0F111A", "#090B10");
+      ctx.strokeStyle = "rgba(92, 132, 220, 0.16)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < width; x += 30) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); }
+      for (let y = 0; y < height; y += 30) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
+    },
+    plotCurve(ctx, pts, color = "#58C4DD", progress = 1) {
+      progressivePolyline(ctx, pts, color, progress, 2.4, 0, 0);
+    }
+  },
+
+  pixel: {
+    id: "pixel",
+    label: "像素藝術 (Pixel Art)",
+    mediumOrder: ["pixel-grid", "flat-cluster-block", "pixel-shading"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#1B1E2E", "#121420");
+    },
+    pixelRect(ctx, x, y, w, h, color, grid = 4) {
+      ctx.fillStyle = color;
+      const gx = Math.round(x / grid) * grid;
+      const gy = Math.round(y / grid) * grid;
+      const gw = Math.round(w / grid) * grid;
+      const gh = Math.round(h / grid) * grid;
+      ctx.fillRect(gx, gy, gw, gh);
+    }
+  },
+
+  isometric: {
+    id: "isometric",
+    label: "等角視圖線稿 (Isometric)",
+    mediumOrder: ["clean-ground", "occluding-white-faces", "hairline-edges"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#FAFBFD", "#EDF1F7");
+    },
+    isoBox(ctx, cx, cy, rx, ry, h, topCol = "#FFFFFF", leftCol = "#E6ECF5", rightCol = "#D0DAE8", stroke = "#1E293B") {
+      ctx.save();
+      ctx.strokeStyle = stroke; ctx.lineWidth = 1.4;
+      // Top
+      ctx.fillStyle = topCol;
+      ctx.beginPath(); ctx.moveTo(cx, cy - ry); ctx.lineTo(cx + rx, cy); ctx.lineTo(cx, cy + ry); ctx.lineTo(cx - rx, cy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Left
+      ctx.fillStyle = leftCol;
+      ctx.beginPath(); ctx.moveTo(cx - rx, cy); ctx.lineTo(cx, cy + ry); ctx.lineTo(cx, cy + ry + h); ctx.lineTo(cx - rx, cy + h); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Right
+      ctx.fillStyle = rightCol;
+      ctx.beginPath(); ctx.moveTo(cx + rx, cy); ctx.lineTo(cx, cy + ry); ctx.lineTo(cx, cy + ry + h); ctx.lineTo(cx + rx, cy + h); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+  },
+
+  "low-poly-3d": {
+    id: "low-poly-3d",
+    label: "低多邊形 3D (Low-Poly 3D)",
+    mediumOrder: ["ambient-gradient", "faceted-triangles", "specular-rim"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#162238", "#0E1524");
+    },
+    polyTriangle(ctx, p1, p2, p3, fill, progress = 1) {
+      const p = easeOutExpo(progress);
+      if (p <= 0) return;
+      ctx.save();
+      ctx.globalAlpha = p;
+      ctx.fillStyle = fill;
+      ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+  }
+};
+
+function getStyleKit(name) {
+  return STYLE_KITS[name] || STYLE_KITS.embroidery;
+}
+
+</script>
+<script>
+(() => {
+  const URL_PARAMS = new URLSearchParams(window.location.search);
+  const IS_HEADLESS = URL_PARAMS.get("render") === "1";
+  if (IS_HEADLESS) {
+    document.body.classList.add("headless");
+  }
+
+  const ASPECTS = {
+    "9:16": { w: 720, h: 1280 },
+    "4:5": { w: 720, h: 900 },
+    "1:1":  { w: 1080, h: 1080 },
+    "16:9": { w: 1280, h: 720 }
+  };
+
+  // Headless export can ask for a larger backing store (?scale=1.5 renders 9:16 at 1080x1920).
+  // Everything is still drawn in the logical W x H coordinates above; only the pixel density changes.
+  const RENDER_SCALE = Math.max(1, Math.min(3, parseFloat(URL_PARAMS.get("scale")) || 1));
+
+  let activeAspect = ASPECTS[URL_PARAMS.get("aspect")] ? URL_PARAMS.get("aspect") : "4:5";
+  let W = ASPECTS[activeAspect].w;
+  let H = ASPECTS[activeAspect].h;
+
+  const locale = new URLSearchParams(location.search).get('lang') || 'zh';
+document.documentElement.lang = locale === 'zh' ? 'zh-Hant' : 'en';
+const labels = {
+  "為什麼 92°C 手沖咖啡更甘甜": "A Sweeter Pour at 92°C",
+  "差幾度，味道就不同": "A Few Degrees Matter",
+  "味道分批溶出": "Layers of Flavor",
+  "太燙太涼都可惜": "Too Hot or Too Cool?",
+  "92 度，甜味剛剛好": "Try 92°C",
+  "酸": "Acid",
+  "甜": "Sweet",
+  "苦": "Bitter",
+  "豆": "Beans",
+  "甘甜？": "Sweet?",
+  "先": "First",
+  "後": "Last",
+  "果酸": "Acid",
+  "苦澀": "Bitter",
+  "太燙": "Hot",
+  "太涼": "Cool",
+  "甜味剛好": "Sweet spot",
+  "建議 90–96": "90–96°C"
+};
+const translated = locale === 'en';
+const localText = value => translated ? labels[value] ?? value : value;
+const translatedCues = [
+  "Same beans, same pour.",
+  "A few degrees change the taste.",
+  "Why try 92°C for sweetness?",
+  "Water flows through the grounds.",
+  "Flavors emerge in stages.",
+  "Bright acidity comes first.",
+  "Next comes caramel sweetness.",
+  "Bitterness follows.",
+  "Heat changes extraction speed.",
+  "Very hot water extracts faster.",
+  "Bitterness can mask sweetness.",
+  "Cool water may miss the sweet notes.",
+  "Acidity can dominate.",
+  "A common brewing range",
+  "is 90 to 96°C.",
+  "At 92°C, you may find",
+  "sweetness without excess bitterness.",
+  "Check the water temperature,",
+  "then adjust for your beans."
+];
+const BEATS = [{"id":"01","tag":"BEAT 01","title":"差幾度，味道就不同","subtitle":"同一包咖啡豆，同樣的手沖方法。水溫只差幾度，味道就完全不同。為什麼九十二度沖出來特別甘甜？","motif":"network","shotCaptions":null,"captions":[{"text":"同一包咖啡豆，同樣的手沖方法。","start":0.3,"end":4.271},{"text":"水溫只差幾度，味道就完全不同。","start":4.505,"end":8.472},{"text":"為什麼九十二度沖出來特別甘甜？","start":8.755,"end":12.605}],"words":[{"text":"同","startSec":0.3,"endSec":0.584},{"text":"一","startSec":0.584,"endSec":0.867},{"text":"包","startSec":0.867,"endSec":1.151},{"text":"咖","startSec":1.151,"endSec":1.435},{"text":"啡","startSec":1.435,"endSec":1.718},{"text":"豆","startSec":1.718,"endSec":2.002},{"text":"，","startSec":2.002,"endSec":2.286},{"text":"同","startSec":2.286,"endSec":2.569},{"text":"樣","startSec":2.569,"endSec":2.853},{"text":"的","startSec":2.853,"endSec":3.137},{"text":"手","startSec":3.137,"endSec":3.42},{"text":"沖","startSec":3.42,"endSec":3.704},{"text":"方","startSec":3.704,"endSec":3.988},{"text":"法","startSec":3.988,"endSec":4.271},{"text":"。","startSec":4.271,"endSec":4.555},{"text":"水","startSec":4.505,"endSec":4.788},{"text":"溫","startSec":4.788,"endSec":5.072},{"text":"只","startSec":5.072,"endSec":5.355},{"text":"差","startSec":5.355,"endSec":5.638},{"text":"幾","startSec":5.638,"endSec":5.922},{"text":"度","startSec":5.922,"endSec":6.205},{"text":"，","startSec":6.205,"endSec":6.488},{"text":"味","startSec":6.488,"endSec":6.772},{"text":"道","startSec":6.772,"endSec":7.055},{"text":"就","startSec":7.055,"endSec":7.338},{"text":"完","startSec":7.338,"endSec":7.622},{"text":"全","startSec":7.622,"endSec":7.905},{"text":"不","startSec":7.905,"endSec":8.188},{"text":"同","startSec":8.188,"endSec":8.472},{"text":"。","startSec":8.472,"endSec":8.755},{"text":"為","startSec":8.755,"endSec":9.03},{"text":"什","startSec":9.03,"endSec":9.305},{"text":"麼","startSec":9.305,"endSec":9.58},{"text":"九","startSec":9.58,"endSec":9.855},{"text":"十","startSec":9.855,"endSec":10.13},{"text":"二","startSec":10.13,"endSec":10.405},{"text":"度","startSec":10.405,"endSec":10.68},{"text":"沖","startSec":10.68,"endSec":10.955},{"text":"出","startSec":10.955,"endSec":11.23},{"text":"來","startSec":11.23,"endSec":11.505},{"text":"特","startSec":11.505,"endSec":11.78},{"text":"別","startSec":11.78,"endSec":12.055},{"text":"甘","startSec":12.055,"endSec":12.33},{"text":"甜","startSec":12.33,"endSec":12.605},{"text":"？","startSec":12.605,"endSec":12.88}],"start":0,"end":13.644},{"id":"02","tag":"BEAT 02","title":"味道分批溶出","subtitle":"熱水流過咖啡粉，味道是分批溶出來的。最先出來的是明亮的果酸。接著是焦糖般的甜。最後才是厚重的苦澀。","motif":"arch","shotCaptions":null,"captions":[{"text":"熱水流過咖啡粉，","start":13.944,"end":15.799},{"text":"味道是分批溶出來的。","start":16.064,"end":18.448},{"text":"最先出來的是明亮的果酸。","start":18.663,"end":21.757},{"text":"接著是焦糖般的甜。","start":22.038,"end":24.495},{"text":"最後才是厚重的苦澀。","start":24.802,"end":27.627}],"words":[{"text":"熱","startSec":13.944,"endSec":14.209},{"text":"水","startSec":14.209,"endSec":14.474},{"text":"流","startSec":14.474,"endSec":14.739},{"text":"過","startSec":14.739,"endSec":15.004},{"text":"咖","startSec":15.004,"endSec":15.269},{"text":"啡","startSec":15.269,"endSec":15.534},{"text":"粉","startSec":15.534,"endSec":15.799},{"text":"，","startSec":15.799,"endSec":16.064},{"text":"味","startSec":16.064,"endSec":16.329},{"text":"道","startSec":16.329,"endSec":16.593},{"text":"是","startSec":16.593,"endSec":16.858},{"text":"分","startSec":16.858,"endSec":17.123},{"text":"批","startSec":17.123,"endSec":17.388},{"text":"溶","startSec":17.388,"endSec":17.653},{"text":"出","startSec":17.653,"endSec":17.918},{"text":"來","startSec":17.918,"endSec":18.183},{"text":"的","startSec":18.183,"endSec":18.448},{"text":"。","startSec":18.448,"endSec":18.713},{"text":"最","startSec":18.663,"endSec":18.944},{"text":"先","startSec":18.944,"endSec":19.225},{"text":"出","startSec":19.225,"endSec":19.507},{"text":"來","startSec":19.507,"endSec":19.788},{"text":"的","startSec":19.788,"endSec":20.069},{"text":"是","startSec":20.069,"endSec":20.351},{"text":"明","startSec":20.351,"endSec":20.632},{"text":"亮","startSec":20.632,"endSec":20.913},{"text":"的","startSec":20.913,"endSec":21.194},{"text":"果","startSec":21.194,"endSec":21.476},{"text":"酸","startSec":21.476,"endSec":21.757},{"text":"。","startSec":21.757,"endSec":22.038},{"text":"接","startSec":22.038,"endSec":22.345},{"text":"著","startSec":22.345,"endSec":22.652},{"text":"是","startSec":22.652,"endSec":22.959},{"text":"焦","startSec":22.959,"endSec":23.266},{"text":"糖","startSec":23.266,"endSec":23.574},{"text":"般","startSec":23.574,"endSec":23.881},{"text":"的","startSec":23.881,"endSec":24.188},{"text":"甜","startSec":24.188,"endSec":24.495},{"text":"。","startSec":24.495,"endSec":24.802},{"text":"最","startSec":24.802,"endSec":25.116},{"text":"後","startSec":25.116,"endSec":25.43},{"text":"才","startSec":25.43,"endSec":25.744},{"text":"是","startSec":25.744,"endSec":26.058},{"text":"厚","startSec":26.058,"endSec":26.371},{"text":"重","startSec":26.371,"endSec":26.685},{"text":"的","startSec":26.685,"endSec":26.999},{"text":"苦","startSec":26.999,"endSec":27.313},{"text":"澀","startSec":27.313,"endSec":27.627},{"text":"。","startSec":27.627,"endSec":27.941}],"start":13.644,"end":28.704},{"id":"03","tag":"BEAT 03","title":"太燙太涼都可惜","subtitle":"水溫決定溶出的速度。水太燙，苦澀跑得又快又多，蓋過了甜。水太涼，甜還來不及出來，只剩下酸。","motif":"blade","shotCaptions":null,"captions":[{"text":"水溫決定溶出的速度。","start":29.004,"end":31.734},{"text":"水太燙，苦澀跑得又快又多，","start":31.987,"end":35.292},{"text":"蓋過了甜。","start":35.568,"end":36.67},{"text":"水太涼，甜還來不及出來，","start":36.945,"end":40.162},{"text":"只剩下酸。","start":40.455,"end":41.625}],"words":[{"text":"水","startSec":29.004,"endSec":29.307},{"text":"溫","startSec":29.307,"endSec":29.611},{"text":"決","startSec":29.611,"endSec":29.914},{"text":"定","startSec":29.914,"endSec":30.217},{"text":"溶","startSec":30.217,"endSec":30.521},{"text":"出","startSec":30.521,"endSec":30.824},{"text":"的","startSec":30.824,"endSec":31.127},{"text":"速","startSec":31.127,"endSec":31.43},{"text":"度","startSec":31.43,"endSec":31.734},{"text":"。","startSec":31.734,"endSec":32.037},{"text":"水","startSec":31.987,"endSec":32.262},{"text":"太","startSec":32.262,"endSec":32.538},{"text":"燙","startSec":32.538,"endSec":32.813},{"text":"，","startSec":32.813,"endSec":33.089},{"text":"苦","startSec":33.089,"endSec":33.364},{"text":"澀","startSec":33.364,"endSec":33.64},{"text":"跑","startSec":33.64,"endSec":33.915},{"text":"得","startSec":33.915,"endSec":34.191},{"text":"又","startSec":34.191,"endSec":34.466},{"text":"快","startSec":34.466,"endSec":34.741},{"text":"又","startSec":34.741,"endSec":35.017},{"text":"多","startSec":35.017,"endSec":35.292},{"text":"，","startSec":35.292,"endSec":35.568},{"text":"蓋","startSec":35.568,"endSec":35.843},{"text":"過","startSec":35.843,"endSec":36.119},{"text":"了","startSec":36.119,"endSec":36.394},{"text":"甜","startSec":36.394,"endSec":36.67},{"text":"。","startSec":36.67,"endSec":36.945},{"text":"水","startSec":36.945,"endSec":37.237},{"text":"太","startSec":37.237,"endSec":37.53},{"text":"涼","startSec":37.53,"endSec":37.822},{"text":"，","startSec":37.822,"endSec":38.115},{"text":"甜","startSec":38.115,"endSec":38.407},{"text":"還","startSec":38.407,"endSec":38.7},{"text":"來","startSec":38.7,"endSec":38.992},{"text":"不","startSec":38.992,"endSec":39.285},{"text":"及","startSec":39.285,"endSec":39.577},{"text":"出","startSec":39.577,"endSec":39.87},{"text":"來","startSec":39.87,"endSec":40.162},{"text":"，","startSec":40.162,"endSec":40.455},{"text":"只","startSec":40.455,"endSec":40.747},{"text":"剩","startSec":40.747,"endSec":41.04},{"text":"下","startSec":41.04,"endSec":41.332},{"text":"酸","startSec":41.332,"endSec":41.625},{"text":"。","startSec":41.625,"endSec":41.917}],"start":28.704,"end":42.684},{"id":"04","tag":"BEAT 04","title":"92 度，甜味剛剛好","subtitle":"精品咖啡協會建議，沖煮水溫在九十到九十六度之間。九十二度就在這個範圍裡，甜味充分溶出，苦澀還沒搶戲。下次手沖，先量水溫，再依豆子微調。","motif":"wave","shotCaptions":null,"captions":[{"text":"精品咖啡協會建議，","start":42.984,"end":45.069},{"text":"沖煮水溫在九十到九十六度之間。","start":45.33,"end":48.978},{"text":"九十二度就在這個範圍裡，","start":49.189,"end":52.098},{"text":"甜味充分溶出，苦澀還沒搶戲。","start":52.362,"end":55.8},{"text":"下次手沖，先量水溫，","start":56.064,"end":58.741},{"text":"再依豆子微調。","start":59.038,"end":60.823}],"words":[{"text":"精","startSec":42.984,"endSec":43.245},{"text":"品","startSec":43.245,"endSec":43.505},{"text":"咖","startSec":43.505,"endSec":43.766},{"text":"啡","startSec":43.766,"endSec":44.027},{"text":"協","startSec":44.027,"endSec":44.287},{"text":"會","startSec":44.287,"endSec":44.548},{"text":"建","startSec":44.548,"endSec":44.808},{"text":"議","startSec":44.808,"endSec":45.069},{"text":"，","startSec":45.069,"endSec":45.33},{"text":"沖","startSec":45.33,"endSec":45.59},{"text":"煮","startSec":45.59,"endSec":45.851},{"text":"水","startSec":45.851,"endSec":46.112},{"text":"溫","startSec":46.112,"endSec":46.372},{"text":"在","startSec":46.372,"endSec":46.633},{"text":"九","startSec":46.633,"endSec":46.893},{"text":"十","startSec":46.893,"endSec":47.154},{"text":"到","startSec":47.154,"endSec":47.415},{"text":"九","startSec":47.415,"endSec":47.675},{"text":"十","startSec":47.675,"endSec":47.936},{"text":"六","startSec":47.936,"endSec":48.197},{"text":"度","startSec":48.197,"endSec":48.457},{"text":"之","startSec":48.457,"endSec":48.718},{"text":"間","startSec":48.718,"endSec":48.978},{"text":"。","startSec":48.978,"endSec":49.239},{"text":"九","startSec":49.189,"endSec":49.453},{"text":"十","startSec":49.453,"endSec":49.718},{"text":"二","startSec":49.718,"endSec":49.982},{"text":"度","startSec":49.982,"endSec":50.247},{"text":"就","startSec":50.247,"endSec":50.511},{"text":"在","startSec":50.511,"endSec":50.776},{"text":"這","startSec":50.776,"endSec":51.04},{"text":"個","startSec":51.04,"endSec":51.304},{"text":"範","startSec":51.304,"endSec":51.569},{"text":"圍","startSec":51.569,"endSec":51.833},{"text":"裡","startSec":51.833,"endSec":52.098},{"text":"，","startSec":52.098,"endSec":52.362},{"text":"甜","startSec":52.362,"endSec":52.626},{"text":"味","startSec":52.626,"endSec":52.891},{"text":"充","startSec":52.891,"endSec":53.155},{"text":"分","startSec":53.155,"endSec":53.42},{"text":"溶","startSec":53.42,"endSec":53.684},{"text":"出","startSec":53.684,"endSec":53.949},{"text":"，","startSec":53.949,"endSec":54.213},{"text":"苦","startSec":54.213,"endSec":54.477},{"text":"澀","startSec":54.477,"endSec":54.742},{"text":"還","startSec":54.742,"endSec":55.006},{"text":"沒","startSec":55.006,"endSec":55.271},{"text":"搶","startSec":55.271,"endSec":55.535},{"text":"戲","startSec":55.535,"endSec":55.8},{"text":"。","startSec":55.8,"endSec":56.064},{"text":"下","startSec":56.064,"endSec":56.361},{"text":"次","startSec":56.361,"endSec":56.659},{"text":"手","startSec":56.659,"endSec":56.956},{"text":"沖","startSec":56.956,"endSec":57.254},{"text":"，","startSec":57.254,"endSec":57.551},{"text":"先","startSec":57.551,"endSec":57.848},{"text":"量","startSec":57.848,"endSec":58.146},{"text":"水","startSec":58.146,"endSec":58.443},{"text":"溫","startSec":58.443,"endSec":58.741},{"text":"，","startSec":58.741,"endSec":59.038},{"text":"再","startSec":59.038,"endSec":59.336},{"text":"依","startSec":59.336,"endSec":59.633},{"text":"豆","startSec":59.633,"endSec":59.93},{"text":"子","startSec":59.93,"endSec":60.228},{"text":"微","startSec":60.228,"endSec":60.525},{"text":"調","startSec":60.525,"endSec":60.823},{"text":"。","startSec":60.823,"endSec":61.12}],"start":42.684,"end":61.896}];
+if (translated) {
+  BEATS.flatMap(beat => beat.captions).forEach((cue,i) => cue.text = translatedCues[i]);
+  BEATS.forEach(beat => beat.title = localText(beat.title));
+}
+  const TOTAL_DUR = 61.9;
+  const MORPH_SEC = 0.45;
+  const ALLOWED_STYLES = ["pencil-watercolour","riso","ink-line-wash","storybook"];
+  let SHOTFLOW_SCENE = null;
+
+  // Title of the video, shown as a small heading above every beat ("" when none was given).
+  const VIDEO_TITLE = localText("為什麼 92°C 手沖咖啡更甘甜");
+document.title = VIDEO_TITLE;
+
+  const canvas = document.getElementById("stage");
+  const stageCtx = canvas.getContext("2d");
+  // Drawing goes through `ctx`, which points at the stage or, during a beat change, at an offscreen buffer.
+  let ctx = stageCtx;
+  const ghostCanvas = document.createElement("canvas");
+  const ghostCtx = ghostCanvas.getContext("2d");
+
+  function applyCanvasSize() {
+    W = ASPECTS[activeAspect].w;
+    H = ASPECTS[activeAspect].h;
+    canvas.width = Math.round(W * RENDER_SCALE);
+    canvas.height = Math.round(H * RENDER_SCALE);
+    canvas.style.aspectRatio = W + " / " + H;
+    document.querySelectorAll("[data-aspect]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.aspect === activeAspect);
+    });
+  }
+
+  const STYLE_META = {
+    "crosshatch": { cat: "ink", bg1: "#F6ECD9", bg2: "#E8D7BC", accent: "#3B2F2F" },
+    "sketchbook": { cat: "ink", bg1: "#FAF6EE", bg2: "#EFE8D8", accent: "#4B5563" },
+    "pencil-watercolour": { cat: "ink", bg1: "#FBF7EF", bg2: "#F0E6D2", accent: "#0F766E" },
+    "ink-line-wash": { cat: "ink", bg1: "#F7F1E3", bg2: "#E9DFCA", accent: "#1E293B" },
+    "folk-tale-storybook": { cat: "ink", bg1: "#F4E8D1", bg2: "#E5D0AD", accent: "#B45309" },
+    "storybook": { cat: "ink", bg1: "#FFF8EC", bg2: "#F3E4CC", accent: "#BE123C" },
+    "sumi-e": { cat: "ink", bg1: "#F4EFE6", bg2: "#E7DFD0", accent: "#18181B" },
+    "ballpoint": { cat: "ink", bg1: "#F7F8FA", bg2: "#EBEEF4", accent: "#1E3A8A" },
+    "coloured-pencil": { cat: "ink", bg1: "#FAF5EA", bg2: "#EFE6D5", accent: "#D97706" },
+    "crayon": { cat: "ink", bg1: "#FFF9EE", bg2: "#F4EBD9", accent: "#EA580C" },
+    "charcoal-erasure": { cat: "ink", bg1: "#44403C", bg2: "#292524", accent: "#E7E5E4", dark: true },
+    "chalkboard": { cat: "ink", bg1: "#23352C", bg2: "#18261F", accent: "#F8F6EE", dark: true },
+    "stipple": { cat: "ink", bg1: "#FAF6ED", bg2: "#EDE4D3", accent: "#27272A" },
+    "single-line-engraving": { cat: "ink", bg1: "#F5EFE2", bg2: "#E8DEC9", accent: "#2A2420" },
+    "scratchboard": { cat: "ink", bg1: "#141416", bg2: "#0B0B0D", accent: "#F6EFE2", dark: true },
+    "riso": { cat: "craft", bg1: "#F6EFE2", bg2: "#EBE0CB", accent: "#E11D48" },
+    "woodcut-ukiyo-e": { cat: "craft", bg1: "#F3EAD5", bg2: "#E4D4B5", accent: "#1D4ED8" },
+    "newsprint-halftone": { cat: "craft", bg1: "#E6DFCE", bg2: "#D7CEBA", accent: "#111827" },
+    "cut-paper-collage": { cat: "craft", bg1: "#EFE7D6", bg2: "#DFD3BC", accent: "#047857" },
+    "paper-craft": { cat: "craft", bg1: "#F2ECE1", bg2: "#E2D9C8", accent: "#D97706" },
+    "embroidery": { cat: "craft", bg1: "#F4ECDD", bg2: "#E4D4B9", accent: "#B91C1C" },
+    "vintage-scrapbook": { cat: "craft", bg1: "#DFCFB2", bg2: "#CBB692", accent: "#78350F" },
+    "cyanotype-blueprint": { cat: "craft", bg1: "#163D6B", bg2: "#0E294B", accent: "#E8F4FF", dark: true },
+    "toy-brick": { cat: "craft", bg1: "#EDF2F7", bg2: "#DCE5EF", accent: "#DC2626" },
+    "painted-oil": { cat: "paint3d", bg1: "#D9CEB8", bg2: "#BBAE95", accent: "#7C2D12" },
+    "mid-century-gouache": { cat: "paint3d", bg1: "#F5ECD8", bg2: "#E6D9BE", accent: "#0D9488" },
+    "broken-colour": { cat: "paint3d", bg1: "#EAE4D5", bg2: "#D7CEBA", accent: "#4F46E5" },
+    "dream-glaze": { cat: "paint3d", bg1: "#2D2340", bg2: "#513A5E", accent: "#FDE8FF", dark: true },
+    "marker-comic": { cat: "paint3d", bg1: "#FFFFFF", bg2: "#F2F0EC", accent: "#EF4444" },
+    "rubber-hose": { cat: "paint3d", bg1: "#ECE3CE", bg2: "#D8CCB2", accent: "#18181B" },
+    "flat-vector": { cat: "paint3d", bg1: "#F8FAFC", bg2: "#E2E8F0", accent: "#2563EB" },
+    "math": { cat: "paint3d", bg1: "#0F111A", bg2: "#090B10", accent: "#58C4DD", dark: true },
+    "pixel": { cat: "paint3d", bg1: "#1B1E2E", bg2: "#121420", accent: "#38BDF8", dark: true },
+    "isometric": { cat: "paint3d", bg1: "#FAFBFD", bg2: "#EDF1F7", accent: "#0284C7" },
+    "low-poly-3d": { cat: "paint3d", bg1: "#162238", bg2: "#0E1524", accent: "#F472B6", dark: true }
+  };
+
+  const CATEGORIES = [
+    { id: "ink", title: "INK · 筆繪與墨線" },
+    { id: "craft", title: "CRAFT · 手作與版畫" },
+    { id: "paint3d", title: "PAINT & 3D · 色彩與立體" }
+  ];
+
+  const PALETTES = {
+    light: {
+      ink: "#1e293b",
+      primary: "#0f766e",
+      secondary: "#d97706",
+      accent: "#be123c",
+      pillBg: "rgba(255, 252, 245, 0.78)"
+    },
+    dark: {
+      ink: "#f8fafc",
+      primary: "#38bdf8",
+      secondary: "#fbbf24",
+      accent: "#f472b6",
+      pillBg: "rgba(15, 23, 42, 0.74)"
+    }
+  };
+
+  const requestedStyle = URL_PARAMS.get("style");
+  let activeStyleId = STYLE_KITS[requestedStyle]
+    ? requestedStyle
+    : (STYLE_KITS["pencil-watercolour"] ? "pencil-watercolour" : Object.keys(STYLE_KITS)[0]);
+
+  function slicePolyline(points, progress) {
+    const p = clamp(progress, 0, 1);
+    if (points.length < 2 || p <= 0) return [];
+    const totalSegs = points.length - 1;
+    const maxSeg = totalSegs * p;
+    const out = [points[0]];
+    for (let i = 0; i < totalSegs; i++) {
+      if (i >= maxSeg) break;
+      const localP = clamp(maxSeg - i, 0, 1);
+      const [x1, y1] = points[i];
+      const [x2, y2] = points[i + 1];
+      out.push([x1 + (x2 - x1) * localP, y1 + (y2 - y1) * localP]);
+    }
+    return out;
+  }
+
+  function drawAdaptiveStroke(kit, pts, color, lw, boil) {
+    if (pts.length < 2) return;
+    ctx.save();
+    if (typeof kit.sketchLine === "function") {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw;
+      for (let i = 0; i < pts.length - 1; i++) {
+        kit.sketchLine(ctx, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], boil + i, 1.2, 1);
+      }
+    } else if (typeof kit.chalkLine === "function") {
+      kit.chalkLine(ctx, pts, color, 1, boil);
+    } else if (typeof kit.crayonLine === "function") {
+      kit.crayonLine(ctx, pts, color, 1, boil);
+    } else if (typeof kit.brushStroke === "function") {
+      kit.brushStroke(ctx, pts, color, 1, lw * 1.4);
+    } else {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawAdaptiveWash(kit, x, y, rx, ry, color, alpha) {
+    ctx.save();
+    if (typeof kit.washBlob === "function") {
+      ctx.globalAlpha = alpha;
+      kit.washBlob(ctx, x, y, rx, ry, color, 1);
+    } else if (typeof kit.halftoneRect === "function") {
+      ctx.globalAlpha = alpha;
+      kit.halftoneRect(ctx, x - rx, y - ry, rx * 2, ry * 2, color, 8, 0.26, 1.5, 1.0);
+    } else if (typeof kit.pixelRect === "function") {
+      ctx.globalAlpha = Math.min(1, alpha + 0.18);
+      kit.pixelRect(ctx, x - rx * 0.7, y - ry * 0.7, rx * 1.4, ry * 1.4, color, 10);
+    } else if (typeof kit.polyTriangle === "function") {
+      ctx.globalAlpha = Math.min(1, alpha + 0.22);
+      kit.polyTriangle(ctx, [x, y - ry], [x + rx, y + ry * 0.7], [x - rx, y + ry * 0.7], color, 1);
+    } else {
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function wrapLines(text, maxWidth, font) {
+    if (!text) return [];
+    ctx.save();
+    ctx.font = font;
+    const noLeadPunc = /^[。，！？、.!?,;:：；」』）)]/;
+    // Latin words stay whole (break on spaces); CJK characters may break anywhere.
+    const tokens = String(text).match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff00-\uffef\u3000-\u303f]|[^\s\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff00-\uffef\u3000-\u303f]+|\s+/g) || [];
+    const lines = [];
+    let cur = "";
+    const pushLine = () => {
+      const trimmed = cur.trim();
+      if (trimmed) lines.push(trimmed);
+      cur = "";
+    };
+    for (const tok of tokens) {
+      const isSpace = /^\s+$/.test(tok);
+      const next = cur + tok;
+      if (!isSpace && cur.trim().length > 0 && ctx.measureText(next.trim()).width > maxWidth && !noLeadPunc.test(tok)) {
+        pushLine();
+        // A single token wider than the line is split by character as a last resort.
+        if (ctx.measureText(tok).width > maxWidth) {
+          for (const ch of Array.from(tok)) {
+            if (cur.length > 0 && ctx.measureText(cur + ch).width > maxWidth) pushLine();
+            cur += ch;
+          }
+        } else {
+          cur = tok;
+        }
+      } else {
+        cur = isSpace && cur.length === 0 ? "" : next;
+      }
+    }
+    pushLine();
+    ctx.restore();
+    return lines;
+  }
+
+  function drawMotif(kit, motif, pal, p, t, boil, cx, cy, unit) {
+    const e = easeOutExpo(p);
+    if (e <= 0.01) return;
+
+    // Secondary micro-motion drift
+    const floatY = Math.sin(t * 2.1) * unit * 0.025;
+    const pulse = 1 + Math.sin(t * 3.0) * 0.035;
+
+    if (motif === "network") {
+      const nodes = [
+        [cx, cy - unit * 0.34 + floatY],
+        [cx - unit * 0.34, cy + unit * 0.05 - floatY],
+        [cx + unit * 0.34, cy + unit * 0.05 + floatY],
+        [cx - unit * 0.2, cy + unit * 0.36],
+        [cx + unit * 0.2, cy + unit * 0.36]
+      ];
+      drawAdaptiveWash(kit, cx, cy, unit * 0.48 * e, unit * 0.42 * e, pal.primary, 0.16 * e);
+      const edges = [[0,1],[0,2],[1,2],[1,3],[2,4],[3,4],[0,3],[0,4]];
+      for (let i = 0; i < edges.length; i++) {
+        const [a, b] = edges[i];
+        const segP = clamp((e - i * 0.05) / 0.55, 0, 1);
+        if (segP > 0) {
+          drawAdaptiveStroke(kit, slicePolyline([nodes[a], nodes[b]], segP), pal.ink, 3.5, boil + i);
+        }
+      }
+      for (let i = 0; i < nodes.length; i++) {
+        const [nx, ny] = nodes[i];
+        const r = (i === 0 ? unit * 0.1 : unit * 0.065) * springOut(e) * (i === 0 ? pulse : 1);
+        drawAdaptiveWash(kit, nx, ny, r, r, i === 0 ? pal.accent : pal.secondary, 0.34 * e);
+        const ring = [];
+        for (let k = 0; k <= 16; k++) {
+          const ang = (k / 16) * Math.PI * 2;
+          ring.push([nx + Math.cos(ang) * r, ny + Math.sin(ang) * r]);
+        }
+        drawAdaptiveStroke(kit, slicePolyline(ring, e), pal.ink, 3, boil + 20 + i);
+      }
+    } else if (motif === "blade") {
+      drawAdaptiveWash(kit, cx, cy, unit * 0.52 * e, unit * 0.46 * e, pal.accent, 0.16 * e);
+      const slash = slicePolyline([
+        [cx - unit * 0.44, cy + unit * 0.36],
+        [cx - unit * 0.08, cy - unit * 0.02 + floatY],
+        [cx + unit * 0.44, cy - unit * 0.42]
+      ], e);
+      drawAdaptiveStroke(kit, slash, pal.accent, 6, boil + 10);
+      const arc = [];
+      for (let i = 0; i <= 18; i++) {
+        const a = -0.7 + (i / 18) * 2.4;
+        arc.push([cx + Math.cos(a) * unit * 0.36 * pulse, cy + Math.sin(a) * unit * 0.36 * pulse]);
+      }
+      drawAdaptiveStroke(kit, slicePolyline(arc, e), pal.primary, 4, boil + 30);
+      const crest = slicePolyline([
+        [cx - unit * 0.25, cy - unit * 0.25],
+        [cx, cy - unit * 0.42],
+        [cx + unit * 0.25, cy - unit * 0.25],
+        [cx, cy + unit * 0.25],
+        [cx - unit * 0.25, cy - unit * 0.25]
+      ], e);
+      drawAdaptiveStroke(kit, crest, pal.ink, 3.5, boil + 50);
+    } else if (motif === "wave") {
+      drawAdaptiveWash(kit, cx, cy + unit * 0.1, unit * 0.55 * e, unit * 0.34 * e, pal.primary, 0.18 * e);
+      for (let w = 0; w < 3; w++) {
+        const pts = [];
+        const baseY = cy - unit * 0.14 + w * unit * 0.18;
+        for (let i = 0; i <= 12; i++) {
+          const px = cx - unit * 0.45 + (i / 12) * unit * 0.9;
+          const py = baseY + Math.sin(i * 0.75 + t * 2.4 + w) * unit * 0.06;
+          pts.push([px, py]);
+        }
+        drawAdaptiveStroke(kit, slicePolyline(pts, e), w === 1 ? pal.accent : pal.ink, 4, boil + w * 12);
+      }
+    } else {
+      // "arch" or "beacon"
+      drawAdaptiveWash(kit, cx, cy - unit * 0.06, unit * 0.45 * e, unit * 0.48 * e, pal.secondary, 0.18 * e);
+      const arch = slicePolyline([
+        [cx - unit * 0.28, cy + unit * 0.38],
+        [cx - unit * 0.28, cy - unit * 0.06],
+        [cx - unit * 0.16, cy - unit * 0.28],
+        [cx, cy - unit * 0.36],
+        [cx + unit * 0.16, cy - unit * 0.28],
+        [cx + unit * 0.28, cy - unit * 0.06],
+        [cx + unit * 0.28, cy + unit * 0.38]
+      ], e);
+      drawAdaptiveStroke(kit, arch, pal.ink, 5, boil + 15);
+      const sunR = unit * 0.14 * springOut(e) * pulse;
+      const sunPts = [];
+      for (let i = 0; i <= 18; i++) {
+        const a = (i / 18) * Math.PI * 2;
+        sunPts.push([cx + Math.cos(a) * sunR, cy - unit * 0.12 + floatY + Math.sin(a) * sunR]);
+      }
+      drawAdaptiveStroke(kit, slicePolyline(sunPts, e), pal.accent, 4, boil + 35);
+      if (typeof kit.hatchBox === "function") {
+        ctx.save();
+        ctx.globalAlpha = 0.42 * e;
+        kit.hatchBox(ctx, cx - unit * 0.22, cy + unit * 0.04, unit * 0.44, unit * 0.28, 14, boil, pal.primary);
+        ctx.restore();
+      }
+    }
+  }
+
+  function drawBeatFrame(kit, beat, localT, dur, t, boil) {
+    const meta = STYLE_META[kit.id] || {};
+    const isDark = Boolean(meta.dark);
+    const pal = isDark ? PALETTES.dark : PALETTES.light;
+    const p = clamp(localT / Math.max(0.2, dur), 0, 1);
+
+    // Layer 1: Background + atmospheric horizon
+    if (typeof kit.drawBackground === "function") {
+      kit.drawBackground(ctx, W, H);
+    } else {
+      ctx.fillStyle = isDark ? "#0f172a" : "#f8fafc";
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    const unit = Math.min(W, H) * 0.56;
+    const cx = W * 0.5;
+    const cy = H * (W < H ? 0.43 : 0.46);
+
+    if (SHOTFLOW_SCENE && typeof SHOTFLOW_SCENE.drawBeat === "function") {
+      // A custom scene draws everything between the background and the caption card.
+      ctx.save();
+      SHOTFLOW_SCENE.drawBeat(ctx, createSceneApi({ kit, beat, index: BEATS.indexOf(beat), local: localT, dur, t, boil, pal, dark: isDark }));
+      ctx.restore();
+    } else {
+    const b1 = clamp(p / 0.35, 0, 1);
+    drawAdaptiveWash(kit, cx - unit * 0.35, cy - unit * 0.22, unit * 0.45 * b1, unit * 0.32 * b1, pal.primary, 0.14 * b1);
+    drawAdaptiveWash(kit, cx + unit * 0.35, cy + unit * 0.24, unit * 0.42 * b1, unit * 0.28 * b1, pal.secondary, 0.14 * b1);
+
+    const horizonY = cy + unit * 0.42;
+    const horizon = slicePolyline([
+      [W * 0.08, horizonY],
+      [W * 0.3, horizonY - unit * 0.05],
+      [W * 0.52, horizonY + unit * 0.02],
+      [W * 0.74, horizonY - unit * 0.04],
+      [W * 0.92, horizonY]
+    ], easeOutExpo(b1));
+    drawAdaptiveStroke(kit, horizon, pal.ink, 3, boil + 3);
+
+    // Layer 2: Hero Motif
+    const b2 = clamp((p - 0.12) / 0.65, 0, 1);
+    drawMotif(kit, beat.motif, pal, b2, t, boil, cx, cy, unit);
+
+    // Ambient drifting motes (secondary micro-motion)
+    ctx.save();
+    for (let i = 0; i < 10; i++) {
+      const mx = W * (0.1 + hash2(i, 1, 7) * 0.8) + Math.sin(t * 1.4 + i) * 14;
+      const my = H * (0.14 + hash2(i, 2, 13) * 0.62) + Math.cos(t * 1.1 + i * 2) * 12;
+      ctx.globalAlpha = 0.25 + 0.2 * Math.sin(t * 2 + i);
+      ctx.fillStyle = i % 2 === 0 ? pal.accent : pal.primary;
+      ctx.beginPath();
+      ctx.arc(mx, my, 2.5 + (i % 3), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+    }
+
+    // Layer 3: Typography inside safe zone. The card fades in over the first half second of the beat
+    // (by time, not by share of the beat), so it is on screen when the narration starts.
+    const b3 = easeOutExpo(clamp((localT - 0.12) / 0.38, 0, 1));
+    if (b3 > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = b3;
+      const padX = W * 0.09;
+      const topY = H * (W < H ? 0.11 : 0.1);
+
+      // Top heading: the video's title (tool vocabulary such as beat numbers and style names stays out of the picture)
+      if (VIDEO_TITLE) {
+        const kickerFont = "700 " + Math.round(W * 0.034) + "px -apple-system, BlinkMacSystemFont, 'PingFang TC', sans-serif";
+        const kickerLines = wrapLines(VIDEO_TITLE, W - padX * 2, kickerFont).slice(0, 2);
+        ctx.fillStyle = pal.accent;
+        ctx.font = kickerFont;
+        ctx.textAlign = "center";
+        kickerLines.forEach((line, idx) => ctx.fillText(line, W * 0.5, topY + idx * Math.round(W * 0.045)));
+      }
+
+      // Bottom narration card
+      const titleFont = "700 " + Math.round(Math.min(W, H) * 0.05) + "px 'PingFang TC', 'Noto Sans TC', sans-serif";
+      const subFont = "500 " + Math.round(Math.min(W, H) * 0.032) + "px 'PingFang TC', 'Noto Sans TC', sans-serif";
+      const maxTextW = W - padX * 2.4;
+      const capIdx = Array.isArray(beat.shotCaptions) && beat.shotCaptions.length > 0
+        ? Math.min(beat.shotCaptions.length - 1, Math.floor(p * beat.shotCaptions.length))
+        : -1;
+      // Caption lines timed to the voice when the render supplied them; the line stays until the next one.
+      let timedLine = null;
+      if (Array.isArray(beat.captions) && beat.captions.length > 0) {
+        const now = beat.start + localT;
+        timedLine = beat.captions[0].text;
+        for (const line of beat.captions) if (line.start <= now) timedLine = line.text;
+      }
+      const displaySub = timedLine !== null ? timedLine : capIdx >= 0 ? beat.shotCaptions[capIdx] : beat.subtitle;
+      const subLines = wrapLines(displaySub, maxTextW, subFont).slice(0, 3);
+      const cardH = Math.round(Math.min(W, H) * (0.11 + subLines.length * 0.048));
+      const cardY = H - cardH - H * (W < H ? 0.14 : 0.09);
+
+      ctx.fillStyle = pal.pillBg;
+      ctx.beginPath();
+      ctx.roundRect(padX, cardY, W - padX * 2, cardH, 14);
+      ctx.fill();
+      ctx.strokeStyle = isDark ? "rgba(248,250,252,0.18)" : "rgba(30,41,59,0.14)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = pal.ink;
+      ctx.font = titleFont;
+      ctx.textAlign = "center";
+      ctx.fillText(beat.title, W * 0.5, cardY + Math.round(Math.min(W, H) * 0.062));
+
+      ctx.font = subFont;
+      ctx.globalAlpha = 0.85 * b3;
+      subLines.forEach((line, idx) => {
+        ctx.fillText(line, W * 0.5, cardY + Math.round(Math.min(W, H) * (0.112 + idx * 0.046)));
+      });
+      ctx.restore();
+    }
+  }
+
+  // Mode 1C scene toolkit. This file is inlined into the Mode 1C page (it is not an ES module): it uses
+// the page's own `ctx`, `W`, `H`, `clamp`, `easeOutExpo`, `springOut`, `createRNG`, `slicePolyline`,
+// `drawAdaptiveStroke`, `drawAdaptiveWash` and `wrapLines`.
+//
+// A scene file (scene.js) defines  SHOTFLOW_SCENE = { drawBeat(ctx, s) { ... } }  and draws one beat
+// with the `s` object built here. Every helper is a pure function of the time `s.t`, so the same frame
+// is drawn in the preview, in the render and in any style. The strokes and fills go through the active
+// style kit, so switching the style changes how things are drawn, not only their colours.
+
+/* global ctx, W, H, clamp, easeOutExpo, springOut, createRNG, slicePolyline, drawAdaptiveStroke, drawAdaptiveWash, wrapLines */
+
+// Filled in by createSceneApi on every frame; read by window.sceneAudit().
+const sceneStats = { elements: 0, texts: [] };
+
+function sceneArea(isPortrait) {
+  // Free space between the title heading and the tallest caption card.
+  const top = H * (isPortrait ? 0.11 : 0.1) + Math.round(W * 0.09);
+  const cardH = Math.round(Math.min(W, H) * (0.11 + 3 * 0.048));
+  const bottom = H - cardH - H * (isPortrait ? 0.14 : 0.09) - Math.round(Math.min(W, H) * 0.02);
+  const x = Math.round(W * 0.07);
+  return { x, y: Math.round(top), w: W - x * 2, h: Math.round(bottom - top), cx: W * 0.5, cy: Math.round((top + bottom) / 2) };
+}
+
+function createSceneApi(env) {
+  const { kit, beat, index, local, dur, t, boil, pal, dark } = env;
+  const isPortrait = W < H;
+  const area = sceneArea(isPortrait);
+  const p = clamp(local / Math.max(0.2, dur), 0, 1);
+  const unit = Math.min(area.w, area.h);
+  sceneStats.elements = 0;
+  sceneStats.texts = [];
+
+  const lerp = (a, b, x) => a + (b - a) * x;
+  // Progress of element i of n: the elements start one after another over the first `span` of the beat
+  // and each takes `each` seconds to arrive (eased).
+  const reveal = (i, n, span = 0.55, each = 0.6) => {
+    const startAt = (dur * span * i) / Math.max(1, n);
+    return easeOutExpo(clamp((local - startAt) / each, 0, 1));
+  };
+  // Progress that starts when the narration says `word` (falls back to `fallback` seconds into the beat).
+  const said = (word, fallback = 0.3, each = 0.6) => {
+    const needle = String(word).toLowerCase();
+    const hit = (beat.words || []).find((w) => String(w.text || "").toLowerCase().includes(needle));
+    const startAt = hit ? hit.startSec - beat.start : fallback;
+    return easeOutExpo(clamp((local - startAt) / each, 0, 1));
+  };
+  // A slow, endless offset for secondary motion (steam, leaves, floating dust): returns [dx, dy].
+  const drift = (seed = 1, amp = 4, speed = 1) => [Math.sin(t * 0.9 * speed + seed * 1.7) * amp, Math.cos(t * 0.7 * speed + seed * 2.3) * amp * 0.6];
+  // Fade + rise + scale entrance around (x, y); draws nothing while progress is 0.
+  const enter = (progress, x, y, draw) => {
+    const e = clamp(progress, 0, 1);
+    if (e <= 0.001) return;
+    ctx.save();
+    ctx.globalAlpha *= e;
+    ctx.translate(x, y + (1 - e) * unit * 0.04);
+    ctx.scale(0.94 + 0.06 * e, 0.94 + 0.06 * e);
+    ctx.translate(-x, -y);
+    draw();
+    ctx.restore();
+  };
+
+  // A line through `points` ([[x, y], ...]) in the style's own stroke, drawn progressively.
+  const stroke = (points, opts = {}) => {
+    const progress = opts.progress === undefined ? 1 : opts.progress;
+    const pts = slicePolyline(points, progress);
+    if (pts.length < 2) return;
+    sceneStats.elements++;
+    ctx.save();
+    if (opts.alpha !== undefined) ctx.globalAlpha *= opts.alpha;
+    drawAdaptiveStroke(kit, pts, opts.color || pal.ink, opts.width || Math.max(2, unit * 0.006), boil + (opts.seed || 0));
+    ctx.restore();
+  };
+  // A soft area of colour in the style's own fill (watercolour bloom, halftone dots, pixels, ...).
+  const wash = (x, y, rx, ry, opts = {}) => {
+    const progress = clamp(opts.progress === undefined ? 1 : opts.progress, 0, 1);
+    if (progress <= 0.001) return;
+    sceneStats.elements++;
+    drawAdaptiveWash(kit, x, y, rx * (0.6 + 0.4 * progress), ry * (0.6 + 0.4 * progress), opts.color || pal.primary, (opts.alpha === undefined ? 0.3 : opts.alpha) * progress);
+  };
+  // A closed outline: pencil first (first half of `progress`), then its colour washes in.
+  const shape = (points, opts = {}) => {
+    const progress = clamp(opts.progress === undefined ? 1 : opts.progress, 0, 1);
+    if (progress <= 0.001 || points.length < 3) return;
+    sceneStats.elements++;
+    const closed = points.concat([points[0]]);
+    const fillP = clamp((progress - 0.4) / 0.6, 0, 1);
+    if (opts.fill && fillP > 0) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(points[0][0], points[0][1]);
+      for (let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
+      ctx.closePath();
+      ctx.clip();
+      const xs = points.map((q) => q[0]);
+      const ys = points.map((q) => q[1]);
+      const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+      const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+      const rx = (Math.max(...xs) - Math.min(...xs)) / 2;
+      const ry = (Math.max(...ys) - Math.min(...ys)) / 2;
+      ctx.globalAlpha *= (opts.alpha === undefined ? 0.85 : opts.alpha) * fillP;
+      ctx.fillStyle = opts.fill;
+      ctx.fillRect(cx - rx, cy - ry, rx * 2, ry * 2);
+      // The style's own texture on top of the flat colour (bloom, dots, grain), kept inside the outline.
+      drawAdaptiveWash(kit, cx, cy, rx * 1.1, ry * 1.1, opts.shade || pal.ink, 0.1 * fillP);
+      ctx.restore();
+    }
+    if (opts.stroke !== null) {
+      const pts = slicePolyline(closed, clamp(progress / 0.6, 0, 1));
+      if (pts.length >= 2) drawAdaptiveStroke(kit, pts, opts.stroke || pal.ink, opts.width || Math.max(2, unit * 0.006), boil + (opts.seed || 0));
+    }
+  };
+  const ellipsePoints = (x, y, rx, ry, steps = 28) => Array.from({ length: steps }, (_, i) => [x + Math.cos((i / steps) * Math.PI * 2) * rx, y + Math.sin((i / steps) * Math.PI * 2) * ry]);
+  const ellipse = (x, y, rx, ry, opts = {}) => shape(ellipsePoints(x, y, rx, ry), opts);
+  const circle = (x, y, r, opts = {}) => ellipse(x, y, r, r, opts);
+  const rect = (x, y, w, h, opts = {}) => shape([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], opts);
+
+  // Text with a three-property entrance. Its box is recorded so the render can check the safe area.
+  const text = (value, x, y, opts = {}) => {
+    value = localText(value);
+    const progress = clamp(opts.progress === undefined ? 1 : opts.progress, 0, 1);
+    const size = Math.round(opts.size || unit * 0.06);
+    const font = (opts.weight || 700) + " " + size + "px " + (opts.font || "'PingFang TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif");
+    const lines = opts.maxWidth ? wrapLines(String(value), opts.maxWidth, font) : [String(value)];
+    ctx.save();
+    ctx.font = font;
+    const width = Math.max(...lines.map((line) => ctx.measureText(line).width));
+    ctx.restore();
+    const lineH = size * 1.3;
+    const align = opts.align || "center";
+    const left = align === "center" ? x - width / 2 : align === "right" ? x - width : x;
+    sceneStats.texts.push({ text: lines.join(" "), x: Math.round(left), y: Math.round(y - size), w: Math.round(width), h: Math.round(lineH * lines.length), shown: progress > 0.5 });
+    if (progress <= 0.001) return;
+    sceneStats.elements++;
+    enter(progress, x, y, () => {
+      ctx.font = font;
+      ctx.textAlign = align;
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = opts.color || pal.ink;
+      lines.forEach((line, i) => ctx.fillText(line, x, y + i * lineH));
+    });
+  };
+
+  return {
+    ctx, W, H, t, local, dur, p, index, beat, boil, kit, pal, dark, area, unit,
+    clamp, lerp, ease: easeOutExpo, spring: springOut, rng: (seed) => createRNG(seed),
+    reveal, said, drift, enter, stroke, wash, shape, ellipse, circle, rect, text,
+  };
+}
+
+// scene.js for "為什麼 92°C 手沖咖啡更甘甜" (SameButWow Mode 1C, 2D Canvas, 4 beats).
+//
+// Everything is drawn through the `s` helpers of the SameButWow scene toolkit, so the picture is redrawn
+// in the stroke and wash of whichever style is active (pencil-watercolour, riso, ink-line-wash, storybook).
+// Every value depends only on `s` (time, beat, area): no Math.random(), no clock.
+//
+// Layout: a 3:2 picture box centred in s.area. X(f) / Y(f) map 0..1 to that box, U is its height.
+// Continuity thread: the thermometer on the right is in every beat and its reading follows the story.
+
+const PO = {
+  coffee: "#6B3F23", crema: "#B9783F", caramel: "#D98A1E", acid: "#E3B505", bitter: "#3B2A20",
+  glass: "#DCEBEF", steel: "#8FA3AD", paper: "#FFFDF7", hot: "#C2410C", cool: "#2B7A9B",
+  leaf: "#4D7C4A", wood: "#B98A5E", sun: "#F2C879", band: "#5E9C6B",
+};
+
+function poFrame(s) {
+  const a = s.area;
+  const sw = Math.min(a.w, a.h * 1.5);
+  const sh = sw / 1.5;
+  const bx = a.x + (a.w - sw) / 2;
+  const by = a.y + (a.h - sh) / 2;
+  return { X: (f) => bx + f * sw, Y: (f) => by + f * sh, U: sh, sw, sh };
+}
+
+// Smooth curve through points (Catmull-Rom), so strokes bend like a hand-drawn line.
+function poCurve(pts, steps = 5) {
+  const out = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(pts.length - 1, i + 2)];
+    for (let j = 0; j < steps; j++) {
+      const u = j / steps;
+      const u2 = u * u;
+      const u3 = u2 * u;
+      out.push([0, 1].map((d) => 0.5 * (2 * p1[d] + (p2[d] - p0[d]) * u + (2 * p0[d] - 5 * p1[d] + 4 * p2[d] - p3[d]) * u2 + (3 * p1[d] - p0[d] - 3 * p2[d] + p3[d]) * u3)));
+    }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+
+function poRot(pts, cx, cy, ang) {
+  const c = Math.cos(ang);
+  const sn = Math.sin(ang);
+  return pts.map(([x, y]) => [cx + (x - cx) * c - (y - cy) * sn, cy + (x - cx) * sn + (y - cy) * c]);
+}
+
+// The narration-timed elements use s.said() with ONE character: the word times of Chinese narration are
+// per character, so a two-character word never matches.
+// Reveal counter: every call hands out the next slot of the staggered pencil-to-wash reveal.
+function poSeq(s, n) {
+  let k = 0;
+  return () => s.reveal(k++, n, 0.28);
+}
+
+// ---- Background: wall light, window, shelf with jars, table -------------------------------------------
+function poRoom(s, f, R, opts = {}) {
+  const { X, Y, U, sw } = f;
+  const pal = s.pal;
+  const gy = Y(0.8);
+  // Warm light on the wall and a cooler corner, so the wall is never a flat empty colour.
+  s.wash(X(0.2), Y(0.22), U * 0.42, U * 0.3, { color: PO.sun, alpha: 0.3, progress: R() });
+  if (!opts.plainWall) s.wash(X(0.78), Y(0.34), U * 0.4, U * 0.3, { color: pal.primary, alpha: 0.12, progress: R() });
+  if (opts.window) {
+    const wp = R();
+    s.rect(X(0.04), Y(0.04), sw * 0.2, U * 0.36, { fill: PO.glass, alpha: 0.45, shade: PO.sun, progress: wp });
+    s.stroke([[X(0.14), Y(0.04)], [X(0.14), Y(0.4)]], { alpha: 0.6, progress: wp });
+    s.stroke([[X(0.04), Y(0.22)], [X(0.24), Y(0.22)]], { alpha: 0.6, progress: wp });
+    s.stroke([[X(0.025), Y(0.415)], [X(0.255), Y(0.415)]], { width: U * 0.012, progress: wp });
+  }
+  if (opts.shelf) {
+    const sx = opts.shelfX || 0.58;
+    const sp = R();
+    s.stroke([[X(sx), Y(0.22)], [X(sx + 0.26), Y(0.22)]], { width: U * 0.012, progress: sp });
+    const jars = [[0.03, 0.1, PO.crema], [0.1, 0.13, PO.coffee], [0.18, 0.09, PO.leaf]];
+    jars.forEach(([dx, h, col], i) => {
+      const jp = R();
+      s.rect(X(sx + dx), Y(0.22) - U * h, sw * 0.045, U * h, { fill: col, alpha: 0.5, progress: jp });
+      s.stroke([[X(sx + dx) - U * 0.006, Y(0.22) - U * h], [X(sx + dx) + sw * 0.045 + U * 0.006, Y(0.22) - U * h]], { width: U * 0.012, progress: jp, seed: i });
+    });
+  }
+  // Table: edge line across the whole frame, wood wash and two grain lines.
+  const tp = R();
+  s.stroke([[0, gy], [s.W, gy]], { width: U * 0.011, progress: tp });
+  s.wash(X(0.5), Y(0.92), sw * 0.6, U * 0.13, { color: PO.wood, alpha: 0.24, progress: tp });
+  s.stroke(poCurve([[X(0.06), Y(0.9)], [X(0.3), Y(0.89)], [X(0.52), Y(0.905)]]), { alpha: 0.28, progress: R(), seed: 4 });
+  s.stroke(poCurve([[X(0.45), Y(0.965)], [X(0.7), Y(0.955)], [X(0.95), Y(0.97)]]), { alpha: 0.28, progress: R(), seed: 5 });
+}
+
+// ---- Continuity thread: the thermometer (80..100 °C) ---------------------------------------------------
+function poThermoY(f, temp) {
+  const top = f.Y(0.17);
+  const bot = f.Y(0.63);
+  return bot - (bot - top) * s_clamp01((temp - 80) / 20);
+}
+function s_clamp01(v) {
+  return Math.max(0, Math.min(1, v));
+}
+function poThermo(s, f, temp, R, opts = {}) {
+  const { X, Y, U } = f;
+  const x = X(0.87); // inside the right edge of the preview's safe-zone overlay (87% of the width)
+  const w = U * 0.042;
+  const top = Y(0.15);
+  const bulbY = Y(0.69);
+  const yl = poThermoY(f, temp);
+  const col = temp > 96 ? PO.hot : temp < 90 ? PO.cool : PO.caramel;
+  const tp = R();
+  // Recommended band (beat 4): drawn behind the tube.
+  if (opts.band) {
+    const bp = opts.band;
+    const y1 = poThermoY(f, 96);
+    const y2 = poThermoY(f, 90);
+    s.rect(x - w * 1.9, y1, w * 3.8, y2 - y1, { fill: PO.band, alpha: 0.35, stroke: PO.band, shade: PO.band, progress: bp });
+  }
+  s.shape([[x - w / 2, bulbY - U * 0.03], [x - w / 2, top + w / 2], [x - w * 0.3, top], [x + w * 0.3, top], [x + w / 2, top + w / 2], [x + w / 2, bulbY - U * 0.03]], { fill: PO.paper, alpha: 0.8, shade: PO.glass, progress: tp });
+  s.circle(x, bulbY, U * 0.045, { fill: col, alpha: 0.9, progress: tp });
+  if (tp > 0.5) s.rect(x - w * 0.24, yl, w * 0.48, bulbY - U * 0.03 - yl, { fill: col, alpha: 0.95, stroke: null });
+  for (let i = 0; i <= 4; i++) {
+    const ty = poThermoY(f, 80 + i * 5);
+    s.stroke([[x + w * 0.7, ty], [x + w * 0.7 + U * (i % 2 === 0 ? 0.035 : 0.022), ty]], { alpha: 0.75, progress: tp, seed: 20 + i });
+  }
+  s.text(Math.round(temp) + "°C", x, Y(0.115), { size: U * 0.062, color: col, progress: R() });
+}
+
+// ---- Props ------------------------------------------------------------------------------------------------
+function poKettle(s, x, y, k, ang, prog, R2) {
+  // x, y: centre of the base. Returns the spout tip.
+  const rot = (pts) => poRot(pts, x, y - k * 0.4, ang);
+  s.shape(rot([[x - 0.5 * k, y], [x - 0.42 * k, y - 0.6 * k], [x - 0.3 * k, y - 0.75 * k], [x + 0.3 * k, y - 0.75 * k], [x + 0.42 * k, y - 0.6 * k], [x + 0.5 * k, y]]), { fill: PO.steel, alpha: 0.6, progress: prog });
+  s.stroke(rot(poCurve([[x - 0.3 * k, y - 0.75 * k], [x - 0.12 * k, y - 0.85 * k], [x + 0.12 * k, y - 0.85 * k], [x + 0.3 * k, y - 0.75 * k]])), { progress: prog, seed: 1 });
+  const knob = rot([[x, y - 0.92 * k]])[0];
+  s.circle(knob[0], knob[1], k * 0.05, { fill: s.pal.ink, alpha: 0.7, progress: prog });
+  s.stroke(rot(poCurve([[x - 0.42 * k, y - 0.6 * k], [x - 0.74 * k, y - 0.62 * k], [x - 0.84 * k, y - 0.34 * k], [x - 0.64 * k, y - 0.1 * k], [x - 0.48 * k, y - 0.12 * k]])), { width: k * 0.045, progress: R2, seed: 2 });
+  const spout = rot(poCurve([[x + 0.47 * k, y - 0.14 * k], [x + 0.7 * k, y - 0.2 * k], [x + 0.78 * k, y - 0.5 * k], [x + 0.9 * k, y - 0.76 * k], [x + 1.08 * k, y - 0.8 * k]]));
+  s.stroke(spout, { width: k * 0.05, progress: R2, seed: 3 });
+  s.stroke(rot([[x - 0.3 * k, y - 0.3 * k], [x - 0.24 * k, y - 0.56 * k]]), { color: PO.paper, alpha: 0.8, width: k * 0.03, progress: R2, seed: 6 });
+  return spout[spout.length - 1];
+}
+
+function poDripper(s, x, y, k, p1, p2) {
+  // x, y: centre of the foot. A V-shaped cone with paper, coffee bed, ribs and a little handle.
+  const top = y - k * 0.6;
+  s.shape([[x - 0.56 * k, top - k * 0.05], [x + 0.56 * k, top - k * 0.05], [x + 0.13 * k, y - k * 0.02], [x - 0.13 * k, y - k * 0.02]], { fill: PO.paper, alpha: 0.9, shade: PO.sun, progress: p1, seed: 7 });
+  s.shape([[x - 0.5 * k, top], [x + 0.5 * k, top], [x + 0.12 * k, y], [x - 0.12 * k, y]], { fill: s.pal.primary, alpha: 0.45, progress: p1 });
+  s.ellipse(x, top, 0.44 * k, 0.07 * k, { fill: PO.coffee, alpha: 0.85, progress: p2 });
+  s.stroke([[x - 0.3 * k, top + k * 0.08], [x - 0.09 * k, y - k * 0.08]], { alpha: 0.55, progress: p2, seed: 8 });
+  s.stroke([[x + 0.3 * k, top + k * 0.08], [x + 0.09 * k, y - k * 0.08]], { alpha: 0.55, progress: p2, seed: 9 });
+  s.stroke([[x, top + k * 0.1], [x, y - k * 0.08]], { alpha: 0.4, progress: p2, seed: 10 });
+  s.rect(x - 0.4 * k, y, 0.8 * k, 0.06 * k, { fill: s.pal.primary, alpha: 0.6, progress: p2 });
+  s.stroke(poCurve([[x + 0.36 * k, top + k * 0.12], [x + 0.62 * k, top + k * 0.14], [x + 0.6 * k, top + k * 0.36], [x + 0.25 * k, top + k * 0.36]]), { width: k * 0.035, progress: p2, seed: 11 });
+}
+
+function poServer(s, x, y, k, level, p1, p2) {
+  // x, y: centre of the base. Glass server with coffee up to `level` (0..1).
+  const h = 0.7 * k;
+  const half = (v) => 0.42 * k - 0.14 * k * v; // half width at height v (0 bottom .. 1 top)
+  if (level > 0.02 && p1 > 0.6) {
+    s.shape([[x - half(level), y - h * level], [x + half(level), y - h * level], [x + half(0), y], [x - half(0), y]], { fill: PO.coffee, alpha: 0.85, stroke: null });
+  }
+  s.shape([[x - half(1), y - h], [x + half(1), y - h], [x + half(0), y], [x - half(0), y]], { fill: PO.glass, alpha: 0.3, progress: p1 });
+  s.stroke(poCurve([[x + half(0.85), y - h * 0.85], [x + 0.62 * k, y - h * 0.8], [x + 0.64 * k, y - h * 0.35], [x + half(0.3), y - h * 0.3]]), { width: k * 0.035, progress: p2, seed: 12 });
+  s.stroke([[x - half(0.8) + k * 0.05, y - h * 0.8], [x - half(0.35) + k * 0.05, y - h * 0.35]], { color: PO.paper, alpha: 0.8, width: k * 0.03, progress: p2, seed: 13 });
+}
+
+function poCup(s, x, y, k, p1, p2, fill) {
+  // x, y: centre of the foot. Saucer, body, coffee surface, handle, highlight.
+  s.ellipse(x, y + 0.02 * k, 0.72 * k, 0.075 * k, { fill: PO.paper, alpha: 0.85, shade: PO.glass, progress: p1, seed: 14 });
+  s.shape([[x - 0.5 * k, y - 0.6 * k], [x + 0.5 * k, y - 0.6 * k], [x + 0.42 * k, y - 0.2 * k], [x + 0.3 * k, y], [x - 0.3 * k, y], [x - 0.42 * k, y - 0.2 * k]], { fill: fill || s.pal.primary, alpha: 0.55, progress: p1 });
+  s.ellipse(x, y - 0.6 * k, 0.5 * k, 0.085 * k, { fill: PO.coffee, alpha: 0.9, progress: p2, seed: 15 });
+  s.stroke(poCurve([[x + 0.47 * k, y - 0.48 * k], [x + 0.74 * k, y - 0.46 * k], [x + 0.72 * k, y - 0.2 * k], [x + 0.4 * k, y - 0.16 * k]]), { width: k * 0.04, progress: p2, seed: 16 });
+  s.stroke([[x - 0.34 * k, y - 0.44 * k], [x - 0.28 * k, y - 0.14 * k]], { color: PO.paper, alpha: 0.8, width: k * 0.03, progress: p2, seed: 17 });
+}
+
+function poSteam(s, x, y, h, count, prog, seedBase) {
+  // Secondary motion: steam lines that keep swaying and rising.
+  for (let i = 0; i < count; i++) {
+    const [dx, dy] = s.drift(seedBase + i, h * 0.12);
+    const bx = x + (i - (count - 1) / 2) * h * 0.32;
+    s.stroke(poCurve([[bx, y], [bx + h * 0.12 + dx * 0.4, y - h * 0.3], [bx - h * 0.1 + dx, y - h * 0.62 + dy * 0.5], [bx + h * 0.08 + dx * 1.4, y - h + dy]]), { color: s.pal.ink, alpha: 0.4, progress: prog, seed: 30 + seedBase + i });
+  }
+}
+
+function poBeans(s, f, R, spots) {
+  const { X, Y, U } = f;
+  spots.forEach(([fx, fy, ang], i) => {
+    const bp = R();
+    const x = X(fx);
+    const y = Y(fy);
+    const pts = poRot(Array.from({ length: 14 }, (_, j) => [x + Math.cos((j / 14) * Math.PI * 2) * U * 0.03, y + Math.sin((j / 14) * Math.PI * 2) * U * 0.02]), x, y, ang);
+    s.shape(pts, { fill: PO.coffee, alpha: 0.85, progress: bp, seed: 40 + i });
+    s.stroke(poRot(poCurve([[x - U * 0.024, y], [x - U * 0.008, y - U * 0.006], [x + U * 0.008, y + U * 0.006], [x + U * 0.024, y]]), x, y, ang), { color: PO.paper, alpha: 0.7, progress: bp, seed: 50 + i });
+  });
+}
+
+function poPlant(s, f, R) {
+  // Foreground, secondary motion: leaves in the bottom right corner that sway.
+  const { X, Y, U } = f;
+  const sway = Math.sin(s.t * 1.2) * U * 0.012;
+  const pp = R();
+  const root = [X(0.985), Y(0.995)];
+  const tips = [[0.93, 0.83], [0.965, 0.8], [0.995, 0.86]];
+  tips.forEach(([fx, fy], i) => {
+    const tip = [X(fx) + sway * (1 + i * 0.4), Y(fy)];
+    const mid = [(root[0] + tip[0]) / 2, (root[1] + tip[1]) / 2];
+    const nx = (tip[1] - root[1]) * 0.16;
+    const ny = -(tip[0] - root[0]) * 0.16;
+    s.shape(poCurve([root, [mid[0] + nx, mid[1] + ny], tip, [mid[0] - nx, mid[1] - ny], root], 4), { fill: PO.leaf, alpha: 0.7, progress: pp, seed: 60 + i });
+    s.stroke([root, tip], { alpha: 0.5, progress: pp, seed: 63 + i });
+  });
+}
+
+function poDust(s, f, R, count) {
+  // Secondary motion: specks of light floating in the air.
+  const { X, Y, U } = f;
+  const dp = R();
+  for (let i = 0; i < count; i++) {
+    const [dx, dy] = s.drift(70 + i, U * 0.03, 0.7);
+    s.circle(X(0.08 + ((i * 0.137) % 0.8)) + dx, Y(0.1 + ((i * 0.31) % 0.55)) + dy, U * 0.006, { fill: PO.sun, stroke: null, alpha: 0.75, progress: dp });
+  }
+}
+
+function poDrop(x, y, r) {
+  // Teardrop outline around (x, y).
+  const pts = [[x, y - r * 1.55]];
+  for (let i = 0; i <= 12; i++) {
+    const a = -Math.PI * 0.2 + (i / 12) * Math.PI * 1.4;
+    pts.push([x + Math.cos(a) * r, y + Math.sin(a) * r]);
+  }
+  return pts;
+}
+
+function poBars(s, f, x0, values, prog, labelP) {
+  // Three taste bars (酸 / 甜 / 苦) growing from a base line. x0: left edge as a fraction.
+  const { X, Y, U, sw } = f;
+  const base = Y(0.655);
+  const bw = sw * 0.048;
+  const names = ["酸", "甜", "苦"];
+  const cols = [PO.acid, PO.caramel, PO.bitter];
+  s.stroke([[X(x0) - U * 0.015, base], [X(x0) + bw * 3 + sw * 0.024 + U * 0.015, base]], { progress: prog, seed: 80 });
+  values.forEach((v, i) => {
+    const x = X(x0) + i * (bw + sw * 0.012);
+    const h = U * 0.33 * v * (0.25 + 0.75 * prog);
+    s.rect(x, base - h, bw, h, { fill: cols[i], alpha: 0.85, progress: prog, seed: 81 + i });
+    s.text(names[i], x + bw / 2, base + U * 0.075, { size: U * (translated ? 0.032 : 0.058), progress: labelP });
+  });
+}
+
+// ---- Beat 1: same beans, a few degrees apart -----------------------------------------------------------
+function poBeat1(s, f) {
+  const { X, Y, U } = f;
+  const R = poSeq(s, 26);
+  const gy = Y(0.8);
+  poRoom(s, f, R, { window: true, shelf: true });
+
+  // Bag of beans (the same bag for every brew).
+  const bx = X(0.11);
+  const bagP = R();
+  s.shape([[bx - U * 0.105, gy], [bx - U * 0.095, gy - U * 0.26], [bx - U * 0.06, gy - U * 0.3], [bx + U * 0.06, gy - U * 0.3], [bx + U * 0.095, gy - U * 0.26], [bx + U * 0.105, gy]], { fill: PO.crema, alpha: 0.7, progress: bagP });
+  s.stroke([[bx - U * 0.095, gy - U * 0.26], [bx + U * 0.095, gy - U * 0.26]], { alpha: 0.6, progress: bagP, seed: 21 });
+  s.rect(bx - U * 0.06, gy - U * 0.2, U * 0.12, U * 0.11, { fill: PO.paper, alpha: 0.95, shade: PO.sun, progress: bagP });
+  s.text("豆", bx, gy - U * 0.118, { size: U * (translated ? 0.044 : 0.068), progress: R() });
+
+  // Server, dripper, and the kettle pouring into it.
+  const cx = X(0.46);
+  const level = 0.12 + 0.5 * s.p;
+  poServer(s, cx, gy, U * 0.3, level, R(), R());
+  const dripY = gy - U * 0.225;
+  poDripper(s, cx, dripY, U * 0.34, R(), R());
+  const tip = poKettle(s, X(0.255), Y(0.4), U * 0.25, 0.36, R(), R());
+  const pour = R(); // the water starts only after the kettle is drawn
+  // Secondary motion: the stream of water wobbles; drips fall into the server.
+  const bedY = dripY - U * 0.34 * 0.6;
+  const wob = Math.sin(s.t * 5) * U * 0.004;
+  s.stroke(poCurve([tip, [tip[0] + U * 0.02 + wob, (tip[1] + bedY) / 2], [cx - U * 0.02 + wob, bedY]]), { color: PO.cool, alpha: 0.85, width: U * 0.012, progress: pour, seed: 22 });
+  for (let i = 0; i < 2; i++) {
+    const fall = (s.t * 0.9 + i * 0.5) % 1;
+    if (pour > 0.9) s.circle(cx, dripY + U * 0.03 + fall * U * 0.11, U * 0.009, { fill: PO.coffee, stroke: null, alpha: 0.9 });
+  }
+  poSteam(s, cx + U * 0.12, bedY - U * 0.03, U * 0.2, 3, R(), 1);
+
+  // The cup on the right and the question the video answers.
+  poCup(s, X(0.72), gy, U * 0.17, R(), R());
+  const q = s.said("麼", s.dur * 0.68);
+  s.text("甘甜？", X(0.72), Y(0.5), { size: U * 0.085, color: PO.caramel, progress: q });
+
+  // Thermometer: the reading wanders, then settles on 92 when the narration asks the question.
+  const temp = s.lerp(92 + Math.sin(s.t * 1.1) * 5, 92, q);
+  poThermo(s, f, temp, R);
+
+  poBeans(s, f, R, [[0.24, 0.88, 0.4], [0.3, 0.93, -0.5], [0.6, 0.9, 0.9], [0.83, 0.94, -0.2]]);
+  poPlant(s, f, R);
+  poDust(s, f, R, 7);
+}
+
+// ---- Beat 2: flavours leave the grounds in order ------------------------------------------------------
+function poBeat2(s, f) {
+  const { X, Y, U, sw } = f;
+  const R = poSeq(s, 22);
+  const gy = Y(0.8);
+  poRoom(s, f, R, { window: true });
+
+  const cx = X(0.3);
+  poServer(s, cx, gy, U * 0.26, 0.2 + 0.45 * s.p, R(), R());
+  const dripY = gy - U * 0.195;
+  const dk = U * 0.3;
+  poDripper(s, cx, dripY, dk, R(), R());
+  poSteam(s, cx, dripY - dk * 0.68, U * 0.17, 3, R(), 4);
+  const dripP = R();
+  for (let i = 0; i < 2; i++) {
+    const fall = (s.t * 0.9 + i * 0.5) % 1;
+    if (dripP > 0.5) s.circle(cx, dripY + U * 0.03 + fall * U * 0.09, U * 0.009, { fill: PO.coffee, stroke: null, alpha: 0.9 });
+  }
+
+  // The order line: first -> last.
+  const lineP = R();
+  const ly = Y(0.7);
+  s.stroke([[X(0.465), ly], [X(0.825), ly]], { width: U * 0.009, progress: lineP, seed: 23 });
+  s.stroke([[X(0.805), ly - U * 0.022], [X(0.83), ly], [X(0.805), ly + U * 0.022]], { width: U * 0.009, progress: lineP, seed: 24 });
+  s.text("先", X(0.46), ly + U * 0.02, { size: U * 0.05, align: "right", progress: lineP });
+  s.text("後", X(0.81), ly + U * 0.075, { size: U * 0.05, progress: lineP });
+
+  // Three drops, each arriving when the narration names it: acid, sweet, bitter.
+  const drops = [
+    { x: 0.52, label: "果酸", word: "酸", at: 0.32, col: PO.acid },
+    { x: 0.64, label: "甜", word: "焦", at: 0.55, col: PO.caramel },
+    { x: 0.76, label: "苦澀", word: "苦", at: 0.76, col: PO.bitter },
+  ];
+  drops.forEach((d, i) => {
+    const dp = s.said(d.word, s.dur * d.at, 0.9);
+    const [, dy] = s.drift(i + 11, U * 0.012);
+    const x = X(d.x);
+    const y = Y(0.47) + dy;
+    const r = U * 0.075;
+    s.wash(x, y, r * 1.5, r * 1.5, { color: d.col, alpha: 0.2, progress: dp });
+    s.shape(poDrop(x, y, r), { fill: d.col, alpha: 0.85, progress: dp, seed: 90 + i });
+    s.stroke(poCurve([[x - r * 0.5, y - r * 0.1], [x - r * 0.42, y + r * 0.35], [x - r * 0.1, y + r * 0.6]]), { color: PO.paper, alpha: 0.85, width: U * 0.008, progress: dp, seed: 93 + i });
+    s.text(d.label, x, Y(0.275), { size: U * (translated ? 0.045 : 0.078), color: i === 1 ? PO.caramel : s.pal.ink, progress: dp });
+    s.stroke([[x, ly - U * 0.02], [x, ly + U * 0.02]], { progress: dp, seed: 96 + i });
+    s.text(String(i + 1), x, ly + U * 0.085, { size: U * 0.05, progress: dp });
+  });
+  // The sweet drop gets a small sparkle.
+  const sp = s.said("焦", s.dur * 0.55, 1.2);
+  const tw = 0.7 + 0.3 * Math.sin(s.t * 4);
+  const sx = X(0.69);
+  const sy = Y(0.36);
+  s.stroke([[sx - U * 0.022 * tw, sy], [sx + U * 0.022 * tw, sy]], { color: PO.caramel, progress: sp, seed: 99 });
+  s.stroke([[sx, sy - U * 0.022 * tw], [sx, sy + U * 0.022 * tw]], { color: PO.caramel, progress: sp, seed: 100 });
+
+  poThermo(s, f, 92, R);
+  poBeans(s, f, R, [[0.1, 0.9, 0.3], [0.17, 0.95, -0.6], [0.62, 0.93, 0.8]]);
+  poPlant(s, f, R);
+  poDust(s, f, R, 6);
+}
+
+// ---- Beat 3: too hot, too cool -----------------------------------------------------------------------
+function poBeat3(s, f) {
+  const { X, Y, U } = f;
+  const R = poSeq(s, 16);
+  const gy = Y(0.8);
+  const hotP = s.said("燙", s.dur * 0.22, 0.9);
+  const coolP = s.said("涼", s.dur * 0.62, 0.9);
+  poRoom(s, f, R, { plainWall: true });
+  // Dashed divider between the two cases.
+  const divP = R();
+  for (let i = 0; i < 6; i++) s.stroke([[X(0.455), Y(0.1 + i * 0.11)], [X(0.455), Y(0.16 + i * 0.11)]], { alpha: 0.4, progress: divP, seed: 101 + i });
+
+  // Left: water too hot. Heavy steam, the bitter bar towers over the sweet one.
+  s.wash(X(0.22), Y(0.42), U * 0.3, U * 0.3, { color: PO.hot, alpha: 0.1, progress: hotP });
+  s.text("太燙", X(0.115), Y(0.2), { size: U * 0.085, color: PO.hot, progress: hotP });
+  poCup(s, X(0.115), gy, U * 0.17, hotP, hotP, PO.hot);
+  poSteam(s, X(0.115), gy - U * 0.14, U * 0.3, 4, hotP, 7);
+  poBars(s, f, 0.235, [0.42, 0.46, 1], hotP, hotP);
+  const flick = 0.8 + 0.2 * Math.sin(s.t * 6);
+  const fx = X(0.205);
+  const fy = Y(0.215);
+  const fw = U * 0.05;
+  const fh = U * 0.1 * flick;
+  s.shape([[-0.5, 0], [-0.62, -0.42], [-0.3, -0.62], [-0.12, -1.1], [0.32, -0.72], [0.62, -0.38], [0.5, 0], [0, 0.14]].map(([px, py]) => [fx + px * fw, fy + py * fh]), { fill: PO.hot, alpha: 0.85, shade: PO.acid, stroke: PO.hot, progress: hotP, seed: 110 });
+  s.shape([[-0.22, 0], [-0.28, -0.3], [0, -0.6], [0.28, -0.28], [0.2, 0]].map(([px, py]) => [fx + px * fw, fy + py * fh]), { fill: PO.acid, alpha: 0.9, shade: PO.acid, stroke: null, progress: hotP, seed: 112 });
+
+  // Right: water too cool. Hardly any steam, only the acid bar is tall.
+  s.wash(X(0.65), Y(0.42), U * 0.3, U * 0.3, { color: PO.cool, alpha: 0.1, progress: coolP });
+  s.text("太涼", X(0.545), Y(0.2), { size: U * 0.085, color: PO.cool, progress: coolP });
+  poCup(s, X(0.545), gy, U * 0.17, coolP, coolP, PO.cool);
+  poSteam(s, X(0.545), gy - U * 0.14, U * 0.12, 1, coolP, 9);
+  poBars(s, f, 0.64, [1, 0.3, 0.1], coolP, coolP);
+  // Snowflake mark beside the label.
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI + s.t * 0.3;
+    s.stroke([[X(0.635) - Math.cos(a) * U * 0.035, Y(0.165) - Math.sin(a) * U * 0.035], [X(0.635) + Math.cos(a) * U * 0.035, Y(0.165) + Math.sin(a) * U * 0.035]], { color: PO.cool, progress: coolP, seed: 111 + i });
+  }
+
+  // Thermometer: high while the narration talks about hot water, then it drops.
+  const temp = s.lerp(s.lerp(92, 98, hotP), 84, s.said("涼", s.dur * 0.62, 1.6));
+  poThermo(s, f, temp, R);
+  poBeans(s, f, R, [[0.3, 0.9, 0.5], [0.42, 0.95, -0.4], [0.8, 0.91, 0.2]]);
+  poPlant(s, f, R);
+  poDust(s, f, R, 6);
+}
+
+// ---- Beat 4: 92 °C sits inside the recommended range ------------------------------------------------
+function poBeat4(s, f) {
+  const { X, Y, U } = f;
+  const R = poSeq(s, 24);
+  const gy = Y(0.8);
+  poRoom(s, f, R, { shelf: true, shelfX: 0.5 });
+
+  // Badge on the left.
+  const badgeP = s.said("二", s.dur * 0.36, 0.9);
+  const pulse = 1 + 0.02 * Math.sin(s.t * 2.2);
+  s.wash(X(0.15), Y(0.3), U * 0.26, U * 0.26, { color: PO.caramel, alpha: 0.22, progress: badgeP });
+  s.circle(X(0.15), Y(0.3), U * 0.19 * pulse, { fill: PO.paper, alpha: 0.9, shade: PO.sun, stroke: PO.caramel, width: U * 0.012, progress: badgeP });
+  s.circle(X(0.15), Y(0.3), U * 0.16 * pulse, { stroke: PO.caramel, progress: badgeP, seed: 120 });
+  s.text("92°C", X(0.15), Y(0.315), { size: U * 0.105, color: PO.caramel, progress: badgeP });
+  s.text("甜味剛好", X(0.15), Y(0.405), { size: U * 0.05, progress: badgeP });
+
+  // Hero cup with steam and sparkles.
+  const cx = X(0.37);
+  poCup(s, cx, gy, U * 0.27, R(), R());
+  poSteam(s, cx, gy - U * 0.22, U * 0.24, 3, R(), 13);
+  const spark = R();
+  [[0.27, 0.56, 0], [0.47, 0.4, 1.3], [0.5, 0.6, 2.6]].forEach(([fx, fy, ph], i) => {
+    const tw = 0.6 + 0.4 * Math.sin(s.t * 3.5 + ph);
+    const x = X(fx);
+    const y = Y(fy);
+    s.stroke([[x - U * 0.028 * tw, y], [x + U * 0.028 * tw, y]], { color: PO.caramel, progress: spark, seed: 121 + i });
+    s.stroke([[x, y - U * 0.028 * tw], [x, y + U * 0.028 * tw]], { color: PO.caramel, progress: spark, seed: 124 + i });
+  });
+  // Spoon on the table.
+  const spoonP = R();
+  s.stroke([[X(0.2), Y(0.9)], [X(0.31), Y(0.87)]], { width: U * 0.012, progress: spoonP, seed: 127 });
+  s.ellipse(X(0.325), Y(0.866), U * 0.03, U * 0.018, { fill: PO.steel, alpha: 0.7, progress: spoonP, seed: 128 });
+
+  // Taste bars: sweet is the tallest, bitter stays low.
+  const barP = s.said("充", s.dur * 0.5, 1.0);
+  poBars(s, f, 0.55, [0.5, 1, 0.3], barP, barP);
+
+  // Thermometer at 92 with the 90-96 band.
+  const bandP = s.said("九", s.dur * 0.08, 1.0);
+  poThermo(s, f, 92, R, { band: bandP });
+  s.text("建議 90–96", X(0.845), Y(0.47), { size: U * 0.046, color: PO.band, align: "right", progress: bandP });
+
+  poBeans(s, f, R, [[0.1, 0.92, 0.3], [0.62, 0.9, -0.5], [0.72, 0.95, 0.7], [0.82, 0.89, 0.1]]);
+  poPlant(s, f, R);
+  poDust(s, f, R, 7);
+}
+
+// In pencil-watercolour the outlines are graphite: thinner and grey instead of the default ink line.
+// Still drawn by the same helpers; the other styles keep their own ink.
+function poPencil(s) {
+  if (s.kit.id !== "pencil-watercolour") return s;
+  const graphite = "rgba(84, 76, 68, 0.82)";
+  const thin = Math.max(1.4, s.unit * 0.004);
+  const line = (o = {}) => Object.assign({}, o, { color: o.color || graphite, width: o.width || thin });
+  const edge = (o = {}) => Object.assign({}, o, { stroke: o.stroke === undefined ? graphite : o.stroke, width: o.width || thin, alpha: (o.alpha === undefined ? 0.85 : o.alpha) * 0.88 });
+  return Object.assign({}, s, {
+    stroke: (pts, o) => s.stroke(pts, line(o)),
+    shape: (pts, o) => s.shape(pts, edge(o)),
+    rect: (x, y, w, h, o) => s.rect(x, y, w, h, edge(o)),
+    ellipse: (x, y, rx, ry, o) => s.ellipse(x, y, rx, ry, edge(o)),
+    circle: (x, y, r, o) => s.circle(x, y, r, edge(o)),
+  });
+}
+
+SHOTFLOW_SCENE = {
+  drawBeat(ctx, s0) {
+    const s = poPencil(s0);
+    const f = poFrame(s);
+    // Slow camera push-in with a slight pan across the whole beat (constant speed, like a dolly), so the
+    // picture never sits still after the reveal has finished.
+    const zoom = 1 + 0.045 * s.p;
+    const pan = (0.4 - s.p) * s.unit * 0.024;
+    ctx.translate(s.area.cx + pan, s.area.y + s.area.h / 2);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-s.area.cx, -(s.area.y + s.area.h / 2));
+    [poBeat1, poBeat2, poBeat3, poBeat4][Math.min(3, s.index)](s, f);
+  },
+};
+
+
+  function findBeatAt(t) {
+    for (let i = 0; i < BEATS.length; i++) {
+      if (t <= BEATS[i].end || i === BEATS.length - 1) {
+        return { index: i, beat: BEATS[i], local: Math.max(0, t - BEATS[i].start), dur: Math.max(0.2, BEATS[i].end - BEATS[i].start) };
+      }
+    }
+    return { index: 0, beat: BEATS[0], local: 0, dur: 1 };
+  }
+
+  function drawScene(t) {
+    const kit = getStyleKit(activeStyleId);
+    const boil = Math.floor(t * 8) % 3;
+    const state = findBeatAt(t);
+    ctx.setTransform(RENDER_SCALE, 0, 0, RENDER_SCALE, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    drawBeatFrame(kit, state.beat, state.local, state.dur, t, boil);
+
+    // Beat change: the finished previous beat is drawn whole into an offscreen buffer and dissolved out over
+    // the new one, so the drawing and its caption card fade together from 100 % (no snap, no one-frame pop).
+    if (state.index > 0 && state.local < MORPH_SEC) {
+      const alpha = 1 - clamp(state.local / MORPH_SEC, 0, 1);
+      if (alpha > 0.004) {
+        if (ghostCanvas.width !== canvas.width || ghostCanvas.height !== canvas.height) {
+          ghostCanvas.width = canvas.width;
+          ghostCanvas.height = canvas.height;
+        }
+        const prev = BEATS[state.index - 1];
+        ctx = ghostCtx;
+        try {
+          ctx.setTransform(RENDER_SCALE, 0, 0, RENDER_SCALE, 0, 0);
+          ctx.clearRect(0, 0, W, H);
+          drawBeatFrame(kit, prev, prev.end - prev.start, prev.end - prev.start, t, boil);
+        } finally {
+          ctx = stageCtx;
+        }
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(ghostCanvas, 0, 0);
+        ctx.restore();
+      }
+    }
+    return state;
+  }
+
+  let currentTime = IS_HEADLESS ? 0 : 0;
+  let playing = false;
+  let lastTs = 0;
+
+  const playBtn = document.getElementById("playBtn");
+  const restartBtn = document.getElementById("restartBtn");
+  const scrubber = document.getElementById("scrubber");
+  const timeLbl = document.getElementById("timeLbl");
+  const beatLbl = document.getElementById("beatLbl");
+  const styleListEl = document.getElementById("styleList");
+  const searchBox = document.getElementById("searchBox");
+  const styleCountLbl = document.getElementById("styleCountLbl");
+  const safeZoneBtn = document.getElementById("safeZoneBtn");
+  const safeZoneOverlay = document.getElementById("safeZoneOverlay");
+
+  function syncHud(state) {
+    scrubber.value = currentTime.toFixed(2);
+    timeLbl.textContent = currentTime.toFixed(2) + "s / " + TOTAL_DUR.toFixed(2) + "s";
+    playBtn.textContent = playing ? "Pause" : "Play";
+    if (state) {
+      beatLbl.textContent = "Beat " + (state.index + 1) + " / " + BEATS.length;
+    }
+  }
+
+  function renderStyleList(filterText = "") {
+    const q = filterText.trim().toLowerCase();
+    const allKits = Object.values(STYLE_KITS).filter((k) => !ALLOWED_STYLES || ALLOWED_STYLES.includes(k.id));
+    const filtered = allKits.filter((k) => {
+      if (!q) return true;
+      return k.id.toLowerCase().includes(q) || k.label.toLowerCase().includes(q);
+    });
+    styleCountLbl.textContent = filtered.length + " / " + allKits.length;
+    styleListEl.innerHTML = "";
+
+    for (const cat of CATEGORIES) {
+      const items = filtered.filter((k) => (STYLE_META[k.id]?.cat || "ink") === cat.id);
+      if (items.length === 0) continue;
+      const group = document.createElement("div");
+      group.className = "cat-group";
+      const h = document.createElement("div");
+      h.className = "cat-title";
+      h.textContent = cat.title + " (" + items.length + ")";
+      const grid = document.createElement("div");
+      grid.className = "style-grid";
+
+      for (const k of items) {
+        const meta = STYLE_META[k.id] || { bg1: "#f1f5f9", bg2: "#cbd5e1", accent: "#0f172a" };
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "style-card" + (k.id === activeStyleId ? " active" : "");
+        btn.dataset.styleId = k.id;
+        btn.innerHTML =
+          '<div class="style-swatch"><span class="style-swatch-dot"></span></div>' +
+          '<div class="style-card-name"></div>' +
+          '<div class="style-card-id"></div>';
+        btn.querySelector(".style-swatch").style.background = "linear-gradient(135deg, " + meta.bg1 + ", " + meta.bg2 + ")";
+        btn.querySelector(".style-swatch-dot").style.background = meta.accent;
+        btn.querySelector(".style-card-name").textContent = k.label;
+        btn.querySelector(".style-card-id").textContent = k.id;
+        btn.onclick = () => {
+          activeStyleId = k.id;
+          renderStyleList(searchBox.value);
+          const st = drawScene(currentTime);
+          syncHud(st);
+        };
+        grid.appendChild(btn);
+      }
+
+      group.appendChild(h);
+      group.appendChild(grid);
+      styleListEl.appendChild(group);
+    }
+  }
+
+  document.querySelectorAll("[data-aspect]").forEach((btn) => {
+    btn.onclick = () => {
+      activeAspect = btn.dataset.aspect;
+      applyCanvasSize();
+      const st = drawScene(currentTime);
+      syncHud(st);
+    };
+  });
+  safeZoneBtn.onclick = () => {
+    safeZoneBtn.classList.toggle("active");
+    safeZoneOverlay.classList.toggle("visible");
+  };
+  playBtn.onclick = () => {
+    playing = !playing;
+    if (playing && currentTime >= TOTAL_DUR) currentTime = 0;
+    syncHud();
+  };
+  restartBtn.onclick = () => {
+    currentTime = 0;
+    playing = true;
+    const st = drawScene(currentTime);
+    syncHud(st);
+  };
+  scrubber.oninput = () => {
+    playing = false;
+    currentTime = parseFloat(scrubber.value) || 0;
+    const st = drawScene(currentTime);
+    syncHud(st);
+  };
+  searchBox.oninput = () => renderStyleList(searchBox.value);
+
+  window.renderAtTime = (t, total = TOTAL_DUR) => {
+    playing = false;
+    currentTime = clamp(t, 0, total);
+    const st = drawScene(currentTime);
+    syncHud(st);
+  };
+  window.setStyleKit = (id) => {
+    if (!STYLE_KITS[id]) return false;
+    activeStyleId = id;
+    renderStyleList(searchBox.value);
+    const st = drawScene(currentTime);
+    syncHud(st);
+    return true;
+  };
+  window.setAspect = (ratio) => {
+    if (!ASPECTS[ratio]) return false;
+    activeAspect = ratio;
+    applyCanvasSize();
+    const st = drawScene(currentTime);
+    syncHud(st);
+    return true;
+  };
+  window.STYLE_KITS = STYLE_KITS;
+  window.BEATS = BEATS;
+  // For the render's checks: draws the frame at `t` and reports what a custom scene put on it.
+  window.sceneAudit = (t) => {
+    if (!SHOTFLOW_SCENE) return null;
+    drawScene(t);
+    const area = sceneArea(W < H);
+    return { elements: sceneStats.elements, texts: sceneStats.texts.slice(), area, width: W, height: H };
+  };
+
+  function tick(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    if (playing) {
+      currentTime += dt;
+      if (currentTime > TOTAL_DUR) currentTime = 0;
+      const st = drawScene(currentTime);
+      syncHud(st);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  applyCanvasSize();
+  renderStyleList("");
+  const initState = drawScene(IS_HEADLESS ? TOTAL_DUR * 0.92 : 0);
+  syncHud(initState);
+  window.__ready1c = true;
+  if (!IS_HEADLESS) {
+    requestAnimationFrame(tick);
+  }
+})();
+</script>
+<script>
+// The sandbox accepts only presentation commands from its embedding window.
+if (parent !== window && new URLSearchParams(location.search).has('render')) {
+  let playing = false, position = 0, previous = 0;
+  const duration = window.BEATS.at(-1).end;
+  function paintFrame() {
+    window.renderAtTime(position);
+    parent.postMessage({scene: true, position, playing, duration}, '*');
+  }
+  function tick(now) {
+    if (!playing) return;
+    position = Math.min(duration, position + (now - previous) / 1000);
+    previous = now;
+    playing = position < duration;
+    paintFrame();
+    if (playing) animation = requestAnimationFrame(tick);
+  }
+  let animation;
+  addEventListener('message', event => {
+    if (event.source !== parent || !event.data?.scene) return;
+    const {time, style, aspect, play} = event.data;
+    if (Number.isFinite(time)) position = Math.max(0, Math.min(time, duration));
+    if (typeof style === 'string') window.setStyleKit?.(style);
+    if (typeof aspect === 'string') window.setAspect?.(aspect);
+    if (typeof play === 'boolean') {
+      cancelAnimationFrame(animation);
+      playing = play;
+      if (playing) {
+        if (position >= duration) position = 0;
+        previous = performance.now();
+        animation = requestAnimationFrame(tick);
+      }
+    }
+    paintFrame();
+  });
+  parent.postMessage({scene: true, ready: true}, '*');
+}
+</script>
+</body>
+</html>
