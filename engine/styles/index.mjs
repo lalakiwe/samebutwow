@@ -1,5 +1,5 @@
 /**
- * ShotFlow Mode 1C Reusable Procedural Style Kits (All 35 Styles)
+ * SameButWow Mode 1C Reusable Procedural Style Kits (All 35 Styles)
  * Every kit uses deterministic seeded math (no Math.random()) and supports
  * progressive reveal (0..1) so marks draw in authentic medium order.
  */

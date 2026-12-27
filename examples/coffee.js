@@ -1,5 +1,5 @@
 // A three-colour print with a moving sun, a hand mill and a glass pour-over.
-SHOTFLOW_SCENE = {
+SAMEBUTWOW_SCENE = {
   camera: false,
   drawBeat(c, s) {
     const { sin, cos, PI } = Math;

@@ -1,5 +1,5 @@
 /**
- * ShotFlow GPU WebGL Probe & Sub-Frame Motion Blur Utilities
+ * SameButWow GPU WebGL Probe & Sub-Frame Motion Blur Utilities
  * - Detects hardware GPU vs software SwiftShader rendering
  * - Provides deterministic sub-frame motion blur accumulation for Canvas 2D
  */

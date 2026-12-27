@@ -40,7 +40,7 @@ test("RL-1: background music is found as wav/m4a/mp3 in assets/ or the project r
       fs.mkdirSync(a);
       ff(["-f", "lavfi", "-i", "color=c=navy:s=360x640", "-frames:v", "1", path.join(a, "p01.png")]);
       fs.copyFileSync(path.join(dir, "assets", "bgm.wav"), path.join(a, "bgm.wav"));
-      execFileSync("bash", [path.join(ROOT, "scripts", "render_ffmpeg.sh"), a, "9:16", "1"], { env: { ...process.env, SHOTFLOW_RES: "360p" }, stdio: "pipe" });
+      execFileSync("bash", [path.join(ROOT, "scripts", "render_ffmpeg.sh"), a, "9:16", "1"], { env: { ...process.env, SAMEBUTWOW_RES: "360p" }, stdio: "pipe" });
       assert.ok(volume(path.join(a, "final.mp4")).mean > -60, "Mode 1A must mix bgm.wav");
       assert.ok(probe(path.join(a, "final.mp4")).audio);
     }
@@ -353,7 +353,7 @@ test("T3-7-7: generated sound effects are the same every time", async () => {
   }
 });
 
-test("T4-7-3 / TR-7-9: 'shotflow master' brings a hand-made mix to -14 LUFS with one fixed gain, and copies a video's picture", () => {
+test("T4-7-3 / TR-7-9: 'samebutwow master' brings a hand-made mix to -14 LUFS with one fixed gain, and copies a video's picture", () => {
   const dir = tmpDir("master");
   const meanDb = (file, from, to) => {
     const run = spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", file, "-vn", "-af", `atrim=${from}:${to},volumedetect`, "-f", "null", "-"], { encoding: "utf8" });

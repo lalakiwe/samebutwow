@@ -1,5 +1,5 @@
 /**
- * Environment checks behind `shotflow doctor`. Each check is `{ name, ok, required, detail }`.
+ * Environment checks behind `samebutwow doctor`. Each check is `{ name, ok, required, detail }`.
  * Required checks decide the exit code; optional ones only inform.
  */
 import fs from "node:fs";
@@ -38,7 +38,7 @@ async function probeBrowser(chromePath) {
     return result;
   }
   let browser;
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "shotflow-doctor-"));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "samebutwow-doctor-"));
   try {
     browser = await launchChrome(chromium, { headless: true, executablePath: chromePath || undefined });
     result.launched = true;
@@ -88,7 +88,7 @@ export async function collectDoctorChecks() {
   } catch {
     playwrightOk = false;
   }
-  add("playwright", playwrightOk, true, playwrightOk ? "playwright-core installed" : "MISSING: run 'npm install' in the ShotFlow directory");
+  add("playwright", playwrightOk, true, playwrightOk ? "playwright-core installed" : "MISSING: run 'npm install' in the SameButWow directory");
 
   const chrome = findChrome();
   const browser = playwrightOk ? await probeBrowser(chrome) : { launched: false, error: "skipped (playwright-core missing)" };
@@ -100,7 +100,7 @@ export async function collectDoctorChecks() {
       false,
       browser.webglRenderer ? `${browser.webglRenderer}${browser.softwareWebgl ? " (software rendering: 3D scenes will be slow)" : ""}` : "WebGL unavailable"
     );
-    add("record", browser.canRecord, false, browser.canRecord ? "video capture available" : `${browser.recordError}: run 'npx playwright-core install ffmpeg' to use 'shotflow record'`);
+    add("record", browser.canRecord, false, browser.canRecord ? "video capture available" : `${browser.recordError}: run 'npx playwright-core install ffmpeg' to use 'samebutwow record'`);
   }
 
   const edge = which("edge-tts");
@@ -116,7 +116,7 @@ export async function collectDoctorChecks() {
     piperReady
       ? `${piper}, voices: ${piperVoices.join(", ")} (local narration voice: --offline, by name, and the fallback)`
       : piper
-        ? `${piper}, but the local voice is missing: run 'shotflow voices install ${defaultVoice}'`
+        ? `${piper}, but the local voice is missing: run 'samebutwow voices install ${defaultVoice}'`
         : "not installed (local narration voice for --offline): run './scripts/setup.sh --mode 1b'"
   );
   add("edge-tts", edge, false, edge ? `${edge} (default narration voice, online)` : "not installed (default narration voice, online): run './scripts/setup.sh --mode 1b'");
@@ -136,7 +136,7 @@ export function doctorExitCode(checks) {
 }
 
 export function formatDoctorReport(checks) {
-  const lines = ["=== ShotFlow Engine Doctor ==="];
+  const lines = ["=== SameButWow Engine Doctor ==="];
   for (const c of checks) {
     const tag = c.ok ? "OK" : c.required ? "FAIL" : "WARN";
     lines.push(`  [${tag}] ${c.name.padEnd(10)} ${c.detail}`);

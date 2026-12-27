@@ -1,12 +1,12 @@
-# ShotFlow
+# SameButWow
 
 > **Language**: **English** | [繁體中文 (Traditional Chinese)](README.zh-TW.md)
 
-[![CI](https://github.com/lalakiwe/shotflow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lalakiwe/shotflow/actions/workflows/ci.yml) [![Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE) [![GitHub Release](https://img.shields.io/github/v/release/lalakiwe/shotflow)](https://github.com/lalakiwe/shotflow/releases/latest) · [Changelog](CHANGELOG.md)
+[![CI](https://github.com/lalakiwe/samebutwow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lalakiwe/samebutwow/actions/workflows/ci.yml) [![Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE) [![GitHub Release](https://img.shields.io/github/v/release/lalakiwe/samebutwow)](https://github.com/lalakiwe/samebutwow/releases/latest) · [Changelog](CHANGELOG.md)
 
 **Render and check videos locally with zero LLM tokens.**
 
-Tell your AI agent what to change, from a new headline to a vertical cut. The agent uses tokens to update your ShotFlow project. ShotFlow then renders the MP4 and runs automated checks on your computer. Reuse your existing assets and you can export more versions without spending video generation credits.
+Tell your AI agent what to change, from a new headline to a vertical cut. The agent uses tokens to update your SameButWow project. SameButWow then renders the MP4 and runs automated checks on your computer. Reuse your existing assets and you can export more versions without spending video generation credits.
 
 [![Focus timer demo with three animated slides](demo_modes/focus.gif)](demo_modes/focus.mp4?raw=true)
 
@@ -18,7 +18,7 @@ Tell your AI agent what to change, from a new headline to a vertical cut. The ag
 
 Compare the [landscape original](demo_modes/focus.mp4?raw=true) and the [vertical revision](demo_modes/focus-short.mp4?raw=true). The layout adapts to the taller frame. The three scenes still last 2.5, 3.5 and 2 seconds. [Review 12 frames](demo_modes/focus-short-sheet.jpg) · [Try this with your agent](#motion-graphics)
 
-**What costs money?** The agent uses LLM tokens to understand the request, edit the project and run tools. ShotFlow’s local rendering and automated checks for this ad used **0 LLM tokens and 0 video generation API calls**.
+**What costs money?** The agent uses LLM tokens to understand the request, edit the project and run tools. SameButWow’s local rendering and automated checks for this ad used **0 LLM tokens and 0 video generation API calls**.
 
 ### What if you need six versions?
 
@@ -27,31 +27,31 @@ Suppose you want three button labels in two formats each. You already have one v
 | How you finish the other five versions | Additional paid generations | Additional video generation fees |
 |---|---:|---:|
 | Regenerate each version | 5 | US$10 |
-| Reuse the ShotFlow project and render locally | 0 | US$0 |
+| Reuse the SameButWow project and render locally | 0 | US$0 |
 
 **You save US$10 in this example.** US$2 is an illustrative rate. Multiply the paid generations you can skip by your own rate. If you already revise for free, the savings here are zero.
 
-This compares video generation fees only. Local compute, AI agent use, voice services and new assets may still cost money. For new footage, ShotFlow can prepare prompts and frame pairs. Generating clips in [Google Flow](https://flow.google.com/) may still use credits.
+This compares video generation fees only. Local compute, AI agent use, voice services and new assets may still cost money. For new footage, SameButWow can prepare prompts and frame pairs. Generating clips in [Google Flow](https://flow.google.com/) may still use credits.
 
 ## What else do you keep?
 
-| Production need | What ShotFlow provides |
+| Production need | What SameButWow provides |
 |---|---|
 | Ground product claims | The agent checks features against source code, a README or a spec. It can take cut timing from a separate reference clip. |
 | Reuse approved work | Ask your agent to keep the timing and style, change one scene and save the revision separately. |
-| Check the export | `shotflow check` flags black frames, freezes and audio/video duration mismatches. A contact sheet helps you review framing and text. |
+| Check the export | `samebutwow check` flags black frames, freezes and audio/video duration mismatches. A contact sheet helps you review framing and text. |
 
 ## Start with one sentence
 
-> Use ShotFlow to make an eight-second silent promo for a focus timer. Show the benefit, three steps and a call to action. Render the MP4 now.
+> Use SameButWow to make an eight-second silent promo for a focus timer. Show the benefit, three steps and a call to action. Render the MP4 now.
 
 After [setup](#agent), send this to your agent. Keep the project alongside the MP4 so you can ask for revisions later.
 
 1. **Input** — Give an idea, a product repo or a reference clip. Combine them freely.
-2. **Output** — Describe what you want to watch or ask for Flow prompts. ShotFlow chooses a workflow.
+2. **Output** — Describe what you want to watch or ask for Flow prompts. SameButWow chooses a workflow.
 3. **Style** — Add a look such as watercolor, blueprint or minimal. Leave it open to use the reference, brand or a preset.
 
-For example, “Read this repo and use the pacing of my attached reel to make a 30-second minimalist launch video” uses the repo for facts and the reel for timing. ShotFlow builds motion graphics from both.
+For example, “Read this repo and use the pacing of my attached reel to make a 30-second minimalist launch video” uses the repo for facts and the reel for timing. SameButWow builds motion graphics from both.
 
 <a id="examples"></a>
 
@@ -66,19 +66,21 @@ For example, “Read this repo and use the pacing of my attached reel to make a 
 
 <a id="install"></a>
 
-## Set up ShotFlow
+## Set up SameButWow
 
 [Windows setup](docs/advanced.md#windows) · [Requirements by mode](docs/advanced.md#requirements-by-mode)
+
+**Upgrading from v1.1.0?** [Update your CLI, agent installation and custom scenes](CHANGELOG.md#unreleased) before rendering. The commands below target the current source tree.
 
 ### macOS and Linux
 
 Install Git, Node.js 20+ with npm, FFmpeg (including ffprobe and libx264) and Google Chrome. This example needs no API key, voice service or source footage.
 
 ```bash
-git clone https://github.com/lalakiwe/shotflow.git
-cd shotflow
+git clone https://github.com/lalakiwe/samebutwow.git
+cd samebutwow
 npm ci
-node bin/shotflow.mjs doctor
+node bin/samebutwow.mjs doctor
 ```
 
 <a id="agent"></a>
@@ -90,7 +92,7 @@ From the clone, choose one or more agents (`claude`, `codex`, `cursor`, `windsur
 ```bash
 bash scripts/install_agents.sh --agents codex --dry-run
 bash scripts/install_agents.sh --agents codex
-node ~/.codex/skills/shotflow/bin/shotflow.mjs --help
+node ~/.codex/skills/samebutwow/bin/samebutwow.mjs --help
 ```
 
 Once installed, open the repository in your agent and [try the timer example](#motion-graphics).
@@ -99,8 +101,8 @@ Once installed, open the repository in your agent and [try the timer example](#m
 <summary>Optional: verify the sample from the terminal</summary>
 
 ```bash
-node bin/shotflow.mjs render examples/focus --no-tts
-node bin/shotflow.mjs check examples/focus/out/final.mp4 --silent-ok
+node bin/samebutwow.mjs render examples/focus --no-tts
+node bin/samebutwow.mjs check examples/focus/out/final.mp4 --silent-ok
 open examples/focus/out/final.mp4      # macOS
 # xdg-open examples/focus/out/final.mp4  # Linux
 ```
@@ -119,7 +121,7 @@ Send the quoted requests to your agent. The optional commands reproduce the exam
 
 [![A night-market walk](demo_modes/walk.jpg)](demo_modes/walk.mp4?raw=true)
 
-> Use ShotFlow to turn the first three night-market illustrations from the slideshow example into a silent vertical video. Give each image two seconds and a slow camera move.
+> Use SameButWow to turn the first three night-market illustrations from the slideshow example into a silent vertical video. Give each image two seconds and a slow camera move.
 
 <details>
 <summary>Optional local render command</summary>
@@ -144,7 +146,7 @@ bash scripts/render_ffmpeg.sh walk 9:16 2
 
 **Ask for the first cut**
 
-> Use ShotFlow’s Focus timer example to render an eight-second silent landscape MP4. Keep the three scenes and the “Pick one task” button. Save a working copy for my next edit.
+> Use SameButWow’s Focus timer example to render an eight-second silent landscape MP4. Keep the three scenes and the “Pick one task” button. Save a working copy for my next edit.
 
 **Then ask for a revision**
 
@@ -156,7 +158,7 @@ bash scripts/render_ffmpeg.sh walk 9:16 2
 <summary>Optional local render command</summary>
 
 ```bash
-node bin/shotflow.mjs render examples/focus --no-tts
+node bin/samebutwow.mjs render examples/focus --no-tts
 ```
 
 </details>
@@ -167,13 +169,13 @@ node bin/shotflow.mjs render examples/focus --no-tts
 
 [![Sunrise pour-over](demo_modes/coffee.jpg)](demo_modes/coffee.mp4?raw=true)
 
-> Use ShotFlow to animate a sunrise pour-over in a vintage print style. Drop beans into a hand mill, pour from a gooseneck kettle and end on a steaming cup that blinks. Render a vertical MP4 with English captions and music, no narration.
+> Use SameButWow to animate a sunrise pour-over in a vintage print style. Drop beans into a hand mill, pour from a gooseneck kettle and end on a steaming cup that blinks. Render a vertical MP4 with English captions and music, no narration.
 
 <details>
 <summary>Optional local render command</summary>
 
 ```bash
-node bin/shotflow.mjs style-gallery --render --from-spec examples/coffee.json --scene examples/coffee.js --style riso --aspect 9:16 --out coffee --no-tts
+node bin/samebutwow.mjs style-gallery --render --from-spec examples/coffee.json --scene examples/coffee.js --style riso --aspect 9:16 --out coffee --no-tts
 ```
 
 </details>
@@ -186,16 +188,16 @@ node bin/shotflow.mjs style-gallery --render --from-spec examples/coffee.json --
 
 [![Solstice coffee set](demo_modes/mug.jpg)](demo_modes/mug.mp4?raw=true)
 
-> Make an eight-second Blender product film with ShotFlow. Glide across fluted orange glaze and gold trim, rotate above a latte rosetta, then pull back to reveal the cup and saucer against a sunrise arch. Check the draft, then render a widescreen MP4 with Eevee.
+> Make an eight-second Blender product film with SameButWow. Glide across fluted orange glaze and gold trim, rotate above a latte rosetta, then pull back to reveal the cup and saucer against a sunrise arch. Check the draft, then render a widescreen MP4 with Eevee.
 
 <details>
 <summary>Optional local render command</summary>
 
 ```bash
-node bin/shotflow.mjs blender init mug --from-spec examples/mug/beats.json --size 16:9 --fps 24 --no-tts
+node bin/samebutwow.mjs blender init mug --from-spec examples/mug/beats.json --size 16:9 --fps 24 --no-tts
 python3 examples/mug/customize.py mug
-node bin/shotflow.mjs blender render mug --draft --no-captions
-node bin/shotflow.mjs blender render mug --final --eevee --samples 32 --no-captions
+node bin/samebutwow.mjs blender render mug --draft --no-captions
+node bin/samebutwow.mjs blender render mug --final --eevee --samples 32 --no-captions
 ```
 
 </details>
@@ -210,7 +212,7 @@ Compare the same watercolor Shiba Inu story four ways. Each link shows a prepare
 
 ### Text to Video · Start with words
 
-> Use ShotFlow to write five vertical Flow prompts for Haru, a red Shiba in a sage bandana exploring a Taiwanese night market. Use a watercolor look without on-screen text. Write prompts only.
+> Use SameButWow to write five vertical Flow prompts for Haru, a red Shiba in a sage bandana exploring a Taiwanese night market. Use a watercolor look without on-screen text. Write prompts only.
 
 Paste `v01` into Flow to test a slow push toward Haru under the lanterns. Continue through `v05`.
 
@@ -220,7 +222,7 @@ Paste `v01` into Flow to test a slow push toward Haru under the lanterns. Contin
 
 ### Image to Video · Keep the opening pose
 
-> Use ShotFlow to pair five watercolor stills of Haru at the night market with vertical Flow prompts. Start on the supplied alley image and have Haru raise one paw.
+> Use SameButWow to pair five watercolor stills of Haru at the night market with vertical Flow prompts. Start on the supplied alley image and have Haru raise one paw.
 
 Attach [the alley still](demo_modes/cloud_assets/plates/plate_01a_hd.jpg) as `p01` and paste `v01`. Repeat for the other four pairs.
 
@@ -230,7 +232,7 @@ Attach [the alley still](demo_modes/cloud_assets/plates/plate_01a_hd.jpg) as `p0
 
 ### Frames to Video · Set the opening and closing frames
 
-> Use ShotFlow to plan five vertical Flow shots of Haru at the market. For each shot lock both endpoints and describe the camera move between them.
+> Use SameButWow to plan five vertical Flow shots of Haru at the market. For each shot lock both endpoints and describe the camera move between them.
 
 Set [start](demo_modes/cloud_assets/plates/plate_01a_hd.jpg) and [end](demo_modes/cloud_assets/plates/plate_01b_hd.jpg) as `p01-1` and `p01-2`, then paste `v01`. Five pairs use ten stills.
 
@@ -240,7 +242,7 @@ Set [start](demo_modes/cloud_assets/plates/plate_01a_hd.jpg) and [end](demo_mode
 
 ### Storyboard Batch · Review a pilot
 
-> Use ShotFlow to turn this 3×3 grid into nine vertical shots of Haru. Prepare Gemini Agent commands and pause after the first test.
+> Use SameButWow to turn this 3×3 grid into nine vertical shots of Haru. Prepare Gemini Agent commands and pause after the first test.
 
 Attach the [grid](demo_modes/cloud_assets/storyboard_grid.jpg). Review `Shot_01` for scarf color and framing before approving `Shot_02`–`Shot_09`.
 
@@ -250,12 +252,12 @@ Attach the [grid](demo_modes/cloud_assets/storyboard_grid.jpg). Review `Shot_01`
 
 | Goal | Request | Result |
 |---|---|---|
-| Character | Use ShotFlow to write a turnaround for Pip, a red fox with white ear tips and a green scarf. Use a neutral background. | Front, side and back prompts repeating the same colors and scarf. |
-| File names | Use ShotFlow to name the first frame, last frame and video for two paired-frame shots. List files only. | `p01-1.png`, `p01-2.png`, `v01.mp4`, then the same pattern for `02`. |
+| Character | Use SameButWow to write a turnaround for Pip, a red fox with white ear tips and a green scarf. Use a neutral background. | Front, side and back prompts repeating the same colors and scarf. |
+| File names | Use SameButWow to name the first frame, last frame and video for two paired-frame shots. List files only. | `p01-1.png`, `p01-2.png`, `v01.mp4`, then the same pattern for `02`. |
 
 ## Network use
 
-Local rendering can still use online services. By default, `edge-tts` sends narration text to Microsoft. Projects that specify Google Fonts can download them during rendering. Ask your agent to use `shotflow render --offline` to skip both, with a local voice or `--no-tts` for silence.
+Local rendering can still use online services. By default, `edge-tts` sends narration text to Microsoft. Projects that specify Google Fonts can download them during rendering. Ask your agent to use `samebutwow render --offline` to skip both, with a local voice or `--no-tts` for silence.
 
 Setup and voice installation download packages and models. The `capture` and `record` commands visit the requested website. Reference URLs use `yt-dlp` to download video and captions. Use a local reference file to avoid that download. [Full network details](docs/advanced.md#network-use)
 

@@ -2,13 +2,13 @@ node_modules/
 __pycache__/
 *.pyc
 .DS_Store
-.shotflow_build/
-.shotflow_tmp/
+.samebutwow_build/
+.samebutwow_tmp/
 out/
 demos_showcase/
 .parallax_frames/
 .trio_frames/
 .raw_record/
 .agents/
-.shotflow_render.lock
-.shotflow_cache/
+.samebutwow_render.lock
+.samebutwow_cache/

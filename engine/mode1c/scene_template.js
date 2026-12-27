@@ -1,6 +1,6 @@
 // scene.js: what each beat of a Mode 1C video looks like. Replace the example below with your own scene.
 //
-// ShotFlow calls SHOTFLOW_SCENE.drawBeat(ctx, s) for every frame of the beat that is on screen, after it
+// SameButWow calls SAMEBUTWOW_SCENE.drawBeat(ctx, s) for every frame of the beat that is on screen, after it
 // has painted the style's paper/background and before it draws the title heading and the caption card.
 // Draw with the `s` helpers so the picture changes with the style the viewer picks:
 //
@@ -31,7 +31,7 @@
 // moving, and every text inside s.area. Never use Math.random() or the
 // clock: everything must depend only on the values in `s`, so each frame is the same on every run.
 
-SHOTFLOW_SCENE = {
+SAMEBUTWOW_SCENE = {
   drawBeat(ctx, s) {
     const { area: a, unit: u, pal } = s;
     const ground = a.y + a.h * 0.78;

@@ -1,9 +1,9 @@
 /**
- * ShotFlow Mode 1D — Blender Headless / bpy 3D Pipeline (Model-Agnostic)
+ * SameButWow Mode 1D — Blender Headless / bpy 3D Pipeline (Model-Agnostic)
  * Works seamlessly whether driven by GPT-6.3 Astra Persistent Mode, Gemini, Claude,
  * or open-source coding agents. `initBlenderProject()` requires NO Blender binary;
  * `renderBlenderProject()` invokes local Blender CLI for --draft (Eevee) or --final (Cycles)
- * and muxes ShotFlow Audio-First narration + BGM at -14 LUFS with automated QC.
+ * and muxes SameButWow Audio-First narration + BGM at -14 LUFS with automated QC.
  */
 
 import fs from "node:fs";
@@ -12,7 +12,7 @@ import { execFileSync } from "node:child_process";
 import { SIZES } from "./presets.mjs";
 import { buildCaptionChunks, synthesizeSceneAudio } from "./tts.mjs";
 import { writeMusicWav } from "./music.mjs";
-import { SHOTFLOW_TAGS, checkVideo } from "./check.mjs";
+import { SAMEBUTWOW_TAGS, checkVideo } from "./check.mjs";
 import { ENV_WITH_PATH, which } from "./env.mjs";
 import { muxProgramAudio } from "./audio.mjs";
 import { burnCaptions } from "./captions.mjs";
@@ -27,7 +27,7 @@ function preferredGpuBackend() {
 
 export function findBlenderBinary() {
   const candidates = [
-    process.env.SHOTFLOW_BLENDER,
+    process.env.SAMEBUTWOW_BLENDER,
     which("blender"),
     "/Applications/Blender.app/Contents/MacOS/Blender",
   ].filter(Boolean);
@@ -50,31 +50,31 @@ export function findBlenderBinary() {
 }
 
 function buildSceneBuilderPy() {
-  return `"""ShotFlow Mode 1D — Blender bpy Scene Builder (Draft Eevee / Final Cycles)
-Written by \`shotflow blender init\`. This file is yours to edit: a later \`init\` keeps it.
+  return `"""SameButWow Mode 1D — Blender bpy Scene Builder (Draft Eevee / Final Cycles)
+Written by \`samebutwow blender init\`. This file is yours to edit: a later \`init\` keeps it.
 
 What to edit
   build_beat_geometry()  the objects of each beat and how they move (replace the placeholder spheres)
   setup_camera_rig()     where the camera is during each beat
   build_studio_stage()   floor and lights
 What to leave alone
-  parse_cli_args(), configure_render(), main(): ShotFlow passes --mode, --out, --samples, --scale, --stills.
+  parse_cli_args(), configure_render(), main(): SameButWow passes --mode, --out, --samples, --scale, --stills.
 
 Timing: every beat in timeline.json has startFrame / endFrame (final frame rate) and narrationStartSec /
 narrationEndSec plus "words" (each spoken word with its time in the video). Use beat_frames() and
-frame_at() so objects move when the voice says so. Do not draw the narration: ShotFlow burns the
+frame_at() so objects move when the voice says so. Do not draw the narration: SameButWow burns the
 captions in after the render, in the lower part of the frame (keep that band free of important content).
 Text in the scene (a product name, a number) goes through add_text(), which loads a font that has
 Latin and CJK glyphs.
 For a heavy title use add_text(..., weight="bold"): a bold font at the same height. Do not thicken
 text with the curve's offset, extrude or bevel, because the strokes of dense Chinese characters merge.
-ShotFlow prints a [warn] line for text that will be hard to read (text_warnings()); fix it before the final.
+SameButWow prints a [warn] line for text that will be hard to read (text_warnings()); fix it before the final.
 
-Run through ShotFlow (adds audio, captions, QC):
-  shotflow blender render <dir> --stills 2,8,14      a few frames to judge the look (seconds into the video)
-  shotflow blender render <dir> --draft              fast Eevee pass of the whole video
-  shotflow blender render <dir> --final [--samples 24]   full size; --scale <percent> makes a smaller video and is reported
-  shotflow blender render <dir> --final --eevee          full size and frame rate with Eevee, when Cycles takes too long
+Run through SameButWow (adds audio, captions, QC):
+  samebutwow blender render <dir> --stills 2,8,14      a few frames to judge the look (seconds into the video)
+  samebutwow blender render <dir> --draft              fast Eevee pass of the whole video
+  samebutwow blender render <dir> --final [--samples 24]   full size; --scale <percent> makes a smaller video and is reported
+  samebutwow blender render <dir> --final --eevee          full size and frame rate with Eevee, when Cycles takes too long
 """
 
 import argparse
@@ -95,7 +95,7 @@ def parse_cli_args():
         argv = argv[argv.index("--") + 1:]
     else:
         argv = []
-    parser = argparse.ArgumentParser(description="ShotFlow Blender Scene Builder")
+    parser = argparse.ArgumentParser(description="SameButWow Blender Scene Builder")
     parser.add_argument("--mode", choices=["draft", "final"], default="draft")
     parser.add_argument("--timeline", default="timeline.json")
     parser.add_argument("--out", default="")
@@ -187,19 +187,19 @@ def load_text_font(weight="regular"):
                 except Exception:
                     continue
         if weight == "bold" and _font_cache[weight] is None:
-            print("[shotflow] note: no bold font with Chinese glyphs was found; bold text uses the regular font.", flush=True)
+            print("[samebutwow] note: no bold font with Chinese glyphs was found; bold text uses the regular font.", flush=True)
             _font_cache[weight] = load_text_font("regular")
     return _font_cache[weight]
 
 
 def _text_height(font):
     """Height of a reference line in this font at size 1 (fonts differ by up to a third at the same size)."""
-    curve = bpy.data.curves.new("ShotflowFontProbe", "FONT")
+    curve = bpy.data.curves.new("SameButWowFontProbe", "FONT")
     curve.body = "Ag0國"
     curve.size = 1.0
     if font is not None:
         curve.font = font
-    probe = bpy.data.objects.new("ShotflowFontProbe", curve)
+    probe = bpy.data.objects.new("SameButWowFontProbe", curve)
     bpy.context.scene.collection.objects.link(probe)
     bpy.context.view_layer.update()
     height = probe.dimensions.y
@@ -359,7 +359,7 @@ def configure_render(scene, timeline, mode, samples=0, scale=0, engine=""):
 
 
 def render_settings(scene, mode):
-    """What this render uses: for the log and for ShotFlow's result (out/<mode>_render_settings.json)."""
+    """What this render uses: for the log and for SameButWow's result (out/<mode>_render_settings.json)."""
     percentage = scene.render.resolution_percentage
     info = {
         "mode": mode,
@@ -386,7 +386,7 @@ def build_studio_stage(scene):
     # Soft studio floor plane
     bpy.ops.mesh.primitive_plane_add(size=24.0, location=(0.0, 0.0, 0.0))
     floor = bpy.context.active_object
-    floor.name = "ShotFlow_Floor"
+    floor.name = "SameButWow_Floor"
     floor.data.materials.append(make_material("FloorMat", (0.04, 0.05, 0.08, 1.0), roughness=0.55))
 
     # 3-point lighting rig (Key / Fill / Rim)
@@ -438,7 +438,7 @@ def setup_camera_rig(scene, markers):
 
     bpy.ops.object.camera_add(location=(0.0, -7.2, 2.3))
     cam = bpy.context.active_object
-    cam.name = "ShotFlow_Camera"
+    cam.name = "SameButWow_Camera"
     cam.data.lens = 42
     constraint = cam.constraints.new(type="TRACK_TO")
     constraint.target = target
@@ -479,18 +479,18 @@ def main():
     out_path = args.out or os.path.join("out", f"{args.mode}_raw.mp4")
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
 
-    # Text that will be hard to read is reported before anything is rendered; ShotFlow repeats it after the render.
+    # Text that will be hard to read is reported before anything is rendered; SameButWow repeats it after the render.
     warnings = text_warnings()
     with open(os.path.join(os.path.dirname(os.path.abspath(out_path)), f"{args.mode}_scene_warnings.json"), "w", encoding="utf-8") as f:
         json.dump(warnings, f, ensure_ascii=False)
     for warning in warnings:
-        print(f"[shotflow] warning: {warning}", flush=True)
+        print(f"[samebutwow] warning: {warning}", flush=True)
     settings = render_settings(scene, args.mode)
     with open(os.path.join(os.path.dirname(os.path.abspath(out_path)), f"{args.mode}_render_settings.json"), "w", encoding="utf-8") as f:
         json.dump(settings, f)
-    print("[shotflow] %s render settings: %s" % (args.mode, json.dumps(settings)), flush=True)
+    print("[samebutwow] %s render settings: %s" % (args.mode, json.dumps(settings)), flush=True)
     if settings.get("device") == "CPU":
-        print("[shotflow] note: Cycles found no GPU device, so this render uses the CPU and takes several times longer.", flush=True)
+        print("[samebutwow] note: Cycles found no GPU device, so this render uses the CPU and takes several times longer.", flush=True)
 
     if args.stills:
         # A few single frames to judge the look, with this mode's settings (no video is written).
@@ -504,11 +504,11 @@ def main():
             scene.frame_set(min(scene.frame_end, frame_at(seconds, scene)))
             scene.render.filepath = os.path.join(stills_dir, f"{args.mode}_{seconds:06.2f}s.png")
             bpy.ops.render.render(write_still=True)
-            print(f"[shotflow] still {seconds:.2f}s -> {scene.render.filepath}", flush=True)
+            print(f"[samebutwow] still {seconds:.2f}s -> {scene.render.filepath}", flush=True)
         return
 
     if args.mode == "final":
-        print("[shotflow] final render: the first frame can take a few minutes while Blender prepares its render kernels.", flush=True)
+        print("[samebutwow] final render: the first frame can take a few minutes while Blender prepares its render kernels.", flush=True)
     scene.render.filepath = os.path.abspath(out_path)
     bpy.ops.render.render(animation=True)
 
@@ -639,7 +639,7 @@ export function initBlenderProject(outDir, opts = {}) {
   const sizeKey = SIZES[opts.size] ? opts.size : "9:16";
   const { width, height } = SIZES[sizeKey];
   const fps = Number(opts.fps) || 30;
-  const title = opts.title || "ShotFlow Mode 1D Scene";
+  const title = opts.title || "SameButWow Mode 1D Scene";
   const voice = opts.voice || undefined; // undefined: chosen per beat from the narration's language
   const pace = Number(opts.pace) || 1.0;
   const musicStyle = opts.musicStyle || "lofi";
@@ -831,15 +831,15 @@ export async function renderBlenderProject(dir, opts = {}) {
   const blender = findBlenderBinary();
   if (!blender.found) {
     throw new Error(
-      "Blender not found. Install via 'brew install --cask blender' or set SHOTFLOW_BLENDER=/path/to/blender"
+      "Blender not found. Install via 'brew install --cask blender' or set SAMEBUTWOW_BLENDER=/path/to/blender"
     );
   }
 
   const mode = opts.mode === "final" ? "final" : "draft";
   const timelinePath = path.join(absDir, "timeline.json");
   const scriptPath = path.join(absDir, "scene_builder.py");
-  if (!fs.existsSync(timelinePath)) throw new Error(`Missing timeline.json in ${absDir}. Run 'shotflow blender init' first.`);
-  if (!fs.existsSync(scriptPath)) throw new Error(`Missing scene_builder.py in ${absDir}. Run 'shotflow blender init' first.`);
+  if (!fs.existsSync(timelinePath)) throw new Error(`Missing timeline.json in ${absDir}. Run 'samebutwow blender init' first.`);
+  if (!fs.existsSync(scriptPath)) throw new Error(`Missing scene_builder.py in ${absDir}. Run 'samebutwow blender init' first.`);
 
   const outSub = path.join(absDir, "out");
   fs.mkdirSync(outSub, { recursive: true });
@@ -861,8 +861,8 @@ export async function renderBlenderProject(dir, opts = {}) {
   const scriptText = fs.readFileSync(scriptPath, "utf8");
   if ((samples > 0 || scale > 0 || stills.length > 0) && !scriptText.includes('"--stills"')) {
     throw new Error(
-      "This scene_builder.py was written by an older ShotFlow and does not read --samples, --scale or --stills. " +
-        "Run 'shotflow blender init <dir> --force' to get the current template (your file is kept as scene_builder.py.bak) and move your scene over, or set the values inside the script."
+      "This scene_builder.py was written by an older SameButWow and does not read --samples, --scale or --stills. " +
+        "Run 'samebutwow blender init <dir> --force' to get the current template (your file is kept as scene_builder.py.bak) and move your scene over, or set the values inside the script."
     );
   }
 
@@ -874,7 +874,7 @@ export async function renderBlenderProject(dir, opts = {}) {
   if (opts.eevee) {
     if (mode !== "final") throw new Error("--eevee is for --final: a draft is already rendered with Eevee.");
     if (!scriptText.includes('"--engine"')) {
-      throw new Error("This scene_builder.py was written by an older ShotFlow and does not read --engine. Run 'shotflow blender init <dir> --force' to get the current template (your file is kept as scene_builder.py.bak) and move your scene over.");
+      throw new Error("This scene_builder.py was written by an older SameButWow and does not read --engine. Run 'samebutwow blender init <dir> --force' to get the current template (your file is kept as scene_builder.py.bak) and move your scene over.");
     }
     bArgs.push("--engine", "eevee");
   }
@@ -890,7 +890,7 @@ export async function renderBlenderProject(dir, opts = {}) {
     try {
       return JSON.parse(fs.readFileSync(settingsPath, "utf8"));
     } catch {
-      return null; // a scene_builder.py from an older ShotFlow writes no settings
+      return null; // a scene_builder.py from an older SameButWow writes no settings
     }
   };
   const sizeWarnings = (settings) => {
@@ -907,7 +907,7 @@ export async function renderBlenderProject(dir, opts = {}) {
       const list = JSON.parse(fs.readFileSync(sceneWarningsPath, "utf8"));
       return Array.isArray(list) ? list.map(String) : [];
     } catch {
-      return []; // a scene_builder.py from an older ShotFlow writes no report
+      return []; // a scene_builder.py from an older SameButWow writes no report
     }
   };
   try {
@@ -962,10 +962,10 @@ export async function renderBlenderProject(dir, opts = {}) {
     muxProgramAudio(resolvedRawVideo, videoPath, { narration: narrationMaster, bgm: bgmPath, bgmVolume: 0.22, workDir: outSub });
   }
 
-  // A draft says so in the file itself, so 'shotflow check' and anyone handed the file can tell.
+  // A draft says so in the file itself, so 'samebutwow check' and anyone handed the file can tell.
   if (mode === "draft") {
     const tagged = path.join(outSub, ".draft_tagged.mp4");
-    execFileSync("ffmpeg", ["-y", "-v", "error", "-i", videoPath, "-map", "0", "-c", "copy", "-metadata", `comment=${SHOTFLOW_TAGS.draft}`, "-movflags", "+faststart", tagged], { env: ENV_WITH_PATH });
+    execFileSync("ffmpeg", ["-y", "-v", "error", "-i", videoPath, "-map", "0", "-c", "copy", "-metadata", `comment=${SAMEBUTWOW_TAGS.draft}`, "-movflags", "+faststart", tagged], { env: ENV_WITH_PATH });
     fs.renameSync(tagged, videoPath);
   }
 

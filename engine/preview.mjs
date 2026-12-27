@@ -1,5 +1,5 @@
 /**
- * ShotFlow 3-Gate Preview (Look Check & Storyboard) & Same-Source Artwork Trio Exporter
+ * SameButWow 3-Gate Preview (Look Check & Storyboard) & Same-Source Artwork Trio Exporter
  * - generateLookPreviews: 2-4 candidate look frames before full rendering
  * - generateStoryboardSheet: keyframe storyboard HTML + JSON per scene
  * - exportArtworkTrio: same-source Still PNG + Drawing Timelapse MP4 + Transparent Spot Art PNG
@@ -28,7 +28,7 @@ function esc(s = "") {
 export async function generateLookPreviews(projectDir, outDir, opts = {}) {
   const video = JSON.parse(fs.readFileSync(path.join(projectDir, "video.json"), "utf8"));
   const scenes = JSON.parse(fs.readFileSync(path.join(projectDir, "scenes.json"), "utf8"));
-  const heroScene = scenes[0] || { id: "scene_01", layout: "hero", headline: video.title || "ShotFlow" };
+  const heroScene = scenes[0] || { id: "scene_01", layout: "hero", headline: video.title || "SameButWow" };
   const lookNames = opts.looks || ["midnight", "studio", "editorial", "blueprint"];
   const sizeCfg = SIZES[opts.size || video.size || "16:9"] || SIZES["16:9"];
 
@@ -337,7 +337,7 @@ export function buildMode1CStyleGalleryHtml(outPath, opts = {}) {
   const inlineScene = sceneSource
     ? `${fs.readFileSync(new URL("./mode1c/scene_api.js", import.meta.url), "utf8")}\n${sceneSource}`.replace(/<\/script>/gi, "<\\/script>")
     : "";
-  const title = opts.title || "ShotFlow Mode 1C — 35-Style Interactive Studio";
+  const title = opts.title || "SameButWow Mode 1C — 35-Style Interactive Studio";
 
   const defaultBeats = [
     {
@@ -808,7 +808,7 @@ ${inlineStylesCode}
   const TOTAL_DUR = ${Number(durationSec.toFixed(3))};
   const MORPH_SEC = 0.45;
   const ALLOWED_STYLES = ${safeJson(allowedStyles)};
-  let SHOTFLOW_SCENE = null;
+  let SAMEBUTWOW_SCENE = null;
   const TEXT_SWAP_SEC = 0.1; // at a beat change: old text out, then new text in, each over this time
   const SCENE_PUSH_PER_SEC = 0.01; // a custom scene is scaled up this much per second of its beat ...
   const SCENE_PUSH_MAX = 0.12; // ... up to this much (content inside s.area stays in the frame)
@@ -1126,19 +1126,19 @@ ${inlineStylesCode}
     const cx = W * 0.5;
     const cy = H * (W < H ? 0.43 : 0.46);
 
-    if (SHOTFLOW_SCENE && typeof SHOTFLOW_SCENE.drawBeat === "function") {
+    if (SAMEBUTWOW_SCENE && typeof SAMEBUTWOW_SCENE.drawBeat === "function") {
       // A custom scene draws everything between the background and the caption card.
       ctx.save();
       // A slow push-in over the beat keeps a held picture alive (small back-and-forth motion alone reads as a
       // frozen frame, to a viewer and to the freeze check). A scene turns it off with  camera: false.
-      if (SHOTFLOW_SCENE.camera !== false) {
+      if (SAMEBUTWOW_SCENE.camera !== false) {
         const area = sceneArea(W < H);
         const push = 1 + Math.min(SCENE_PUSH_MAX, SCENE_PUSH_PER_SEC * Math.max(0, localT));
         ctx.translate(area.cx, area.cy);
         ctx.scale(push, push);
         ctx.translate(-area.cx, -area.cy);
       }
-      SHOTFLOW_SCENE.drawBeat(ctx, createSceneApi({ kit, beat, index: BEATS.indexOf(beat), local: localT, dur, t, boil, pal, dark: isDark }));
+      SAMEBUTWOW_SCENE.drawBeat(ctx, createSceneApi({ kit, beat, index: BEATS.indexOf(beat), local: localT, dur, t, boil, pal, dark: isDark }));
       ctx.restore();
     } else {
     const b1 = clamp(p / 0.35, 0, 1);
@@ -1428,7 +1428,7 @@ ${inlineStylesCode}
   window.BEATS = BEATS;
   // For the render's checks: draws the frame at \`t\` and reports what a custom scene put on it.
   window.sceneAudit = (t) => {
-    if (!SHOTFLOW_SCENE) return null;
+    if (!SAMEBUTWOW_SCENE) return null;
     drawScene(t);
     const area = sceneArea(W < H);
     return { elements: sceneStats.elements, texts: sceneStats.texts.slice(), area, width: W, height: H };
@@ -1488,7 +1488,7 @@ export async function exportMode1CVideo(outDir, opts = {}) {
   const rawBeats = Array.isArray(opts.beats) && opts.beats.length > 0
     ? opts.beats
     : [
-        { id: "01", title: "ShotFlow Mode 1C", subtitle: "三十五種手繪與印刷風格，一鍵套用即時預覽。", motif: "network" },
+        { id: "01", title: "SameButWow Mode 1C", subtitle: "三十五種手繪與印刷風格，一鍵套用即時預覽。", motif: "network" },
         { id: "02", title: "音訊同步時間軸", subtitle: "自動依旁白長度切分段落，確保畫面與聲音零重疊。", motif: "arch" },
         { id: "03", title: "本地無頭輸出", subtitle: "透過 Playwright 與 FFmpeg 產出高畫質短影音。", motif: "beacon" }
       ];

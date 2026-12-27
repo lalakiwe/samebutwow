@@ -1,6 +1,15 @@
 # Changelog
 
-## [1.1.0](https://github.com/lalakiwe/shotflow/releases/tag/v1.1.0) — 2026-12-27 (UTC)
+## Unreleased
+
+### Breaking changes for SameButWow
+
+- Run `git remote set-url origin https://github.com/lalakiwe/samebutwow.git` in an existing clone. After updating, run `npm ci` and reinstall the agent skill. The installer leaves the previous skill directory intact.
+- Update scripts to call `node bin/samebutwow.mjs`, use the `SAMEBUTWOW_` environment prefix and read `samebutwowVersion` in render metadata. To reuse an existing Python environment, point `SAMEBUTWOW_VENV_DIR` at it. The default cache and virtual environment are now `~/.samebutwow-cache` and `~/.samebutwow-venv`.
+- In custom Mode 1C JavaScript, assign the drawing object to `SAMEBUTWOW_SCENE`. Keep your source footage and project JSON. Finish active renders before switching versions because lock files and cache paths have changed.
+- New exports use `samebutwow:draft` and `samebutwow:silent-by-request` markers. Use the matching release to check older drafts or pass `--silent-ok` for intentionally silent files. The v1.1.0 archive retains its original commands.
+
+## [1.1.0](https://github.com/lalakiwe/samebutwow/releases/tag/v1.1.0) — 2026-12-27 (UTC)
 
 ### Getting started
 
@@ -17,7 +26,7 @@
 
 | Date (UTC) | Merged changes |
 |---|---|
-| 2026-12-26 | Full Blender checks on Apple Silicon [#33](https://github.com/lalakiwe/shotflow/pull/33), on-demand skill guides and standard Apache 2.0 license text [#34](https://github.com/lalakiwe/shotflow/pull/34) |
-| 2026-12-26 | Windows support [#12](https://github.com/lalakiwe/shotflow/pull/12), guided examples [#13](https://github.com/lalakiwe/shotflow/pull/13), parallel CI [#30](https://github.com/lalakiwe/shotflow/pull/30), audio and frame capture fixes [#31](https://github.com/lalakiwe/shotflow/pull/31), separate Apple Silicon validation [#32](https://github.com/lalakiwe/shotflow/pull/32) |
-| 2026-12-23 | Slideshow, CJK timing and silent media smoke tests [#6](https://github.com/lalakiwe/shotflow/pull/6) |
-| 2026-12-22 | Shared environment detection and media quality checks [#5](https://github.com/lalakiwe/shotflow/pull/5) |
+| 2026-12-26 | Full Blender checks on Apple Silicon [#33](https://github.com/lalakiwe/samebutwow/pull/33), on-demand skill guides and standard Apache 2.0 license text [#34](https://github.com/lalakiwe/samebutwow/pull/34) |
+| 2026-12-26 | Windows support [#12](https://github.com/lalakiwe/samebutwow/pull/12), guided examples [#13](https://github.com/lalakiwe/samebutwow/pull/13), parallel CI [#30](https://github.com/lalakiwe/samebutwow/pull/30), audio and frame capture fixes [#31](https://github.com/lalakiwe/samebutwow/pull/31), separate Apple Silicon validation [#32](https://github.com/lalakiwe/samebutwow/pull/32) |
+| 2026-12-23 | Slideshow, CJK timing and silent media smoke tests [#6](https://github.com/lalakiwe/samebutwow/pull/6) |
+| 2026-12-22 | Shared environment detection and media quality checks [#5](https://github.com/lalakiwe/samebutwow/pull/5) |

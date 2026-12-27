@@ -135,7 +135,7 @@ test("UR-2: narration defaults to the edge-tts neural voice; piper is the local 
   assert.match(noPiper.notices.join(" "), /piper is not installed/);
   const noVoice = planNarration({ text: EN, voice: "en_GB-cori-high", available: all });
   assert.deepEqual(engines(noVoice), ["piper:en_US-lessac-high", "edge-tts:en-US-AndrewNeural", "say:en-US-AndrewNeural"]);
-  assert.match(noVoice.notices.join(" "), /voice 'en_GB-cori-high' is not installed.*shotflow voices install en_GB-cori-high/);
+  assert.match(noVoice.notices.join(" "), /voice 'en_GB-cori-high' is not installed.*samebutwow voices install en_GB-cori-high/);
   // A forced engine is respected.
   assert.deepEqual(engines(planNarration({ text: EN, ttsEngine: "say", available: all })), ["say:en-US-AndrewNeural"]);
 });
@@ -164,8 +164,8 @@ echo "edge-tts $args" >> "${log}"
 ffmpeg -y -v error -f lavfi -i "sine=frequency=330:duration=2" -c:a libmp3lame "$media"
 printf 'WEBVTT\\n\\n00:00:00.100 --> 00:00:01.900\\nstand in\\n' > "$subs"
 `, { mode: 0o755 });
-    const env = { ...process.env, SHOTFLOW_VENV_DIR: venv, SHOTFLOW_PIPER_DIR: voices };
-    delete env.SHOTFLOW_PIPER_MODEL;
+    const env = { ...process.env, SAMEBUTWOW_VENV_DIR: venv, SAMEBUTWOW_PIPER_DIR: voices };
+    delete env.SAMEBUTWOW_PIPER_MODEL;
     const calls = () => (fs.existsSync(log) ? fs.readFileSync(log, "utf8").trim().split("\n") : []);
     const tts = (...args) => {
       const res = runCli(["tts", ...args], { env });
@@ -234,7 +234,7 @@ test("UR-2: the skill tells agents to narrate with the edge-tts neural voice, wi
   assert.ok(!/--pitch|--rate=/.test(skill), "no rate or pitch options are prescribed: the CLI has only --pace");
   assert.ok(!/MultilingualNeural/.test(skill), "no edge-tts voice is recommended by mood");
   assert.ok(!/do not write `"voice"` into `video\.json`/.test(skill), "init writes the default voice; the policy must not forbid it");
-  assert.match(skill, /`shotflow init` writes the default there/);
+  assert.match(skill, /`samebutwow init` writes the default there/);
   const setup = fs.readFileSync(path.join(root, "scripts", "setup.sh"), "utf8");
   assert.match(setup, /pip" install -q --upgrade piper-tts/);
   assert.match(setup, /piper\.download_voices "\$PIPER_VOICE"/);
@@ -313,7 +313,7 @@ echo "cli" >> "${log}"
 ffmpeg -y -v error -f lavfi -i "sine=frequency=330:duration=2.3" -c:a libmp3lame "$media"
 printf 'WEBVTT\\n\\n00:00:00.100 --> 00:00:01.000\\n模式有四種。\\n\\n00:00:01.400 --> 00:00:02.200\\n外觀可以換。\\n' > "$subs"
 `, { mode: 0o755 });
-    const env = { ...process.env, SHOTFLOW_VENV_DIR: venv, SHOTFLOW_PIPER_DIR: path.join(dir, "no-voices") };
+    const env = { ...process.env, SAMEBUTWOW_VENV_DIR: venv, SAMEBUTWOW_PIPER_DIR: path.join(dir, "no-voices") };
     const wordsFile = path.join(dir, "words.json");
     const tts = () => {
       const res = runCli(["tts", ZH, "--out", path.join(dir, "zh.mp3"), "--words", wordsFile], { env });
@@ -373,8 +373,8 @@ if grep -q FLAKY "$file"; then n=$(cat "${dir}/flaky.count" 2>/dev/null || echo 
 ffmpeg -y -v error -f lavfi -i "sine=frequency=330:duration=2" -c:a libmp3lame "$media"
 printf 'WEBVTT\\n\\n00:00:00.100 --> 00:00:01.900\\nstand in\\n' > "$subs"
 `, { mode: 0o755 });
-    const env = { ...process.env, SHOTFLOW_VENV_DIR: venv, SHOTFLOW_PIPER_DIR: voices, SHOTFLOW_TTS_RETRY_MS: "20" };
-    delete env.SHOTFLOW_PIPER_MODEL;
+    const env = { ...process.env, SAMEBUTWOW_VENV_DIR: venv, SAMEBUTWOW_PIPER_DIR: voices, SAMEBUTWOW_TTS_RETRY_MS: "20" };
+    delete env.SAMEBUTWOW_PIPER_MODEL;
     const calls = () => fs.readFileSync(log, "utf8").trim().split("\n");
 
     // Two failures in a row: the same voice is tried again and speaks; no other narrator is called.
@@ -431,11 +431,11 @@ test("T2-8-1: Chinese narration with digits or Latin words is timed token by tok
   assert.ok(aligned.every((c, i) => i === 0 || c.startSec >= aligned[i - 1].startSec));
   // English is unchanged: one token per word.
   assert.deepEqual(estimateWordTimings("Water at 92 degrees.", 3).map((c) => c.word), ["Water", "at", "92", "degrees."]);
-  // "用ShotFlow做" keeps the Latin word whole.
-  assert.deepEqual(estimateWordTimings("用ShotFlow做影片", 3).map((c) => c.word), ["用", "ShotFlow", "做", "影", "片"]);
+  // "用SameButWow做" keeps the Latin word whole.
+  assert.deepEqual(estimateWordTimings("用SameButWow做影片", 3).map((c) => c.word), ["用", "SameButWow", "做", "影", "片"]);
 });
 
-test("T1-8-1: 'shotflow narrate' speaks the clips before the keyframe images exist and says how to get the subtitles later", { skip: POSIX_SKIP }, () => {
+test("T1-8-1: 'samebutwow narrate' speaks the clips before the keyframe images exist and says how to get the subtitles later", { skip: POSIX_SKIP }, () => {
   const dir = tmpDir("narrate-early");
   try {
     const venv = path.join(dir, "venv");
@@ -449,8 +449,8 @@ out=""
 while [ $# -gt 0 ]; do case "$1" in --output_file) out="$2"; shift;; esac; shift; done
 ffmpeg -y -v error -f lavfi -i "sine=frequency=220:duration=2" -ar 22050 -ac 1 "$out"
 `, { mode: 0o755 });
-    const env = { ...process.env, SHOTFLOW_VENV_DIR: venv, SHOTFLOW_PIPER_DIR: voices };
-    delete env.SHOTFLOW_PIPER_MODEL;
+    const env = { ...process.env, SAMEBUTWOW_VENV_DIR: venv, SAMEBUTWOW_PIPER_DIR: voices };
+    delete env.SAMEBUTWOW_PIPER_MODEL;
     const proj = path.join(dir, "proj");
     fs.mkdirSync(proj);
     fs.writeFileSync(path.join(proj, "a01.txt"), "The first line of the story.");
@@ -459,7 +459,7 @@ ffmpeg -y -v error -f lavfi -i "sine=frequency=220:duration=2" -ar 22050 -ac 1 "
     assert.equal(early.status, 0, early.stderr);
     assert.ok(fs.existsSync(path.join(proj, "a01.mp3")) && fs.existsSync(path.join(proj, "a02.mp3")));
     assert.ok(!fs.existsSync(path.join(proj, "subtitles.srt")));
-    assert.match(early.stdout + early.stderr, /subtitles\.srt is not written yet: there are no keyframe images \(p01\.png, p02\.png, \.\.\.\) in .*proj\. Add them, then run 'shotflow subtitles .*proj'/);
+    assert.match(early.stdout + early.stderr, /subtitles\.srt is not written yet: there are no keyframe images \(p01\.png, p02\.png, \.\.\.\) in .*proj\. Add them, then run 'samebutwow subtitles .*proj'/);
     // With the images in place the same command writes the subtitles; `subtitles` alone still needs images.
     for (const id of ["01", "02"]) fs.writeFileSync(path.join(proj, `p${id}.png`), fs.readFileSync(path.join(import.meta.dirname, "..", "examples", "story.json")).subarray(0, 0));
     const later = runCli(["narrate", proj, "--offline"], { env });
@@ -489,11 +489,11 @@ n=$(cat "${dir}/calls" 2>/dev/null || echo 0); echo $((n+1)) > "${dir}/calls"
 ffmpeg -y -v error -f lavfi -i "sine=frequency=$((300 + n * 100)):duration=2" -c:a libmp3lame "$media"
 printf 'WEBVTT\\n\\n00:00:00.100 --> 00:00:01.900\\nstand in\\n' > "$subs"
 `, { mode: 0o755 });
-    const env = { ...process.env, SHOTFLOW_VENV_DIR: venv, SHOTFLOW_PIPER_DIR: path.join(dir, "novoices") };
+    const env = { ...process.env, SAMEBUTWOW_VENV_DIR: venv, SAMEBUTWOW_PIPER_DIR: path.join(dir, "novoices") };
     const proj = path.join(dir, "proj");
     writeProject(proj, { title: "V", look: "studio", size: "1:1", fps: 5 }, [{ id: "a", layout: "hero", headline: "One", narration: "This line is spoken by the default voice." }]);
     const cached = () => {
-      const cacheDir = path.join(proj, ".shotflow_cache", "tts");
+      const cacheDir = path.join(proj, ".samebutwow_cache", "tts");
       const mp3 = fs.readdirSync(cacheDir).filter((f) => f.endsWith(".mp3"));
       assert.equal(mp3.length, 1);
       return createHash("md5").update(fs.readFileSync(path.join(cacheDir, mp3[0]))).digest("hex");

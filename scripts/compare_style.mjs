@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * ShotFlow Side-by-Side Reference Style Comparator
- * Builds a side-by-side comparison PNG (Reference | ShotFlow Render) via ffmpeg
+ * SameButWow Side-by-Side Reference Style Comparator
+ * Builds a side-by-side comparison PNG (Reference | SameButWow Render) via ffmpeg
  * and extracts basic image dimensions & metadata into style_tokens.json.
  */
 

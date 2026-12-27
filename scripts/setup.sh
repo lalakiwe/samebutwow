@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 REAL_HOME="${HOME:-$(getent passwd "$(id -u)" 2>/dev/null | cut -d: -f6 || echo "")}"
-VENV_DIR="${SHOTFLOW_VENV_DIR:-$HOME/.shotflow-venv}"
-[[ ! -d "$VENV_DIR" && -d "$REAL_HOME/.shotflow-venv" ]] && VENV_DIR="$REAL_HOME/.shotflow-venv"
+VENV_DIR="${SAMEBUTWOW_VENV_DIR:-$HOME/.samebutwow-venv}"
+[[ ! -d "$VENV_DIR" && -d "$REAL_HOME/.samebutwow-venv" ]] && VENV_DIR="$REAL_HOME/.samebutwow-venv"
 # Local narration voice (used with --offline, by name, and as the fallback): the piper "high" model
 # (see engine/tts.mjs PIPER_DEFAULT_VOICES). The default voice is edge-tts, installed below as well.
 PIPER_VOICE="en_US-lessac-high"
-PIPER_DIR="${SHOTFLOW_PIPER_DIR:-$HOME/.shotflow-cache/piper}"
-export PATH="/opt/homebrew/bin:/usr/local/bin:$VENV_DIR/bin:$REAL_HOME/.shotflow-venv/bin:$PATH"
+PIPER_DIR="${SAMEBUTWOW_PIPER_DIR:-$HOME/.samebutwow-cache/piper}"
+export PATH="/opt/homebrew/bin:/usr/local/bin:$VENV_DIR/bin:$REAL_HOME/.samebutwow-venv/bin:$PATH"
 
-# ShotFlow Local Render & Reference-Video Setup Script
+# SameButWow Local Render & Reference-Video Setup Script
 # Installs and verifies local dependencies for:
 #   - Mode 1A / 5A (FFmpeg + Python piper / edge-tts)
 #   - Mode 1B / 1C / 5B (FFmpeg + Node.js / Playwright / optional Remotion)
@@ -29,7 +29,7 @@ WITH_REMOTION=false
 
 usage() {
   cat <<'EOF'
-ShotFlow Local Setup Script
+SameButWow Local Setup Script
 
 Usage:
   ./scripts/setup.sh [options]
@@ -99,7 +99,7 @@ print_status() {
 
 check_env() {
   local missing=0
-  echo "=== ShotFlow Environment Check ($OS) ==="
+  echo "=== SameButWow Environment Check ($OS) ==="
 
   if has_cmd ffmpeg && has_cmd ffprobe; then
     print_status "ffmpeg" "true" "$(ffmpeg -version | head -n 1)"
@@ -182,14 +182,14 @@ check_env() {
       missing=1
     fi
     local chrome_found=""
-    for c in "${SHOTFLOW_CHROME:-}" "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" "/Applications/Chromium.app/Contents/MacOS/Chromium" \
+    for c in "${SAMEBUTWOW_CHROME:-}" "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" "/Applications/Chromium.app/Contents/MacOS/Chromium" \
              "$(command -v google-chrome 2>/dev/null || true)" "$(command -v chromium 2>/dev/null || true)" "$(command -v chromium-browser 2>/dev/null || true)"; do
       if [[ -n "$c" && -x "$c" ]]; then chrome_found="$c"; break; fi
     done
     if [[ -n "$chrome_found" ]]; then
       print_status "chrome" "true" "$chrome_found"
     else
-      print_status "chrome" "false" "Install Chrome/Chromium or set SHOTFLOW_CHROME (needed to render frames)"
+      print_status "chrome" "false" "Install Chrome/Chromium or set SAMEBUTWOW_CHROME (needed to render frames)"
       missing=1
     fi
   fi
@@ -199,7 +199,7 @@ check_env() {
 
 if [[ "$CHECK_ONLY" == "true" ]]; then
   if check_env; then
-    echo "All required dependencies are ready (run 'node bin/shotflow.mjs doctor' for a full report)."
+    echo "All required dependencies are ready (run 'node bin/samebutwow.mjs doctor' for a full report)."
     exit 0
   else
     echo "Required dependencies are missing. Run: ./scripts/setup.sh --mode $MODE"
@@ -234,7 +234,7 @@ install_pkg() {
   fi
 }
 
-echo "=== Installing ShotFlow dependencies (mode: $MODE) ==="
+echo "=== Installing SameButWow dependencies (mode: $MODE) ==="
 
 # 1. FFmpeg (required for 1A, 1B, 1C, and ref)
 if ! has_cmd ffmpeg || ! has_cmd ffprobe; then
@@ -294,7 +294,7 @@ if [[ "$MODE" == "ref" || "$MODE" == "all" ]]; then
   fi
 fi
 
-# 4. Modes 1B & 1C: Node.js / npm + ShotFlow Native Engine deps (playwright-core)
+# 4. Modes 1B & 1C: Node.js / npm + SameButWow Native Engine deps (playwright-core)
 if [[ "$MODE" == "1b" || "$MODE" == "1c" || "$MODE" == "all" ]]; then
   if ! has_cmd node || ! has_cmd npm; then
     echo "-> Installing Node.js..."
@@ -305,10 +305,10 @@ if [[ "$MODE" == "1b" || "$MODE" == "1c" || "$MODE" == "all" ]]; then
 
   REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
   if [[ -f "$REPO_ROOT/package.json" ]]; then
-    echo "-> Installing ShotFlow Native Engine npm dependencies (playwright-core)..."
+    echo "-> Installing SameButWow Native Engine npm dependencies (playwright-core)..."
     (cd "$REPO_ROOT" && npm install --no-audit --no-fund)
-    echo "-> Installing Playwright's ffmpeg build (used by 'shotflow record' video capture)..."
-    (cd "$REPO_ROOT" && npx --no-install playwright-core install ffmpeg) || echo "   (skipped: 'shotflow record' will be unavailable until 'npx playwright-core install ffmpeg' succeeds)"
+    echo "-> Installing Playwright's ffmpeg build (used by 'samebutwow record' video capture)..."
+    (cd "$REPO_ROOT" && npx --no-install playwright-core install ffmpeg) || echo "   (skipped: 'samebutwow record' will be unavailable until 'npx playwright-core install ffmpeg' succeeds)"
   fi
 
   if [[ "$WITH_REMOTION" == "true" ]]; then
@@ -320,4 +320,4 @@ fi
 echo ""
 check_env || true
 echo ""
-echo "Setup complete! Narration uses the piper voice $PIPER_VOICE by default ('node bin/shotflow.mjs voices' lists voices)."
+echo "Setup complete! Narration uses the piper voice $PIPER_VOICE by default ('node bin/samebutwow.mjs voices' lists voices)."

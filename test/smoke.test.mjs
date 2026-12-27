@@ -26,7 +26,7 @@ import { organicBlob, constructionArc, watercolorMultiWash, variableInkPath, dra
 import { STYLES_3D, build3DStyleProfile, computeHybridStyleUniforms, desaturateHex, spring3D, computeBeatCameraPose } from "../engine/styles/scene3d.mjs";
 
 test("createStarterProject scaffolds video.json and scenes.json", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shotflow-test-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "samebutwow-test-"));
   try {
     const res = createStarterProject(dir, { format: "product-launch", look: "midnight", size: "16:9", lang: "zh-TW", title: "DemoApp" });
     assert.equal(res.dir, dir);
@@ -76,7 +76,7 @@ test("buildSceneHtml renders all layouts with formula, sketch, and transparent f
         badge: "NEW",
         formula: layout === "hero" ? "a^2 + b^2 = c^2" : undefined,
         sketch: layout === "bento",
-        codeLines: [{ text: "shotflow render .", triggerWord: "local" }],
+        codeLines: [{ text: "samebutwow render .", triggerWord: "local" }],
         cards: [{ title: "A", body: "B", icon: "zap", triggerWord: "synced" }],
         bullets: [{ text: "Bullet 1", icon: "check", triggerWord: "quality" }],
         ctaPill: "Try Now",
@@ -97,12 +97,12 @@ test("buildSceneHtml renders all layouts with formula, sketch, and transparent f
 });
 
 test("CLI --help exposes record, gif/mov, transparent, and doctor runs cleanly", () => {
-  const cli = path.resolve(import.meta.dirname, "../bin/shotflow.mjs");
+  const cli = path.resolve(import.meta.dirname, "../bin/samebutwow.mjs");
   const helpOut = execFileSync(process.execPath, [cli, "--help"], { encoding: "utf8" });
-  assert.match(helpOut, /shotflow record/);
+  assert.match(helpOut, /samebutwow record/);
   assert.match(helpOut, /--transparent/);
   const docOut = execFileSync(process.execPath, [cli, "doctor"], { encoding: "utf8" });
-  assert.match(docOut, /ShotFlow Engine Doctor/);
+  assert.match(docOut, /SameButWow Engine Doctor/);
   assert.ok(Object.keys(FORMATS).length >= 3);
 });
 
@@ -124,7 +124,7 @@ test("Procedural music synthesizer, beat detector, variation planner, and organi
   assert.ok(Object.keys(MUSIC_STYLES).length >= 10);
   assert.ok(Object.keys(SFX_PACKS).length >= 5);
 
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shotflow-music-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "samebutwow-music-"));
   try {
     const wavPath = path.join(dir, "bgm.wav");
     const res = writeMusicWav(wavPath, { style: "lofi", sfxPack: "organico", durationSec: 4, seed: 99, cutTimes: [1.0, 2.5] });
@@ -169,7 +169,7 @@ test("All 21 music styles, adaptive layout, catalog batch, character budget, pho
   assert.equal(budget.truncated, true);
   assert.ok(budget.text.endsWith("…"));
 
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shotflow-full-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "samebutwow-full-"));
   try {
     assert.equal(ACOUSTIC_INSTRUMENTS.length, 8);
     assert.equal(auditMusicCraft({ style: "lofi", durationSec: 12, duckingDb: 8 }).passed, true);
@@ -217,7 +217,7 @@ test("Closed-form spring, 13 shape-morphs, style-from-ref, 3-gate previews, LUFS
   const overlapBad = checkTextOverArt([{ id: "t1", x: 10, y: 10, w: 100, h: 40 }], [{ id: "a1", x: 50, y: 20, w: 100, h: 100 }]);
   assert.equal(overlapBad.passed, false);
 
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shotflow-gap-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "samebutwow-gap-"));
   try {
     // 4. Style-from-ref & multi-style photo recreate
     const samplePng = path.join(dir, "ref.png");
@@ -296,7 +296,7 @@ test("3D style profile mapping, curated 10 STYLES_3D, spring3D, and camera pose 
 });
 
 test("buildMode1CStyleGalleryHtml generates self-contained 35-style Mode 1C HTML with custom beats, aspect, and CLI", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shotflow-1c-gallery-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "samebutwow-1c-gallery-"));
   try {
     const outHtml = path.join(dir, "index.html");
     const customBeats = [
@@ -339,7 +339,7 @@ test("buildMode1CStyleGalleryHtml generates self-contained 35-style Mode 1C HTML
     assert.equal(qc.tripletsPath, tripletsJpg);
     assert.ok(Array.isArray(qc.actionableIssues));
 
-    const helpOut = execFileSync(process.execPath, [path.resolve(import.meta.dirname, "../bin/shotflow.mjs"), "--help"], {
+    const helpOut = execFileSync(process.execPath, [path.resolve(import.meta.dirname, "../bin/samebutwow.mjs"), "--help"], {
       encoding: "utf8",
     });
     assert.match(helpOut, /style-gallery/);
@@ -351,7 +351,7 @@ test("buildMode1CStyleGalleryHtml generates self-contained 35-style Mode 1C HTML
 });
 
 test("render_ffmpeg.sh handles paths with spaces/apostrophes, odd-dim clamping, and temp cleanup", { skip: POSIX_SKIP }, () => {
-  const rootTmp = fs.mkdtempSync(path.join(os.tmpdir(), "shotflow-render-"));
+  const rootTmp = fs.mkdtempSync(path.join(os.tmpdir(), "samebutwow-render-"));
   try {
     const projDir = path.join(rootTmp, "Vince's test");
     fs.mkdirSync(projDir, { recursive: true });
@@ -377,14 +377,14 @@ test("render_ffmpeg.sh handles paths with spaces/apostrophes, odd-dim clamping, 
 
     const scriptPath = path.resolve(import.meta.dirname, "../scripts/render_ffmpeg.sh");
     execFileSync("bash", [scriptPath, projDir, "9:16"], {
-      env: { ...process.env, SHOTFLOW_WIDTH: "361", SHOTFLOW_HEIGHT: "641", SHOTFLOW_CACHE_DIR: path.join(os.tmpdir(), "shotflow-test-cache") },
+      env: { ...process.env, SAMEBUTWOW_WIDTH: "361", SAMEBUTWOW_HEIGHT: "641", SAMEBUTWOW_CACHE_DIR: path.join(os.tmpdir(), "samebutwow-test-cache") },
       stdio: "pipe",
     });
 
     const finalMp4 = path.join(projDir, "final.mp4");
     assert.ok(fs.existsSync(finalMp4), "final.mp4 should be created");
     assert.ok(fs.statSync(finalMp4).size > 0, "final.mp4 should be non-empty");
-    assert.equal(fs.existsSync(path.join(projDir, ".shotflow_tmp")), false, ".shotflow_tmp should be removed");
+    assert.equal(fs.existsSync(path.join(projDir, ".samebutwow_tmp")), false, ".samebutwow_tmp should be removed");
 
     const probeOut = execFileSync(
       "ffprobe",
@@ -433,7 +433,7 @@ test("estimateWordTimings and findTriggerTime handle CJK and Japanese Kana text"
 });
 
 test("checkVideo handles silent video-only MP4 and catches EOF-open freeze segments", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shotflow-silent-qc-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "samebutwow-silent-qc-"));
   try {
     const movingMp4 = path.join(dir, "moving_silent.mp4");
     execFileSync("ffmpeg", [

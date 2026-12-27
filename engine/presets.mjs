@@ -126,10 +126,10 @@ export function createStarterProject(targetDir, opts = {}) {
       id: "scene_02",
       layout: "code",
       headline: isZh ? "快速啟動專案" : "Start with a single command",
-      windowTitle: "ShotFlow CLI",
+      windowTitle: "SameButWow CLI",
       codeLines: [
-        { text: "shotflow init ./launch --format product-launch", triggerWord: isZh ? "指令" : "command" },
-        { text: "shotflow render ./launch", triggerWord: isZh ? "渲染" : "render" },
+        { text: "samebutwow init ./launch --format product-launch", triggerWord: isZh ? "指令" : "command" },
+        { text: "samebutwow render ./launch", triggerWord: isZh ? "渲染" : "render" },
         { text: "Output: out/final.mp4 (1920x1080 @ 30fps)", triggerWord: isZh ? "影片" : "MP4" },
       ],
       narration: isZh

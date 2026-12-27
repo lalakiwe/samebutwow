@@ -6,7 +6,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { IS_WIN, POSIX_SKIP } from "./helpers.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const CLI = path.join(ROOT, "bin", "shotflow.mjs");
+const CLI = path.join(ROOT, "bin", "samebutwow.mjs");
 
 const guides = path.join(ROOT, "references");
 const guideFiles = fs.readdirSync(guides).filter((file) => file.endsWith(".md"));
@@ -49,7 +49,7 @@ test("DX-1: lint script exists, passes, and CI runs lint + split tests covering 
 });
 test("CI timing summary keeps failures visible and reports skipped tests", async () => {
   const { tmpdir } = await import("node:os");
-  const dir = fs.mkdtempSync(path.join(tmpdir(), "shotflow-reporter-"));
+  const dir = fs.mkdtempSync(path.join(tmpdir(), "samebutwow-reporter-"));
   try {
     const file = path.join(dir, "sample.mjs");
     const summary = path.join(dir, "summary.md");
@@ -86,7 +86,7 @@ test("CQ-4: --help reports the package.json version", () => {
 
 test("RL-3: init refuses to overwrite an existing project unless --force is given", async () => {
   const os = await import("node:os");
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shotflow-init-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "samebutwow-init-"));
   try {
     const run = (extra = []) => {
       try {
@@ -123,7 +123,7 @@ test("DX-2: doctor probes for real, separates required from optional, and setup 
   assert.match(by.ffmpeg.detail, /ffmpeg version/, "doctor prints the FFmpeg version");
   if (by.chrome.ok) {
     assert.ok(by.webgl && by.webgl.detail !== "Hardware/Default", "WebGL renderer comes from the browser, not a guess");
-    assert.ok(by.record, "doctor reports whether 'shotflow record' can capture video");
+    assert.ok(by.record, "doctor reports whether 'samebutwow record' can capture video");
   }
 
   const json = JSON.parse(execFileSync(process.execPath, [CLI, "doctor", "--json"], { encoding: "utf8" }));
@@ -138,7 +138,7 @@ test("DX-2: doctor probes for real, separates required from optional, and setup 
 test("TS-2: tests do not depend on the working directory", () => {
   for (const file of fs.readdirSync(path.join(ROOT, "test")).filter((f) => f.endsWith(".test.mjs"))) {
     const src = fs.readFileSync(path.join(ROOT, "test", file), "utf8");
-    assert.doesNotMatch(src, /\[\s*"bin\/shotflow\.mjs"/, `${file} invokes the CLI through a cwd-relative path`);
+    assert.doesNotMatch(src, /\[\s*"bin\/samebutwow\.mjs"/, `${file} invokes the CLI through a cwd-relative path`);
     assert.doesNotMatch(src, /path\.resolve\("\."\)/, `${file} resolves paths against the cwd`);
   }
 });
@@ -150,14 +150,14 @@ test("DX-3: README Quick Start only uses commands and files that exist; spec inp
     assert.doesNotMatch(text, /^chmod \+x render_mode1c\.sh/m, `${readme} runs a script that is not in the repository`);
     assert.doesNotMatch(text, /--from-spec beats\.json/, `${readme} reuses the audio-beat file name as a story spec`);
     const help = execFileSync(process.execPath, [CLI, "--help"], { encoding: "utf8" });
-    for (const m of text.matchAll(/^node bin\/shotflow\.mjs ([a-z-]+)/gm)) {
-      assert.ok(help.includes(`shotflow ${m[1]}`), `${readme}: unknown command '${m[1]}'`);
+    for (const m of text.matchAll(/^node bin\/samebutwow\.mjs ([a-z-]+)/gm)) {
+      assert.ok(help.includes(`samebutwow ${m[1]}`), `${readme}: unknown command '${m[1]}'`);
     }
     for (const m of text.matchAll(/--from-spec (examples\/[\w.\/-]+)/g)) {
       assert.ok(fs.existsSync(path.join(ROOT, m[1])), `${readme}: ${m[1]} does not exist`);
     }
   }
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shotflow-spec-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "samebutwow-spec-"));
   try {
     const audioBeats = path.join(dir, "audio_beats.json");
     fs.writeFileSync(audioBeats, JSON.stringify({ audioPath: "bgm.wav", durationSec: 20, beats: [{ index: 1, timeSec: 4.6, strength: 0.1 }] }));
@@ -167,7 +167,7 @@ test("DX-3: README Quick Start only uses commands and files that exist; spec inp
     } catch (err) {
       failed = String(err.stderr);
     }
-    assert.match(failed || "", /no beat has a title or narration.*shotflow beats/s);
+    assert.match(failed || "", /no beat has a title or narration.*samebutwow beats/s);
     execFileSync(process.execPath, [CLI, "blender", "init", path.join(dir, "ok"), "--from-spec", path.join(ROOT, "examples", "story.json"), "--no-tts"], { stdio: "pipe" });
     const timeline = JSON.parse(fs.readFileSync(path.join(dir, "ok", "timeline.json"), "utf8"));
     assert.equal(timeline.beats.length, 3);
@@ -179,29 +179,29 @@ test("DX-3: README Quick Start only uses commands and files that exist; spec inp
 
 test("DX-4: the copied agent skill contains a working CLI", { skip: POSIX_SKIP }, async () => {
   const os = await import("node:os");
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), "shotflow-home-"));
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "samebutwow-home-"));
   try {
     execFileSync("bash", [path.join(ROOT, "scripts", "install_agents.sh"), "--agents", "claude", "--no-deps"], { env: { ...process.env, HOME: home }, stdio: "pipe" });
-    const dest = path.join(home, ".claude", "skills", "shotflow");
-    for (const f of ["SKILL.md", "LICENSE", "NOTICE", "examples/focus/scenes.json", "package.json", "package-lock.json", "bin/shotflow.mjs", "engine/renderer.mjs", "scripts/render_ffmpeg.sh"]) {
+    const dest = path.join(home, ".claude", "skills", "samebutwow");
+    for (const f of ["SKILL.md", "LICENSE", "NOTICE", "examples/focus/scenes.json", "package.json", "package-lock.json", "bin/samebutwow.mjs", "engine/renderer.mjs", "scripts/render_ffmpeg.sh"]) {
       assert.ok(fs.existsSync(path.join(dest, f)), `installed skill is missing ${f}`);
     }
     for (const file of guideFiles) {
       assert.deepEqual(fs.readFileSync(path.join(dest, "references", file)), fs.readFileSync(path.join(guides, file)));
     }
-    const help = execFileSync(process.execPath, [path.join(dest, "bin", "shotflow.mjs"), "--help"], { encoding: "utf8" });
-    assert.match(help, /shotflow render/);
+    const help = execFileSync(process.execPath, [path.join(dest, "bin", "samebutwow.mjs"), "--help"], { encoding: "utf8" });
+    assert.match(help, /samebutwow render/);
   } finally {
     fs.rmSync(home, { recursive: true, force: true });
   }
 });
 
-test("CQ-2: one tool PATH definition that honors SHOTFLOW_VENV_DIR", async () => {
+test("CQ-2: one tool PATH definition that honors SAMEBUTWOW_VENV_DIR", async () => {
   const { buildToolPath } = await import("../engine/env.mjs");
-  assert.match(buildToolPath({ HOME: "/home/u", PATH: "/bin" }, "linux"), /:\/home\/u\/\.shotflow-venv\/bin:\/bin$/);
-  assert.match(buildToolPath({ HOME: "/home/u", PATH: "/bin", SHOTFLOW_VENV_DIR: "/opt/venv" }, "linux"), /:\/opt\/venv\/bin:\/bin$/);
-  assert.equal(buildToolPath({ USERPROFILE: "C:\\Users\\u", Path: "C:\\Windows" }, "win32"), "C:\\Users\\u\\.shotflow-venv\\Scripts;C:\\Windows");
-  assert.equal(buildToolPath({ USERPROFILE: "C:\\Users\\u", PATH: "C:\\Windows", SHOTFLOW_VENV_DIR: "D:\\venv" }, "win32"), "D:\\venv\\Scripts;C:\\Windows");
+  assert.match(buildToolPath({ HOME: "/home/u", PATH: "/bin" }, "linux"), /:\/home\/u\/\.samebutwow-venv\/bin:\/bin$/);
+  assert.match(buildToolPath({ HOME: "/home/u", PATH: "/bin", SAMEBUTWOW_VENV_DIR: "/opt/venv" }, "linux"), /:\/opt\/venv\/bin:\/bin$/);
+  assert.equal(buildToolPath({ USERPROFILE: "C:\\Users\\u", Path: "C:\\Windows" }, "win32"), "C:\\Users\\u\\.samebutwow-venv\\Scripts;C:\\Windows");
+  assert.equal(buildToolPath({ USERPROFILE: "C:\\Users\\u", PATH: "C:\\Windows", SAMEBUTWOW_VENV_DIR: "D:\\venv" }, "win32"), "D:\\venv\\Scripts;C:\\Windows");
   const sources = [...fs.readdirSync(path.join(ROOT, "engine")).map((f) => path.join("engine", f)), ...fs.readdirSync(path.join(ROOT, "scripts")).map((f) => path.join("scripts", f))].filter((f) => f.endsWith(".mjs"));
   const definers = sources.filter((f) => /const ENV_WITH_PATH\s*=/.test(fs.readFileSync(path.join(ROOT, f), "utf8")));
   assert.deepEqual(definers, [path.join("engine", "env.mjs")]);
@@ -246,7 +246,7 @@ test("T7A-7-1 / T7B-7-5 / T2-7-5: the skill states the timing each renderer real
   assert.match(script, /d \+ 0\.5/, "the script still pads by 0.5 s, as documented");
 
   const { initBlenderProject } = await import("../engine/blender.mjs");
-  const dir = fs.mkdtempSync(path.join((await import("node:os")).tmpdir(), "shotflow-timeline-"));
+  const dir = fs.mkdtempSync(path.join((await import("node:os")).tmpdir(), "samebutwow-timeline-"));
   try {
     const res = initBlenderProject(dir, { title: "T", size: "9:16", fps: 30, noTts: true, beats: [{ id: "01", title: "Hook", narration: "Opening beat.", durationSec: 2 }] });
     const beat = JSON.parse(fs.readFileSync(res.timelinePath, "utf8")).beats[0];
@@ -336,7 +336,7 @@ test("T2-7-2: The creative animation guide sends 2D Mode 1C work through the bui
 test("TR-7-2: the Mode 1D instructions say how to make a heavy title without filling in Chinese characters", async () => {
   const { initBlenderProject } = await import("../engine/blender.mjs");
   const section = readGuide("blender-3d");
-  const dir = fs.mkdtempSync(path.join((await import("node:os")).tmpdir(), "shotflow-meta-1d-"));
+  const dir = fs.mkdtempSync(path.join((await import("node:os")).tmpdir(), "samebutwow-meta-1d-"));
   try {
     initBlenderProject(dir, { size: "9:16", fps: 24, title: "T", noTts: true, offline: true, beats: [{ title: "One", narration: "One." }] });
     const script = fs.readFileSync(path.join(dir, "scene_builder.py"), "utf8");
@@ -393,15 +393,15 @@ test("FU-7-4 / TR-7-6: the Mode 1D final step keeps the project's frame size and
   assert.match(final, /renderSettings|render_settings\.json/, "the step says where the settings used are recorded");
 });
 
-test("T4-7-3 / TR-7-9: the Mode 1C hand-mix recipe masters with 'shotflow master', not one-pass loudnorm", () => {
+test("T4-7-3 / TR-7-9: the Mode 1C hand-mix recipe masters with 'samebutwow master', not one-pass loudnorm", () => {
   const skill = readGuide("creative-animation") + "\n" + readGuide("tools");
   assert.doesNotMatch(skill, /amix`[^\n]*loudnorm=I=-14/, "the recipe no longer chains loudnorm after amix");
-  assert.match(skill, /shotflow master <audio-or-video>/);
+  assert.match(skill, /samebutwow master <audio-or-video>/);
   const recipe = skill.slice(skill.indexOf("pass the exact computed `adelay` values"));
-  assert.match(recipe.slice(0, 700), /shotflow master/);
+  assert.match(recipe.slice(0, 700), /samebutwow master/);
   assert.match(recipe.slice(0, 700), /do not (use|add) [^.]*loudnorm/i);
   const help = execFileSync(process.execPath, [CLI, "--help"], { encoding: "utf8" });
-  assert.match(help, /shotflow master <audio-or-video> \[--out <file>\]/);
+  assert.match(help, /samebutwow master <audio-or-video> \[--out <file>\]/);
 });
 
 test("TR-7-15: the Chinese guide does not promise word-by-word sync that the speech engines do not deliver", () => {
@@ -433,7 +433,7 @@ test("T7L-8-1 / T7L-8-2 / T7L-8-3 / T3-8-6 / T3-8-7 / T3-8-9 / T8-8-6: the skill
   assert.doesNotMatch(voices, /^default \(en\)/m);
   let message = "";
   try {
-    execFileSync(process.execPath, [CLI, "music", "--style", "nope", "--out", "/tmp/shotflow-nope.wav"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+    execFileSync(process.execPath, [CLI, "music", "--style", "nope", "--out", "/tmp/samebutwow-nope.wav"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
   } catch (err) {
     message = String(err.stderr);
   }
@@ -442,12 +442,12 @@ test("T7L-8-1 / T7L-8-2 / T7L-8-3 / T3-8-6 / T3-8-7 / T3-8-9 / T8-8-6: the skill
 
 test("FU-8-9 / FU-8-10: the skill documents per-picture moves for Mode 1A, and an every-mode set includes the prompt packs of the modes that cannot render here", () => {
   const section = readGuide("slideshow");
-  assert.match(section, /SHOTFLOW_MOVES=in,hold,left/);
+  assert.match(section, /SAMEBUTWOW_MOVES=in,hold,left/);
   assert.match(section, /`auto`, `in`, `out`, `right`, `left`, `up`, `down`, `hold`/);
   const set = readGuide("series");
   assert.match(set, /write the prompt pack of each of those modes as part of the set/);
   assert.doesNotMatch(set, /deliver their prompt packs if the user wants them/);
-  assert.match(fs.readFileSync(path.join(ROOT, "scripts", "render_ffmpeg.sh"), "utf8"), /SHOTFLOW_MOVES/);
+  assert.match(fs.readFileSync(path.join(ROOT, "scripts", "render_ffmpeg.sh"), "utf8"), /SAMEBUTWOW_MOVES/);
 });
 
 test("FU-8-11: the Chinese guide has the video.json and scenes.json reference a Chinese-reading newcomer needs to edit a project", async () => {
@@ -464,7 +464,7 @@ test("FU-8-11: the Chinese guide has the video.json and scenes.json reference a 
 
 test("T13-8-1 / T7A-8-1: the Mode 1A steps document the dissolve option, the moves, and where to keep content", () => {
   const section = readGuide("slideshow");
-  assert.match(section, /SHOTFLOW_TRANSITION=dissolve/);
+  assert.match(section, /SAMEBUTWOW_TRANSITION=dissolve/);
   assert.match(section, /fades? (the last frames |out )/i);
   assert.match(section, /zoom in, zoom out, pan right, pan left/);
   assert.match(section, /taller or wider/);
@@ -486,8 +486,8 @@ test("T7L-8-2 / T7L-8-4 / T12-8-1 / T1-8-6: the skill names Mode 1D among the lo
   assert.match(readGuide("parallax"), /`"camera"` on each scene in `layers\.json`[^\n]*--rebuild/);
   assert.match(readGuide("slideshow"), /--default-sec/);
   const help = execFileSync(process.execPath, [CLI, "--help"], { encoding: "utf8" });
-  assert.match(help, /shotflow parallax <dir>[^\n]*\[--rebuild\]/);
-  assert.match(help, /shotflow style-gallery[^\n]*\[--res 720\|1080\][^\n]*\[--pace/);
+  assert.match(help, /samebutwow parallax <dir>[^\n]*\[--rebuild\]/);
+  assert.match(help, /samebutwow style-gallery[^\n]*\[--res 720\|1080\][^\n]*\[--pace/);
 });
 
 test("Both guides link eight examples to their prompts and local files", () => {

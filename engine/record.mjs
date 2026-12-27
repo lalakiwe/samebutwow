@@ -21,7 +21,7 @@ export function transcodeRecording(webmPath, mp4Path) {
  * Optional steps JSON array format:
  *   [{ "action": "wait", "ms": 800 },
  *    { "action": "click", "selector": "button.cta" },
- *    { "action": "fill", "selector": "input[name=q]", "value": "ShotFlow" },
+ *    { "action": "fill", "selector": "input[name=q]", "value": "SameButWow" },
  *    { "action": "scroll", "y": 500 }]
  */
 export async function recordSite(url, outDir, opts = {}) {
@@ -55,8 +55,8 @@ export async function recordSite(url, outDir, opts = {}) {
       } catch (err) {
         if (/ffmpeg/i.test(String(err?.message))) {
           throw new Error(
-            "'shotflow record' needs Playwright's own ffmpeg build for video capture. " +
-              "Run 'npx playwright-core install ffmpeg' (or './scripts/setup.sh --mode 1b'), then check with 'shotflow doctor'."
+            "'samebutwow record' needs Playwright's own ffmpeg build for video capture. " +
+              "Run 'npx playwright-core install ffmpeg' (or './scripts/setup.sh --mode 1b'), then check with 'samebutwow doctor'."
           );
         }
         throw err;
@@ -66,7 +66,7 @@ export async function recordSite(url, outDir, opts = {}) {
       // Inject subtle visual cursor ring for demo clarity
       await page.addStyleTag({
         content: `
-          #shotflow-cursor {
+          #samebutwow-cursor {
             position: fixed; z-index: 2147483647; pointer-events: none;
             width: 24px; height: 24px; border-radius: 50%;
             border: 3px solid #38bdf8; background: rgba(56,189,248,0.22);
@@ -77,7 +77,7 @@ export async function recordSite(url, outDir, opts = {}) {
       });
       await page.evaluate(() => {
         const el = document.createElement("div");
-        el.id = "shotflow-cursor";
+        el.id = "samebutwow-cursor";
         document.body.appendChild(el);
       });
 
@@ -92,7 +92,7 @@ export async function recordSite(url, outDir, opts = {}) {
             const box = await page.locator(step.selector).first().boundingBox();
             if (box) {
               await page.evaluate(({ x, y }) => {
-                const c = document.getElementById("shotflow-cursor");
+                const c = document.getElementById("samebutwow-cursor");
                 if (c) { c.style.left = `${x}px`; c.style.top = `${y}px`; }
               }, { x: box.x + box.width / 2, y: box.y + box.height / 2 });
               await page.waitForTimeout(300);

@@ -31,7 +31,7 @@ guard let nsImage = NSImage(contentsOfFile: imagePath),
 }
 
 // Tell the user when a still loses a lot of picture to the aspect-fill crop (stderr; stdout carries raw frames).
-if let label = ProcessInfo.processInfo.environment["SHOTFLOW_CROP_NOTE"], !label.isEmpty {
+if let label = ProcessInfo.processInfo.environment["SAMEBUTWOW_CROP_NOTE"], !label.isEmpty {
     let srcAspect = Double(cgImage.width) / Double(cgImage.height)
     let outAspect = Double(width) / Double(height)
     let kept = srcAspect > outAspect ? outAspect / srcAspect : srcAspect / outAspect

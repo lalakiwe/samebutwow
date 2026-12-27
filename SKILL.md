@@ -1,8 +1,8 @@
 ---
-name: shotflow
+name: samebutwow
 description: Plan storyboards, character turnarounds and asset names or make videos from ideas, products, repositories and reference clips. Choose a local slideshow, motion graphics, creative animation or Blender 3D render, or prepare Google Flow text, image, endpoint and batch prompts. Use for short videos, explainers, product launches, reference analysis and MP4 rendering. Supports 1A/1B/1C/1D for local MP4 output and 2–5 for Flow prompts.
 ---
-# ShotFlow: Local Procedural Render Engine, Storyboard & AI Video Workflow
+# SameButWow: Local Procedural Render Engine, Storyboard & AI Video Workflow
 
 ## Choose from the request
 
@@ -35,13 +35,13 @@ Use the requested style, then supplied visual references or product branding, th
 
 **Language**: If the user names a language, use it for prompts, on-screen copy, and dialogue/voiceover. If they do not, **use the language the request is written in** (a request written in Traditional Chinese gets Traditional Chinese copy and Taiwanese Mandarin narration; a request in Japanese gets Japanese). Use English only when the request is in English or its language cannot be told. Ask only when the request mixes languages and the choice is unclear.
 
-**Duration per Segment**: **Do NOT ask.** Automatically allocate durations per segment based on narrative pacing (or matched to Track C reference cadence). In **Modes 1A–1C**, always enforce **Zero-Overlap Audio-First Duration Sync**: generate all TTS segments first, measure each clip's exact duration via `ffprobe`, and let the measured length set each segment so segment `i+1` never starts before segment `i` ends—never hardcode fixed `adelay` intervals. **The built-in renderers do this themselves, with fixed padding you cannot change from the command line**: `render_ffmpeg.sh` (Mode 1A) makes each segment its clip length + `0.5s` with the voice on the segment's first frame; `shotflow render` (Mode 1B) makes each scene its speech + `0.45s` with the voice on the first frame; `style-gallery --render` (Mode 1C) and `blender init` (Mode 1D) start the voice `0.2s` into the beat and leave about `0.9s` after it. Only a hand-written Mode 1C render script places clips itself: there, use a `0.25s` lead-in + `0.75s` inter-beat pause and write those exact `[start, end]` timestamps into `index.html` and FFmpeg `adelay`. In **Modes 2–5 (Google Flow)**, always use **whole-second integer durations** (e.g., `5s`, `6s`, `8s`—never decimals like `5.5s`, as Flow/Omni models require integer seconds).
+**Duration per Segment**: **Do NOT ask.** Automatically allocate durations per segment based on narrative pacing (or matched to Track C reference cadence). In **Modes 1A–1C**, always enforce **Zero-Overlap Audio-First Duration Sync**: generate all TTS segments first, measure each clip's exact duration via `ffprobe`, and let the measured length set each segment so segment `i+1` never starts before segment `i` ends—never hardcode fixed `adelay` intervals. **The built-in renderers do this themselves, with fixed padding you cannot change from the command line**: `render_ffmpeg.sh` (Mode 1A) makes each segment its clip length + `0.5s` with the voice on the segment's first frame; `samebutwow render` (Mode 1B) makes each scene its speech + `0.45s` with the voice on the first frame; `style-gallery --render` (Mode 1C) and `blender init` (Mode 1D) start the voice `0.2s` into the beat and leave about `0.9s` after it. Only a hand-written Mode 1C render script places clips itself: there, use a `0.25s` lead-in + `0.75s` inter-beat pause and write those exact `[start, end]` timestamps into `index.html` and FFmpeg `adelay`. In **Modes 2–5 (Google Flow)**, always use **whole-second integer durations** (e.g., `5s`, `6s`, `8s`—never decimals like `5.5s`, as Flow/Omni models require integer seconds).
 
 For silent work skip speech setup, use fixed durations, omit music and effects and check with `--silent-ok`. For a preview request stop at the preview. For direct local MP4 requests proceed through QC without waiting for preview approval. Otherwise follow the preview steps below. Cloud generation always retains its own confirmation checks.
 
 ## Read only the relevant instructions
 
-Resolve paths relative to this skill folder. Set `SHOTFLOW_CLI` to the absolute path of `bin/shotflow.mjs` in this skill. Run commands with `node "$SHOTFLOW_CLI"` and keep project files in the user’s workspace.
+Resolve paths relative to this skill folder. Set `SAMEBUTWOW_CLI` to the absolute path of `bin/samebutwow.mjs` in this skill. Run commands with `node "$SAMEBUTWOW_CLI"` and keep project files in the user’s workspace.
 
 For an edit, identify the existing project format and open only its workflow. Preserve approved assets, revise the requested parts and check the result. For example, a Focus timer headline edit needs only this file and the Motion Graphics guide. A three-photo slideshow needs only this file and the Slideshow guide.
 
@@ -57,29 +57,29 @@ For an edit, identify the existing project format and open only its workflow. Pr
 
 Open extra guides only for the requested tasks. Start with [series planning](references/series.md) for multiple videos, [product research](references/repo-ingestion.md) for a repo or brief (Track B), or [reference analysis](references/reference-analysis.md) for a reference clip (Track C). For a recurring character use [Turnaround and naming](references/turnaround-and-naming.md). Consult [tools and setup](references/tools.md) for dependency issues, standalone scripts or additional commands.
 
-Before local work, run `node bin/shotflow.mjs doctor` from the skill folder. For a missing prerequisite, consult the setup guide.
+Before local work, run `node bin/samebutwow.mjs doctor` from the skill folder. For a missing prerequisite, consult the setup guide.
 
 ## Narration Voice Policy (All Local Modes: 1A, 1B, 1C, 1D)
 
-1. **Narrate with the `edge-tts` neural voice of the narration's language.** It is the default of `shotflow render`, `shotflow style-gallery --render`, `shotflow blender init`, `shotflow narrate` and `shotflow tts` (English `en-US-AndrewNeural`, Chinese `zh-TW-HsiaoChenNeural`, Japanese `ja-JP-NanamiNeural`, Korean `ko-KR-SunHiNeural`). `edge-tts` is an online service: the narration text is sent to it, ShotFlow prints a `Note:` saying so, and you tell the user. Do not ask the user which TTS engine to use, and do not change `"voice"` in `video.json` (`shotflow init` writes the default there) or pass `--voice` unless the user asked for a particular voice.
-2. **The piper "high" voice is the local voice** (English `en_US-lessac-high`, installed by `./scripts/setup.sh`). Use it when the user wants the narration kept on the machine (`--offline`, or `--voice en_US-lessac-high`; another piper voice from `shotflow voices` also stays local); ShotFlow also falls back to it by itself when `edge-tts` cannot be reached. It sounds duller than the neural voice (its recording has no content above 8 kHz), so say so when you deliver a video narrated by it.
-3. **Never call `edge-tts`, `piper` or `say` directly, and never write your own TTS wrapper.** Every narration clip comes from `shotflow render` or from `node bin/shotflow.mjs tts "<text>" --out <file.mp3>`, which apply this policy, retry, and fall back (edge-tts → piper → macOS `say`) with a printed `Note:` when the first choice was unavailable. If a `Note:` says `edge-tts` is missing or failed, run `./scripts/setup.sh --mode <mode>` or check the network and synthesize again rather than delivering the fallback voice without saying so.
-4. The render log and `render.json` say how each scene was timed (`cue timing: word | sentence | pauses`). edge-tts returns a time for every word (`word`), in English and in Chinese; when its words do not match the text (for example number words written with a hyphen) ShotFlow uses its sentence times instead (`sentence`). With piper, ShotFlow places each sentence (and each comma clause, when it can) on the pauses it finds in the recording and spreads the words in between; end sentences with a full stop and keep one idea per sentence so captions and reveals stay close to the voice.
+1. **Narrate with the `edge-tts` neural voice of the narration's language.** It is the default of `samebutwow render`, `samebutwow style-gallery --render`, `samebutwow blender init`, `samebutwow narrate` and `samebutwow tts` (English `en-US-AndrewNeural`, Chinese `zh-TW-HsiaoChenNeural`, Japanese `ja-JP-NanamiNeural`, Korean `ko-KR-SunHiNeural`). `edge-tts` is an online service: the narration text is sent to it, SameButWow prints a `Note:` saying so, and you tell the user. Do not ask the user which TTS engine to use, and do not change `"voice"` in `video.json` (`samebutwow init` writes the default there) or pass `--voice` unless the user asked for a particular voice.
+2. **The piper "high" voice is the local voice** (English `en_US-lessac-high`, installed by `./scripts/setup.sh`). Use it when the user wants the narration kept on the machine (`--offline`, or `--voice en_US-lessac-high`; another piper voice from `samebutwow voices` also stays local); SameButWow also falls back to it by itself when `edge-tts` cannot be reached. It sounds duller than the neural voice (its recording has no content above 8 kHz), so say so when you deliver a video narrated by it.
+3. **Never call `edge-tts`, `piper` or `say` directly, and never write your own TTS wrapper.** Every narration clip comes from `samebutwow render` or from `node bin/samebutwow.mjs tts "<text>" --out <file.mp3>`, which apply this policy, retry, and fall back (edge-tts → piper → macOS `say`) with a printed `Note:` when the first choice was unavailable. If a `Note:` says `edge-tts` is missing or failed, run `./scripts/setup.sh --mode <mode>` or check the network and synthesize again rather than delivering the fallback voice without saying so.
+4. The render log and `render.json` say how each scene was timed (`cue timing: word | sentence | pauses`). edge-tts returns a time for every word (`word`), in English and in Chinese; when its words do not match the text (for example number words written with a hyphen) SameButWow uses its sentence times instead (`sentence`). With piper, SameButWow places each sentence (and each comma clause, when it can) on the pauses it finds in the recording and spreads the words in between; end sentences with a full stop and keep one idea per sentence so captions and reveals stay close to the voice.
 
 ## Model-Agnostic Capability Routing (Works with Any LLM / Agent)
 
 Never hardcode instructions to a single AI vendor or model. Route automatically based on available **environment**, **multimodal perception**, and **execution loop**:
-- **Environment Routing**: Check `shotflow doctor`. If `blender` is installed → **Mode 1D (`shotflow blender`)** is available for cinema-grade 3D & reusable `.glb` assets. If missing, offer setup for requested Blender work. Use another renderer only when it meets the request.
+- **Environment Routing**: Check `samebutwow doctor`. If `blender` is installed → **Mode 1D (`samebutwow blender`)** is available for cinema-grade 3D & reusable `.glb` assets. If missing, offer setup for requested Blender work. Use another renderer only when it meets the request.
 - **Multimodal Review Routing**:
   - *Native audio+video models* (e.g., Gemini 4, GPT-6.3 Astra): Inspect `draft.mp4` (and Track C reference videos) directly for motion smoothness, ghosting, pacing, and audio-visual sync.
-  - *Image-only models*: Automatically fall back to `shotflow check --contact-sheet sheet.jpg --triplets triplets.jpg --cuts <t1,t2,...>` (`[t-0.15s | t+0.05s | t+0.25s]` triplets catch crossfade ghosting and jump cuts) plus `scripts/analyze_ref_video.py` for Track C.
+  - *Image-only models*: Automatically fall back to `samebutwow check --contact-sheet sheet.jpg --triplets triplets.jpg --cuts <t1,t2,...>` (`[t-0.15s | t+0.05s | t+0.25s]` triplets catch crossfade ghosting and jump cuts) plus `scripts/analyze_ref_video.py` for Track C.
 - **Execution Loop Routing**:
   - *Autonomous long-running modes* (e.g., Persistent Mode, `/goal`): Run a bounded **Draft → QC (`*_qc.json` `actionableIssues`) → Fix** loop (max **3 rounds** before escalating) and only trigger `--final` once all errors are cleared.
   - *Interactive chat*: For local animation work without a direct render request, follow the **Preview-First gate** (deliver `index.html` / `preview.html` / `draft.mp4`, wait for explicit user approval, then render final).
 - **Mandatory Caption & Compositing Craft Rules (All Modes)**:
   - **Shot-Level Split Captions (`shotCaptions`)**: Never keep one multi-sentence paragraph pinned across two or more distinct shots; split each beat into per-shot lines matching what is visibly on screen, and enforce CJK non-leading punctuation guards (`。，！？、`).
 
-- **Stage in a Connected User Folder**: Always create project folders and scripts inside a user-accessible connected folder (e.g., `~/Development/shotflow/<project>`), never only in an internal agent scratch directory, and always share clickable `file://` links to scripts and outputs (`final.mp4`, `sheet.jpg`).
+- **Stage in a Connected User Folder**: Always create project folders and scripts inside a user-accessible connected folder (e.g., `~/Development/samebutwow/<project>`), never only in an internal agent scratch directory, and always share clickable `file://` links to scripts and outputs (`final.mp4`, `sheet.jpg`).
 
 ## Steps
 
@@ -98,10 +98,10 @@ For an existing project, go directly to the requested edit. Use the planning and
 
 - **Unified Visual Spec**: Compact control block for `video.json` (Mode 1B), `STYLE` tokens (Mode 1C), or Google Flow Agent Instructions (Modes 2–5).
 - **Voice & Tone Synchronization (Required for All Modes)**: The voice is fixed by the **Narration Voice Policy** (the default neural voice; another voice only when the user asks). Match the mood with the **pace** and the writing, never by swapping the voice—do not leave a brisk default read on a soft or emotional visual style:
-  - *Warm / Healing / Watercolor / Lifestyle*: unhurried pace (`"pace": 0.88`–`0.92` in `video.json`, or `shotflow tts --pace 0.9`), short sentences, room between them.
+  - *Warm / Healing / Watercolor / Lifestyle*: unhurried pace (`"pace": 0.88`–`0.92` in `video.json`, or `samebutwow tts --pace 0.9`), short sentences, room between them.
   - *Keynote / Product / Technical*: steady pace (`1.0`–`1.04`).
   - *High-Energy / Hook-Driven Short*: brisk pace (`1.06`–`1.1`), punchy sentences.
-  - Pace is the only delivery control (`shotflow tts` and `shotflow render` have no rate or pitch options). ShotFlow picks the default voice for the narration's language (`en-US-AndrewNeural`, `zh-TW-HsiaoChenNeural`, `ja-JP-NanamiNeural`, `ko-KR-SunHiNeural`) and applies the same pace.
+  - Pace is the only delivery control (`samebutwow tts` and `samebutwow render` have no rate or pitch options). SameButWow picks the default voice for the narration's language (`en-US-AndrewNeural`, `zh-TW-HsiaoChenNeural`, `ja-JP-NanamiNeural`, `ko-KR-SunHiNeural`) and applies the same pace.
 
 ### 2. Storyboard, Prompts & Local Render Pipeline
 
@@ -122,7 +122,7 @@ Always output **all four items below** even when generating a Mode 1A/1B/1C/1D/3
 
 - **Zero Hallucination, Fact Verification & `[PENDING]` Tags**: Never invent features, benchmarks, CLI flags (Track B), or unverified statistics/dates in explainers (Mode 1C)—verify first or mark `[PENDING]`.
 
-- **Narration Voice (Modes 1A–1D)**: the `edge-tts` neural voice by default (online), the piper high voice for `--offline` or when the user asks for local narration, always through `shotflow render` / `shotflow tts` (see **Narration Voice Policy**). Check the render log: every scene should read `edge-tts (<voice>)` unless the user chose otherwise; `piper` there without `--offline` means the fallback spoke, which you must tell the user.
+- **Narration Voice (Modes 1A–1D)**: the `edge-tts` neural voice by default (online), the piper high voice for `--offline` or when the user asks for local narration, always through `samebutwow render` / `samebutwow tts` (see **Narration Voice Policy**). Check the render log: every scene should read `edge-tts (<voice>)` unless the user chose otherwise; `piper` there without `--offline` means the fallback spoke, which you must tell the user.
 
 - **Audio-First Sync, Safe-Area & `-14 LUFS` Loudness (Modes 1A–1D)**: Let measured TTS duration set segment length so speech never clips; export `OfflineAudioContext` Web Audio SFX to WAV in Mode 1C so procedural chimes mix into `final.mp4`; verify text bounding boxes across `16:9`, `9:16`, and `1:1` social safe zones; normalize output loudness to `-14 LUFS`.
 
@@ -132,4 +132,4 @@ Always output **all four items below** even when generating a Mode 1A/1B/1C/1D/3
 
 - **Interactive HTML Preview-First Gate (Modes 1B & 1C)**: Always deliver interactive HTML previews (`index.html` / `preview-look` + `storyboard.html`) first and wait for user confirmation before running Playwright + FFmpeg to render `final.mp4`, unless the user requests direct rendering.
 
-- **Local Setup & QC Loop (Modes 1A, 1B, 1C, 1D & Track C)**: Always run `./scripts/setup.sh --check` (or `shotflow doctor`) before local commands, and run `shotflow check` after rendering MP4s.
+- **Local Setup & QC Loop (Modes 1A, 1B, 1C, 1D & Track C)**: Always run `./scripts/setup.sh --check` (or `samebutwow doctor`) before local commands, and run `samebutwow check` after rendering MP4s.

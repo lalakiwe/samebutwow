@@ -2,7 +2,7 @@
 # Homebrew lacks Intel bottles for these tools. Verify pinned release assets
 # before unpacking them into the job's temporary directory.
 set -euo pipefail
-bin=$(mktemp -d "$RUNNER_TEMP/shotflow-tools.XXXXXX")
+bin=$(mktemp -d "$RUNNER_TEMP/samebutwow-tools.XXXXXX")
 cd "$bin"
 download() {
   curl -fsSL --connect-timeout 10 --max-time 45 --retry 1 -o "$1" "$2"

@@ -96,7 +96,7 @@ test("PF-1: parallax frames are piped to FFmpeg (no frame files on disk) and the
   }
 });
 
-test("NF-1: shotflow record captures a page, or explains exactly what is missing", RENDER, async () => {
+test("NF-1: samebutwow record captures a page, or explains exactly what is missing", RENDER, async () => {
   const { recordSite } = await import("../engine/record.mjs");
   const { assertDeliveryProfile } = await import("./helpers.mjs");
   const { findChrome } = await import("../engine/env.mjs");
@@ -279,7 +279,7 @@ test("NF-12: --offline also keeps Mode 1C and Blender scaffolds on local voices"
     const marker = path.join(dir, "edge-tts-was-called");
     fs.mkdirSync(path.join(venv, "bin"), { recursive: true });
     fs.writeFileSync(path.join(venv, "bin", "edge-tts"), `#!/bin/bash\ntouch "${marker}"\nexit 1\n`, { mode: 0o755 });
-    const env = { ...process.env, SHOTFLOW_VENV_DIR: venv };
+    const env = { ...process.env, SAMEBUTWOW_VENV_DIR: venv };
     const spec = path.join(dir, "story.json");
     fs.writeFileSync(spec, JSON.stringify([{ id: "01", title: "Local", narration: "This line must be spoken by a local voice." }]));
 
@@ -419,7 +419,7 @@ test("T2-7-2: a Mode 1C scene file draws the beats, the style list can be limite
     // 1. The starter scene: written once, never overwritten.
     const scene = path.join(dir, "scene.js");
     assert.equal(runCli(["style-gallery", "--new-scene", scene]).status, 0);
-    assert.match(fs.readFileSync(scene, "utf8"), /SHOTFLOW_SCENE = \{\s+drawBeat\(ctx, s\)/);
+    assert.match(fs.readFileSync(scene, "utf8"), /SAMEBUTWOW_SCENE = \{\s+drawBeat\(ctx, s\)/);
     const again = runCli(["style-gallery", "--new-scene", scene]);
     assert.notEqual(again.status, 0);
     assert.match(again.stderr, /already exists/);
@@ -465,19 +465,19 @@ test("T2-7-2: a Mode 1C scene file draws the beats, the style list can be limite
 
     // 4. A thin scene with text outside the free area is reported; a broken scene names its file.
     const thin = path.join(dir, "thin.js");
-    fs.writeFileSync(thin, 'SHOTFLOW_SCENE = { drawBeat(ctx, s) { s.rect(s.area.x, s.area.y, 60, 60, {}); s.text("Way too low on the frame", s.area.cx, s.H - 10, { size: 30 }); } };\n');
+    fs.writeFileSync(thin, 'SAMEBUTWOW_SCENE = { drawBeat(ctx, s) { s.rect(s.area.x, s.area.y, 60, 60, {}); s.text("Way too low on the frame", s.area.cx, s.H - 10, { size: 30 }); } };\n');
     const sparse = await exportMode1CVideo(path.join(dir, "thin"), { beats, style: "riso", aspect: "9:16", scenePath: thin, noTts: true, fps: 6, chromePath: findChrome() });
     assert.equal(sparse.warnings.filter((w) => /draws 2 elements; a beat needs at least 12/.test(w)).length, 2, JSON.stringify(sparse.warnings));
     assert.ok(sparse.warnings.some((w) => /beat 01: the text "Way too low on the frame" leaves the free area/.test(w)), JSON.stringify(sparse.warnings));
     const broken = path.join(dir, "broken.js");
-    fs.writeFileSync(broken, "SHOTFLOW_SCENE = { drawBeat(ctx, s) { s.noSuchHelper(); } };\n");
+    fs.writeFileSync(broken, "SAMEBUTWOW_SCENE = { drawBeat(ctx, s) { s.noSuchHelper(); } };\n");
     await assert.rejects(() => exportMode1CVideo(path.join(dir, "broken"), { beats, scenePath: broken, noTts: true, fps: 12, chromePath: findChrome() }), /Mode 1C page failed while drawing \(check .*broken\.js\): .*noSuchHelper/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test("T5-7-3: 'shotflow layers' splits one image into two real layers by default and says what extra layers are", { ...RENDER, skip: RENDER.skip || (process.platform !== "darwin" ? "Automatic Vision segmentation requires macOS" : false) }, async () => {
+test("T5-7-3: 'samebutwow layers' splits one image into two real layers by default and says what extra layers are", { ...RENDER, skip: RENDER.skip || (process.platform !== "darwin" ? "Automatic Vision segmentation requires macOS" : false) }, async () => {
   const { execFileSync } = await import("node:child_process");
   const dir = tmpDir("layers-default");
   try {
@@ -493,8 +493,8 @@ test("T5-7-3: 'shotflow layers' splits one image into two real layers by default
     assert.equal(layersOf(path.join(dir, "five")).length, 5);
     assert.match(five.stderr, /Note: --layers 5 on a single image: only the foreground and the filled background are separate layers; the others are bands cut from the background and do not read as depth\. For more planes give each object its own image with --from-spec\./);
     const help = runCli(["--help"]).stdout;
-    assert.match(help, /shotflow layers [^\n]*\[--layers 2\]/);
-    assert.match(fs.readFileSync(path.join(import.meta.dirname, "..", "references", "parallax.md"), "utf8"), /shotflow layers <image-or-dir> --out <dir> \[--from-spec <spec\.json>\] \[--layers 2\]/);
+    assert.match(help, /samebutwow layers [^\n]*\[--layers 2\]/);
+    assert.match(fs.readFileSync(path.join(import.meta.dirname, "..", "references", "parallax.md"), "utf8"), /samebutwow layers <image-or-dir> --out <dir> \[--from-spec <spec\.json>\] \[--layers 2\]/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -613,7 +613,7 @@ test("T2-8-3: a held Mode 1C picture keeps moving (slow push-in), so a scene tha
   try {
     // A title card with two small drifting dots: the "at least two things that keep moving" of the scene header.
     const scene = path.join(dir, "scene.js");
-    fs.writeFileSync(scene, `SHOTFLOW_SCENE = { drawBeat(ctx, s) {
+    fs.writeFileSync(scene, `SAMEBUTWOW_SCENE = { drawBeat(ctx, s) {
   s.rect(s.area.x + s.area.w * 0.1, s.area.cy - s.unit * 0.2, s.area.w * 0.8, s.unit * 0.4, { fill: s.pal.primary });
   s.text("How this video was made", s.area.cx, s.area.cy, { size: s.unit * 0.07 });
   for (let i = 0; i < 12; i++) { const [dx, dy] = s.drift(i + 1, 3); s.circle(s.area.x + (s.area.w * (i + 0.5)) / 12 + dx, s.area.y + s.area.h * 0.9 + dy, 4, { fill: s.pal.secondary }); }
@@ -626,7 +626,7 @@ test("T2-8-3: a held Mode 1C picture keeps moving (slow push-in), so a scene tha
     const report = checkVideo(res.finalMp4, { silentOk: true });
     assert.ok(!report.actionableIssues.some((i) => i.code === "FREEZE_FRAMES"), JSON.stringify(report.actionableIssues.map((i) => i.code)));
     // A scene can switch the camera move off.
-    fs.writeFileSync(scene, fs.readFileSync(scene, "utf8").replace("SHOTFLOW_SCENE = {", "SHOTFLOW_SCENE = { camera: false,"));
+    fs.writeFileSync(scene, fs.readFileSync(scene, "utf8").replace("SAMEBUTWOW_SCENE = {", "SAMEBUTWOW_SCENE = { camera: false,"));
     const still = await exportMode1CVideo(path.join(dir, "still"), { beats, style: "flat-vector", aspect: "16:9", scenePath: scene, noTts: true, fps: 24, chromePath: findChrome() });
     assert.ok(checkVideo(still.finalMp4, { silentOk: true }).actionableIssues.some((i) => i.code === "FREEZE_FRAMES"), "without the move the same scene is flagged, as before");
   } finally {
@@ -641,7 +641,7 @@ test("T2-8-4: in a custom scene the pencil-watercolour style draws graphite penc
   const dir = tmpDir("c-pencil");
   try {
     const scene = path.join(dir, "scene.js");
-    fs.writeFileSync(scene, `SHOTFLOW_SCENE = { camera: false, drawBeat(ctx, s) { s.stroke([[s.area.x + 40, s.area.cy], [s.area.x + s.area.w - 40, s.area.cy]], { width: 3 }); } };\n`);
+    fs.writeFileSync(scene, `SAMEBUTWOW_SCENE = { camera: false, drawBeat(ctx, s) { s.stroke([[s.area.x + 40, s.area.cy], [s.area.x + s.area.w - 40, s.area.cy]], { width: 3 }); } };\n`);
     const html = path.join(dir, "index.html");
     buildMode1CStyleGalleryHtml(html, { styles: ["pencil-watercolour", "ink-line-wash"], aspect: "16:9", scenePath: scene, beats: [{ id: "01", title: "", narration: "", durationSec: 3 }] });
     const browser = await chromium.launch({ headless: true, executablePath: findChrome(), timeout: 30000 });
@@ -676,7 +676,7 @@ test("TR-8-4 / FU-8-7 / REG-8-1: in a custom scene a pencil-watercolour fill is 
   const dir = tmpDir("c-wash");
   try {
     const scene = path.join(dir, "scene.js");
-    fs.writeFileSync(scene, `SHOTFLOW_SCENE = { camera: false, drawBeat(ctx, s) {
+    fs.writeFileSync(scene, `SAMEBUTWOW_SCENE = { camera: false, drawBeat(ctx, s) {
   const r = { x: s.area.cx - s.area.w * 0.25, y: s.area.cy - s.area.h * 0.3, w: s.area.w * 0.5, h: s.area.h * 0.6 };
   window.__rect = { ...r, W: s.W };
   s.rect(r.x, r.y, r.w, r.h, { fill: "#3b82f6" });
@@ -738,7 +738,7 @@ test("TR-8-7 / FU-8-13 (Mode 1C): a scene whose beat shows nothing for its first
     const beats = [{ id: "01", title: "One", narration: "x", durationSec: 5 }, { id: "02", title: "Two", narration: "y", durationSec: 5 }];
     // Fourteen elements, but in beat 1 all of them wait three seconds; beat 2 starts at once.
     const scene = path.join(dir, "late.js");
-    fs.writeFileSync(scene, `SHOTFLOW_SCENE = { drawBeat(ctx, s) {
+    fs.writeFileSync(scene, `SAMEBUTWOW_SCENE = { drawBeat(ctx, s) {
   const go = s.index === 0 ? s.said("no such word", 3) : s.reveal(0, 1);
   for (let i = 0; i < 14; i++) { const [dx, dy] = s.drift(i, 3); s.circle(s.area.x + (s.area.w * (i + 0.5)) / 14 + dx, s.area.cy + dy, s.unit * 0.03, { fill: s.pal.primary, progress: go }); }
 } };
@@ -758,7 +758,7 @@ test("T2-8-9: at a Mode 1C beat change the caption card shows one text, not the 
   const dir = tmpDir("c-overlap");
   try {
     const scene = path.join(dir, "scene.js");
-    fs.writeFileSync(scene, "SHOTFLOW_SCENE = { camera: false, drawBeat() {} };\n");
+    fs.writeFileSync(scene, "SAMEBUTWOW_SCENE = { camera: false, drawBeat() {} };\n");
     const html = path.join(dir, "index.html");
     buildMode1CStyleGalleryHtml(html, { styles: ["flat-vector"], aspect: "16:9", scenePath: scene, title: "One title", beats: [
       { id: "01", title: "First heading", narration: "The first caption line is here.", durationSec: 4 },
@@ -799,7 +799,7 @@ test("FU-8-3 / TR-8-9: the Mode 1C caption line is as large as the other modes' 
   const dir = tmpDir("c-capsize");
   try {
     const scene = path.join(dir, "scene.js");
-    fs.writeFileSync(scene, "SHOTFLOW_SCENE = { camera: false, drawBeat() {} };\n");
+    fs.writeFileSync(scene, "SAMEBUTWOW_SCENE = { camera: false, drawBeat() {} };\n");
     const html = path.join(dir, "index.html");
     buildMode1CStyleGalleryHtml(html, { styles: ["flat-vector"], aspect: "9:16", scenePath: scene, beats: [{ id: "01", title: "", narration: "一行中文字幕在這裡", durationSec: 4, captions: [{ text: "一行中文字幕在這裡", start: 0 }] }] });
     const browser = await chromium.launch({ headless: true, executablePath: findChrome(), timeout: 30000 });

@@ -10,7 +10,7 @@ export function buildToolPath(env = process.env, platform = process.platform) {
   const isWin = platform === "win32";
   const join = isWin ? path.win32.join : path.posix.join;
   const home = env.HOME || env.USERPROFILE || os.homedir();
-  const venv = env.SHOTFLOW_VENV_DIR || join(home, ".shotflow-venv");
+  const venv = env.SAMEBUTWOW_VENV_DIR || join(home, ".samebutwow-venv");
   const current = isWin ? (env.Path || env.PATH || "") : (env.PATH || "");
   if (isWin) {
     const parts = [join(venv, "Scripts"), current].filter(Boolean);
@@ -83,7 +83,7 @@ export function findPython(env = ENV_WITH_PATH) {
 
 export function findChrome() {
   const candidates = [
-    process.env.SHOTFLOW_CHROME,
+    process.env.SAMEBUTWOW_CHROME,
     ...(IS_WIN
       ? [
           process.env.PROGRAMFILES && path.join(process.env.PROGRAMFILES, "Google", "Chrome", "Application", "chrome.exe"),

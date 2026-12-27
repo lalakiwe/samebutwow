@@ -1,4 +1,4 @@
-"""Replace the stock ShotFlow Blender stage with the Solstice coffee set."""
+"""Replace the stock SameButWow Blender stage with the Solstice coffee set."""
 from pathlib import Path
 import sys
 

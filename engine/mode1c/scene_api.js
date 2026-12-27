@@ -2,7 +2,7 @@
 // the page's own `ctx`, `W`, `H`, `clamp`, `easeOutExpo`, `springOut`, `createRNG`, `slicePolyline`,
 // `drawAdaptiveStroke`, `drawAdaptiveWash` and `wrapLines`.
 //
-// A scene file (scene.js) defines  SHOTFLOW_SCENE = { drawBeat(ctx, s) { ... } }  and draws one beat
+// A scene file (scene.js) defines  SAMEBUTWOW_SCENE = { drawBeat(ctx, s) { ... } }  and draws one beat
 // with the `s` object built here. Every helper is a pure function of the time `s.t`, so the same frame
 // is drawn in the preview, in the render and in any style. The strokes and fills go through the active
 // style kit, so switching the style changes how things are drawn, not only their colours.

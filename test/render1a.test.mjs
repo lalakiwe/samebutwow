@@ -11,7 +11,7 @@ const ff = (args) => execFileSync("ffmpeg", ["-y", "-v", "error", ...args]);
 const still = (file, color, size = "360x640") => ff(["-f", "lavfi", "-i", `color=c=${color}:s=${size}`, "-frames:v", "1", file]);
 
 function render1a(projDir, defaultSec = "1", env = {}) {
-  execFileSync("bash", [SCRIPT, projDir, "9:16", defaultSec], { env: { ...process.env, SHOTFLOW_RES: "360p", ...env }, stdio: "pipe" });
+  execFileSync("bash", [SCRIPT, projDir, "9:16", defaultSec], { env: { ...process.env, SAMEBUTWOW_RES: "360p", ...env }, stdio: "pipe" });
   return path.join(projDir, "final.mp4");
 }
 
@@ -104,7 +104,7 @@ test("MP-12: Mode 1A rotates zoom and pan moves, warns about heavy crops, and no
     // A fifth still that is far wider than the frame (16:9 in 9:16): the crop is reported and the move travels
     // along the picture instead of zooming on its middle third (T13-8-1).
     ff(["-f", "lavfi", "-i", "color=c=black:s=1280x720,drawbox=x=630:y=0:w=20:h=720:c=white:t=fill", "-frames:v", "1", path.join(dir, "p05.png")]);
-    const log = execFileSync("bash", [SCRIPT, dir, "9:16", "1"], { env: { ...process.env, SHOTFLOW_RES: "360p" }, encoding: "utf8" });
+    const log = execFileSync("bash", [SCRIPT, dir, "9:16", "1"], { env: { ...process.env, SAMEBUTWOW_RES: "360p" }, encoding: "utf8" });
     assert.match(log, /Note: p05\.png is 1280x720; about \d+% of it falls outside the 9:16 frame/);
     const file = path.join(dir, "final.mp4");
     const barX = (t) => {
@@ -154,7 +154,7 @@ test("PF-3 / NF-4: the Swift helpers are compiled once and reused from the cache
     // A binary left over from an older version of the source must be pruned when the new one is built (NF-10).
     fs.mkdirSync(path.join(cache, "bin"), { recursive: true });
     fs.writeFileSync(path.join(cache, "bin", "render_kenburns-0000000000000000"), "stale");
-    render1a(proj, "1", { SHOTFLOW_CACHE_DIR: cache });
+    render1a(proj, "1", { SAMEBUTWOW_CACHE_DIR: cache });
     const bins = fs.readdirSync(path.join(cache, "bin"));
     assert.equal(bins.includes("render_kenburns-0000000000000000"), false, "stale cached binary should be removed");
     assert.equal(bins.filter((b) => b.startsWith("render_kenburns-")).length, 1);
@@ -169,7 +169,7 @@ test("PF-3 / NF-4: the Swift helpers are compiled once and reused from the cache
     const patched = path.join(dir, "render_ffmpeg.sh");
     fs.writeFileSync(patched, script, { mode: 0o755 });
     for (const f of ["render_kenburns.swift", "render_subtitles.swift"]) fs.copyFileSync(path.join(ROOT, "scripts", f), path.join(dir, f));
-    execFileSync("bash", [patched, proj, "9:16", "1"], { env: { ...process.env, SHOTFLOW_RES: "360p", SHOTFLOW_CACHE_DIR: cache }, stdio: "pipe" });
+    execFileSync("bash", [patched, proj, "9:16", "1"], { env: { ...process.env, SAMEBUTWOW_RES: "360p", SAMEBUTWOW_CACHE_DIR: cache }, stdio: "pipe" });
     assert.ok(fs.existsSync(path.join(proj, "final.mp4")));
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -190,7 +190,7 @@ test("PF-4: burned-in subtitles use one overlay stream, so many cues work under 
       source "$0"
     `;
     const log = execFileSync("bash", ["-c", script, SCRIPT, project, "9:16", seconds], {
-      env: { ...process.env, SHOTFLOW_RES: "360p" }, encoding: "utf8", stdio: "pipe",
+      env: { ...process.env, SAMEBUTWOW_RES: "360p" }, encoding: "utf8", stdio: "pipe",
     });
     assert.match(log, /CoreGraphics overlay/);
     return path.join(project, "final.mp4");
@@ -273,9 +273,9 @@ test("FU-6-7 / TR-6-3: a Mode 1A music bed longer than the video fades out; a sh
   }
 });
 
-test("T7A-7-3: 'shotflow narrate' speaks a Mode 1A folder and writes subtitles that land on the script's cuts", { skip: POSIX_SKIP }, () => {
+test("T7A-7-3: 'samebutwow narrate' speaks a Mode 1A folder and writes subtitles that land on the script's cuts", { skip: POSIX_SKIP }, () => {
   const dir = tmpDir("narrate1a");
-  const { CLI } = { CLI: path.join(ROOT, "bin", "shotflow.mjs") };
+  const { CLI } = { CLI: path.join(ROOT, "bin", "samebutwow.mjs") };
   try {
     // Stand-in piper: 1.0 s of tone, a 0.4 s pause, 1.2 s of tone (two sentences).
     const venv = path.join(dir, "venv");
@@ -289,7 +289,7 @@ out=""
 while [ $# -gt 0 ]; do case "$1" in --output_file) out="$2"; shift;; esac; shift; done
 ffmpeg -y -v error -f lavfi -i "sine=frequency=220:duration=2.6" -af "volume='if(between(t,1.0,1.4),0,1)':eval=frame" -ar 22050 -ac 1 "$out"
 `, { mode: 0o755 });
-    const env = { ...process.env, SHOTFLOW_VENV_DIR: venv, SHOTFLOW_PIPER_DIR: voices };
+    const env = { ...process.env, SAMEBUTWOW_VENV_DIR: venv, SAMEBUTWOW_PIPER_DIR: voices };
     const proj = path.join(dir, "proj");
     fs.mkdirSync(proj);
     for (const id of ["01", "02", "03"]) still(path.join(proj, `p${id}.png`), id === "02" ? "navy" : "teal");
@@ -359,20 +359,20 @@ test("FU-7-19 / T1-7-2: Mode 1A subtitles are sized for a phone, keep an author'
     assert.ok(two.width <= one.width + 4, "the two lines are not joined into one longer line");
     assert.ok(one.bottomGap >= 0.2 && two.bottomGap >= 0.2 && latin.bottomGap >= 0.2, "still above the bottom 20% on a portrait frame");
     // The size and the font can be chosen.
-    const [small] = pills(1080, 1920, { SHOTFLOW_SUB_FONT_SIZE: "36" });
+    const [small] = pills(1080, 1920, { SAMEBUTWOW_SUB_FONT_SIZE: "36" });
     assert.ok(small.height < one.height - 20, JSON.stringify({ small, one }));
-    const [, , mono] = pills(1080, 1920, { SHOTFLOW_SUB_FONT: "Menlo-Regular" });
+    const [, , mono] = pills(1080, 1920, { SAMEBUTWOW_SUB_FONT: "Menlo-Regular" });
     assert.ok(Math.abs(mono.width - latin.width) > 20, `another font changes the line's width: ${JSON.stringify({ mono, latin })}`);
     // render_ffmpeg.sh documents both.
     const script = fs.readFileSync(path.join(ROOT, "scripts", "render_ffmpeg.sh"), "utf8");
-    assert.match(script, /SHOTFLOW_SUB_FONT_SIZE/);
-    assert.match(script, /SHOTFLOW_SUB_FONT\b/);
+    assert.match(script, /SAMEBUTWOW_SUB_FONT_SIZE/);
+    assert.match(script, /SAMEBUTWOW_SUB_FONT\b/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test("FU-8-9: Mode 1A takes the move of each picture from SHOTFLOW_MOVES, and names the moves when one is unknown", { skip: process.platform !== "darwin" ? "needs the CoreGraphics Ken Burns helper" : false }, () => {
+test("FU-8-9: Mode 1A takes the move of each picture from SAMEBUTWOW_MOVES, and names the moves when one is unknown", { skip: process.platform !== "darwin" ? "needs the CoreGraphics Ken Burns helper" : false }, () => {
   const dir = tmpDir("moves1a");
   const rgb = (file, t) => {
     const px = execFileSync("ffmpeg", ["-v", "error", "-ss", String(t), "-i", file, "-frames:v", "1", "-vf", "scale=1:1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]);
@@ -383,7 +383,7 @@ test("FU-8-9: Mode 1A takes the move of each picture from SHOTFLOW_MOVES, and na
     for (const name of ["p01.png", "p02.png", "p03.png"]) {
       ff(["-f", "lavfi", "-i", "color=c=white:s=1280x720,drawbox=x=640:y=0:w=640:h=720:c=black:t=fill", "-frames:v", "1", path.join(dir, name)]);
     }
-    const run = (moves) => execFileSync("bash", [SCRIPT, dir, "16:9", "2"], { env: { ...process.env, SHOTFLOW_RES: "360p", ...(moves === null ? {} : { SHOTFLOW_MOVES: moves }) }, stdio: "pipe", encoding: "utf8" });
+    const run = (moves) => execFileSync("bash", [SCRIPT, dir, "16:9", "2"], { env: { ...process.env, SAMEBUTWOW_RES: "360p", ...(moves === null ? {} : { SAMEBUTWOW_MOVES: moves }) }, stdio: "pipe", encoding: "utf8" });
     const f = path.join(dir, "final.mp4");
     const change = (from, to) => rgb(f, to)[0] - rgb(f, from)[0];
     // Picture 1 holds, picture 2 pans left, picture 3 pans right (the rotation would zoom in, zoom out, pan right).
@@ -403,7 +403,7 @@ test("FU-8-9: Mode 1A takes the move of each picture from SHOTFLOW_MOVES, and na
     } catch (err) {
       message = String(err.stderr || "");
     }
-    assert.match(message, /SHOTFLOW_MOVES: unknown move 'spin' for picture 2\. Moves: auto, in, out, right, left, up, down, hold\./);
+    assert.match(message, /SAMEBUTWOW_MOVES: unknown move 'spin' for picture 2\. Moves: auto, in, out, right, left, up, down, hold\./);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -420,13 +420,13 @@ test("T13-8-1 / T1-8-12: Mode 1A can dissolve between stills and fade out withou
     still(path.join(dir, "p02.png"), "0x00ff00", "640x360");
     still(path.join(dir, "p03.png"), "blue", "640x360");
     const run = (env) => {
-      execFileSync("bash", [SCRIPT, dir, "16:9", "2"], { env: { ...process.env, SHOTFLOW_RES: "360p", ...env }, stdio: "pipe" });
-      const out = path.join(dir, `final_${env.SHOTFLOW_TRANSITION || "cut"}.mp4`);
+      execFileSync("bash", [SCRIPT, dir, "16:9", "2"], { env: { ...process.env, SAMEBUTWOW_RES: "360p", ...env }, stdio: "pipe" });
+      const out = path.join(dir, `final_${env.SAMEBUTWOW_TRANSITION || "cut"}.mp4`);
       fs.renameSync(path.join(dir, "final.mp4"), out);
       return out;
     };
     const cut = run({});
-    const soft = run({ SHOTFLOW_TRANSITION: "dissolve" });
+    const soft = run({ SAMEBUTWOW_TRANSITION: "dissolve" });
     const length = (f) => Number(probe(f).format.duration);
     assert.ok(Math.abs(length(cut) - 6) < 0.05 && Math.abs(length(soft) - length(cut)) < 0.001, `cut ${length(cut)} s, dissolve ${length(soft)} s`);
     // 0.25 s after the first cut: hard cut shows the second still; the dissolve shows both.
@@ -445,7 +445,7 @@ test("T13-8-1 / T1-8-12: Mode 1A can dissolve between stills and fade out withou
     const tall = tmpDir("tall1a");
     try {
       ff(["-f", "lavfi", "-i", "color=c=white:s=360x1280,drawbox=x=0:y=640:w=360:h=640:c=black:t=fill", "-frames:v", "1", path.join(tall, "p01.png")]);
-      execFileSync("bash", [SCRIPT, tall, "16:9", "2"], { env: { ...process.env, SHOTFLOW_RES: "360p" }, stdio: "pipe" });
+      execFileSync("bash", [SCRIPT, tall, "16:9", "2"], { env: { ...process.env, SAMEBUTWOW_RES: "360p" }, stdio: "pipe" });
       const f = path.join(tall, "final.mp4");
       const first = rgb(f, 0.05)[0];
       const last = rgb(f, 1.9)[0];

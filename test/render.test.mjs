@@ -190,7 +190,7 @@ test("UX-1 / OB-1: render reports progress, writes a manifest that matches the f
     assert.match(res.stderr, /\[render\] scene 1\/2 one: 15 frames/);
     assert.match(res.stderr, /\[render\] scene 2\/2 two: 21 frames/);
     assert.match(res.stderr, /\[audio\] 1 track\(s\), bgm: none/);
-    assert.equal(fs.existsSync(path.join(dir, ".shotflow_build")), false, "intermediates are removed by default");
+    assert.equal(fs.existsSync(path.join(dir, ".samebutwow_build")), false, "intermediates are removed by default");
 
     const manifest = JSON.parse(fs.readFileSync(path.join(dir, "out", "render.json"), "utf8"));
     const { video } = probe(path.join(dir, "out", "final.mp4"));
@@ -204,7 +204,7 @@ test("UX-1 / OB-1: render reports progress, writes a manifest that matches the f
     res = runCli(["render", dir, "--no-tts", "--quiet", "--keep-temp"]);
     assert.equal(res.status, 0, res.stderr);
     assert.equal(res.stderr.trim(), "", "--quiet prints no progress");
-    assert.ok(fs.existsSync(path.join(dir, ".shotflow_build", "audio_master.wav")), "--keep-temp keeps the audio master");
+    assert.ok(fs.existsSync(path.join(dir, ".samebutwow_build", "audio_master.wav")), "--keep-temp keeps the audio master");
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -341,7 +341,7 @@ test("SE-4: --offline keeps a render off the network (no web fonts, no online TT
     const marker = path.join(dir, "edge-tts-was-called");
     fs.mkdirSync(path.join(venv, "bin"), { recursive: true });
     fs.writeFileSync(path.join(venv, "bin", "edge-tts"), `#!/bin/bash\ntouch "${marker}"\nexit 1\n`, { mode: 0o755 });
-    const env = { ...process.env, SHOTFLOW_VENV_DIR: venv };
+    const env = { ...process.env, SAMEBUTWOW_VENV_DIR: venv };
     const proj = path.join(dir, "proj");
     writeProject(proj, { title: "Off", fps: 6, look: "studio", size: "1:1", googleFonts: ["Inter"] }, [
       { layout: "hero", headline: "Offline", narration: "This narration must be spoken by a local voice.", durationSec: 0.5 },
@@ -368,11 +368,11 @@ test("EN-2: Mode 1B frames reach the encoder losslessly (no JPEG step, no frame 
   const { LOOKS, SIZES } = await import("../engine/presets.mjs");
   const dir = tmpDir("lossless");
   try {
-    const scene = { id: "s", layout: "code", headline: "Sharp text on a gradient", windowTitle: "term", codeLines: [{ text: "shotflow render ./launch --format mp4" }, { text: "Output: out/final.mp4 (1920x1080 @ 30fps)" }], durationSec: 1.5 };
+    const scene = { id: "s", layout: "code", headline: "Sharp text on a gradient", windowTitle: "term", codeLines: [{ text: "samebutwow render ./launch --format mp4" }, { text: "Output: out/final.mp4 (1920x1080 @ 30fps)" }], durationSec: 1.5 };
     writeProject(dir, { title: "Q", look: "midnight", size: "16:9" }, [scene]);
     const res = runCli(["render", dir, "--no-tts", "--quiet", "--keep-temp"]);
     assert.equal(res.status, 0, res.stderr);
-    const tmp = fs.readdirSync(path.join(dir, ".shotflow_build"), { recursive: true }).map(String);
+    const tmp = fs.readdirSync(path.join(dir, ".samebutwow_build"), { recursive: true }).map(String);
     assert.deepEqual(tmp.filter((f) => /\.(jpe?g|png)$/i.test(f)), [], "no frame image files are written to disk");
 
     // Reference: the last frame's page, captured as PNG.
@@ -392,7 +392,7 @@ test("EN-2: Mode 1B frames reach the encoder losslessly (no JPEG step, no frame 
     const log = probe.stderr;
     const m = /SSIM .*All:([0-9.]+)/.exec(log);
     assert.ok(m, `ssim output: ${log.slice(-300)}`);
-    if (process.env.SHOTFLOW_TEST_PRINT) console.log(`EN-2 ssim ${m[1]}`);
+    if (process.env.SAMEBUTWOW_TEST_PRINT) console.log(`EN-2 ssim ${m[1]}`);
     // JPEG frames (the previous path) score about 0.985 here; lossless frames are limited only by the H.264 encode.
     assert.ok(Number(m[1]) >= 0.99, `final frame vs page SSIM ${m[1]}`);
   } finally {

@@ -114,7 +114,7 @@ export function loadProject(projectDir) {
   const videoJsonPath = path.join(projectDir, "video.json");
   const scenesJsonPath = path.join(projectDir, "scenes.json");
   if (!fs.existsSync(videoJsonPath) || !fs.existsSync(scenesJsonPath)) {
-    throw new Error(`Missing video.json or scenes.json in ${projectDir}. Run 'shotflow init ${projectDir}' first.`);
+    throw new Error(`Missing video.json or scenes.json in ${projectDir}. Run 'samebutwow init ${projectDir}' first.`);
   }
   const config = JSON.parse(fs.readFileSync(videoJsonPath, "utf8"));
   const scenes = normalizeScenes(JSON.parse(fs.readFileSync(scenesJsonPath, "utf8")));

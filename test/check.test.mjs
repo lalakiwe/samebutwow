@@ -1,4 +1,4 @@
-// QC (`shotflow check`) must catch the defects it exists for. Fixtures are generated with FFmpeg.
+// QC (`samebutwow check`) must catch the defects it exists for. Fixtures are generated with FFmpeg.
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -208,7 +208,7 @@ test("T4-7-4: check reports loudness more than 1 LU off target and a bitrate far
     const issue = off.actionableIssues.find((i) => i.code === "LUFS_OUT_OF_RANGE");
     assert.ok(issue, `-15.8 LUFS is reported: ${JSON.stringify(off.audio.lufs)}`);
     assert.equal(issue.severity, "warn");
-    assert.match(issue.fix, /shotflow master/);
+    assert.match(issue.fix, /samebutwow master/);
     assert.equal(off.passed, true, "a warning by default");
     assert.equal(checkVideo(at(-15.8, "off2.mp4"), { strictLufs: true }).passed, false, "--strict-lufs fails it");
     assert.equal(off.audio.lufs.toleranceLu, 1);
@@ -244,13 +244,13 @@ test("TR-8-13 / TR-8-14: check knows a file the tool made silent on purpose, and
     // Silent, no tag: an error, as before. Silent with the tool's tag: reported as information, passes.
     const plain = checkVideo(make("silent.mp4", null, silence));
     assert.ok(codes(plain).includes("AUDIO_SILENT") && plain.passed === false);
-    const tagged = checkVideo(make("parallax.mp4", "shotflow:silent-by-request", silence));
+    const tagged = checkVideo(make("parallax.mp4", "samebutwow:silent-by-request", silence));
     assert.equal(tagged.passed, true, JSON.stringify(tagged.actionableIssues));
     const note = tagged.actionableIssues.find((i) => i.code === "AUDIO_SILENT");
     assert.equal(note.severity, "info");
     assert.match(note.fix, /without sound on purpose/);
     // A draft is said to be one; it still passes as a file.
-    const draft = checkVideo(make("draft.mp4", "shotflow:draft", noise));
+    const draft = checkVideo(make("draft.mp4", "samebutwow:draft", noise));
     const flag = draft.actionableIssues.find((i) => i.code === "DRAFT_RENDER");
     assert.ok(flag && flag.severity === "warn", JSON.stringify(codes(draft)));
     assert.match(flag.fix, /draft render.*--final/);

@@ -79,7 +79,7 @@ export function writeMode1aSubtitles(projectDir, opts = {}) {
       try {
         words = JSON.parse(fs.readFileSync(seg.wordsPath, "utf8"));
       } catch {
-        throw new Error(`${seg.wordsPath} is not valid JSON. Recreate it with 'shotflow narrate' or 'shotflow tts --words'.`);
+        throw new Error(`${seg.wordsPath} is not valid JSON. Recreate it with 'samebutwow narrate' or 'samebutwow tts --words'.`);
       }
     }
     let narration = fs.existsSync(seg.textPath) ? fs.readFileSync(seg.textPath, "utf8").trim() : "";

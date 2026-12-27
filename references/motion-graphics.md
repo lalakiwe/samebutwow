@@ -1,16 +1,16 @@
 # Motion Graphics (Mode 1B)
 
-  - `shotflow init <dir> --format product-launch|narrated-explainer|vertical-short --look midnight|studio|editorial|blueprint --size 16:9|9:16|4:5|1:1 --lang en|zh-TW`
-  - `shotflow capture <url> --out <dir>` (captures website hero screenshot, palette, fonts, and headings)
-  - `shotflow record <url> --out <dir> [--steps steps.json] [--duration 6]` (records browser walkthrough with animated cursor to MP4)
-  - `shotflow render <dir> [--format mp4|gif|mov] [--transparent]` (narration by the default neural voice, see **Narration Voice Policy**; + Playwright headless Chromium frame-by-frame rendering + runtime Lucide/Rough.js/KaTeX/SFX assets + DOM overflow check + FFmpeg muxing + BGM ducking → `out/final.mp4`, `out/subtitles.srt`, `out/cover.png`)
+  - `samebutwow init <dir> --format product-launch|narrated-explainer|vertical-short --look midnight|studio|editorial|blueprint --size 16:9|9:16|4:5|1:1 --lang en|zh-TW`
+  - `samebutwow capture <url> --out <dir>` (captures website hero screenshot, palette, fonts, and headings)
+  - `samebutwow record <url> --out <dir> [--steps steps.json] [--duration 6]` (records browser walkthrough with animated cursor to MP4)
+  - `samebutwow render <dir> [--format mp4|gif|mov] [--transparent]` (narration by the default neural voice, see **Narration Voice Policy**; + Playwright headless Chromium frame-by-frame rendering + runtime Lucide/Rough.js/KaTeX/SFX assets + DOM overflow check + FFmpeg muxing + BGM ducking → `out/final.mp4`, `out/subtitles.srt`, `out/cover.png`)
 
-- **Mode 1B (ShotFlow Native Slide Engine)**:
-  1. Initialize project: `node bin/shotflow.mjs init <dir> --format <product-launch|narrated-explainer|vertical-short> --look <midnight|studio|editorial|blueprint> --size <16:9|9:16|4:5|1:1> --lang <en|zh-TW>`.
+- **Mode 1B (SameButWow Native Slide Engine)**:
+  1. Initialize project: `node bin/samebutwow.mjs init <dir> --format <product-launch|narrated-explainer|vertical-short> --look <midnight|studio|editorial|blueprint> --size <16:9|9:16|4:5|1:1> --lang <en|zh-TW>`.
   2. Populate `video.json` and `scenes.json` (every key the engine reads is listed in **Mode 1B Project Reference** below; do not read the engine source to find them). Put a `triggerWord` on each bullet/code line/card so elements appear when the voice reaches that word.
-  3. **Interactive HTML Preview-First Gate**: Before rendering MP4, generate interactive HTML previews (`node bin/shotflow.mjs preview-look <dir>` and `node bin/shotflow.mjs storyboard <dir>`), share clickable `file://` links for user review, and **wait for explicit user confirmation before rendering `final.mp4`** (unless the user explicitly requested direct MP4 output).
-  4. Render (after confirmation): `node bin/shotflow.mjs render <dir>` (or `--format gif` / `--format mov --transparent`) → outputs `out/final.mp4`, `out/subtitles.srt`, `out/cover.png` (and flags any DOM layout overflow warnings).
-  5. **Mandatory QC Loop**: Run `node bin/shotflow.mjs check <dir>/out/final.mp4 --json --contact-sheet <dir>/out/sheet.jpg`, inspect any flagged black/freeze/loudness/overflow issues, fix `scenes.json`, and re-render until `passed: true`.
+  3. **Interactive HTML Preview-First Gate**: Before rendering MP4, generate interactive HTML previews (`node bin/samebutwow.mjs preview-look <dir>` and `node bin/samebutwow.mjs storyboard <dir>`), share clickable `file://` links for user review, and **wait for explicit user confirmation before rendering `final.mp4`** (unless the user explicitly requested direct MP4 output).
+  4. Render (after confirmation): `node bin/samebutwow.mjs render <dir>` (or `--format gif` / `--format mov --transparent`) → outputs `out/final.mp4`, `out/subtitles.srt`, `out/cover.png` (and flags any DOM layout overflow warnings).
+  5. **Mandatory QC Loop**: Run `node bin/samebutwow.mjs check <dir>/out/final.mp4 --json --contact-sheet <dir>/out/sheet.jpg`, inspect any flagged black/freeze/loudness/overflow issues, fix `scenes.json`, and re-render until `passed: true`.
 
 ## Mode 1B Project Reference (`video.json` and `scenes.json`)
 
