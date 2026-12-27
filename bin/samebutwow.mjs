@@ -52,6 +52,7 @@ Usage:
   samebutwow blender render <dir> [--draft|--final] [--eevee] [--stills <sec,sec,...>] [--samples <n>] [--scale <10-100>] [--no-captions] [--export-glb] [--timeout <seconds>]
   samebutwow check <video.mp4> [--lufs] [--strict-lufs] [--silent-ok] [--json] [--contact-sheet <out.jpg>] [--triplets <out.jpg>] [--ai-people] [--ai-disclosed] [--beats <beats.json>] [--cuts <t1,t2,...>]
   samebutwow doctor [--json]
+  samebutwow --version
   samebutwow --help
 
 Narration voice: the edge-tts neural voice of the narration's language (English: en-US-AndrewNeural,
@@ -86,6 +87,10 @@ async function runDoctor(asJson = false) {
 
 async function main() {
   const args = process.argv.slice(2);
+  if (args.length === 1 && args[0] === "--version") {
+    console.log(PKG_VERSION);
+    return;
+  }
   if (args.length === 0 || args.includes("-h") || args.includes("--help")) {
     console.log(USAGE);
     process.exit(0);

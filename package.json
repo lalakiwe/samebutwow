@@ -1,6 +1,6 @@
 {
   "name": "samebutwow",
-  "version": "1.1.0",
+  "version": "1.0.0",
   "description": "AI short-video script, storyboard, reference-video analyzer, and standalone local MP4/GIF/MOV rendering engine (FFmpeg + Playwright + edge-tts + runtime assets).",
   "type": "module",
   "bin": {

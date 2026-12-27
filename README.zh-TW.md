@@ -70,7 +70,7 @@
 
 [Windows 安裝步驟](docs/advanced.zh-TW.md#windows) · [依模式查看系統需求](docs/advanced.zh-TW.md#requirements-by-mode)
 
-**從 v1.1.0 升級？** 請先更新 Git 遠端網址，執行 `npm ci` 並重新安裝 Agent 技能。舊腳本請改用 `node bin/samebutwow.mjs` 和 `SAMEBUTWOW_` 環境變數前綴。自訂動畫請把繪圖物件指定給 `SAMEBUTWOW_SCENE`。以下指令適用於新版原始碼。[完整升級說明](CHANGELOG.md#unreleased)
+**從舊套件 v1.1.0 移轉？** SameButWow 從 v1.0.0 重新編號。 請先更新 Git 遠端網址，執行 `npm ci` 並重新安裝 Agent 技能。舊腳本請改用 `node bin/samebutwow.mjs` 和 `SAMEBUTWOW_` 環境變數前綴。自訂動畫請把繪圖物件指定給 `SAMEBUTWOW_SCENE`。以下指令適用於新版原始碼。[完整升級說明](CHANGELOG.md#samebutwow-migration)
 
 ### macOS 與 Linux
 
@@ -80,6 +80,7 @@
 git clone https://github.com/lalakiwe/samebutwow.git
 cd samebutwow
 npm ci
+node bin/samebutwow.mjs --version
 node bin/samebutwow.mjs doctor
 ```
 
@@ -92,8 +93,10 @@ node bin/samebutwow.mjs doctor
 ```bash
 bash scripts/install_agents.sh --agents codex --dry-run
 bash scripts/install_agents.sh --agents codex
-node ~/.codex/skills/samebutwow/bin/samebutwow.mjs --help
+node ~/.codex/skills/samebutwow/bin/samebutwow.mjs --version
 ```
+
+請確認專案目錄和技能目錄的 `--version` 都顯示 `1.0.0`。若版本不同，請從更新後的專案目錄重新執行安裝程式。
 
 安裝完成後，在 Agent 中開啟這個專案，試試[計時器廣告範例](#motion-graphics)。
 

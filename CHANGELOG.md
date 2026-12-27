@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+<a id="samebutwow-migration"></a>
+
+## 1.0.0 — Unreleased
+
+SameButWow starts its own version sequence at 1.0.0. The earlier v1.1.0 tag belongs to the previous package. This release changes the CLI and agent skill names. Existing project JSON and source assets can be reused. Back up custom scripts before upgrading.
+
+- Check the installed version with `node bin/samebutwow.mjs --version` from the repository root or the installed skill directory. Both should print `1.0.0`.
+- Mixed Chinese and English narration now keeps long product names together while timing surrounding characters individually. For example, `用SameButWow做影片` receives five timing cues.
 
 ### Breaking changes for SameButWow
 
