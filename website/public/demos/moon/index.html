@@ -1,0 +1,2437 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Why the Moon Has Phases</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #161922;
+    --card: #1e2330;
+    --card-hover: #272d3d;
+    --border: rgba(245, 208, 123, 0.16);
+    --text: #f1ece1;
+    --muted: #9aa3b2;
+    --accent: #f5d07b;
+    --accent-2: #38bdf8;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    width: 100%; height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "PingFang TC", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    overflow: hidden;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    width: 100%;
+    height: 100%;
+  }
+  body.headless .layout {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: 1fr !important;
+  }
+  body.headless .sidebar,
+  body.headless .hud,
+  body.headless .topbar,
+  body.headless .safe-zone-overlay {
+    display: none !important;
+  }
+  body.headless .stage-wrap {
+    padding: 0;
+    background: #000;
+  }
+  body.headless canvas#stage {
+    background:#10121d;
+    border-radius: 0;
+    box-shadow: none;
+    width: 100vw;
+    height: 100vh;
+    max-width: 100vw;
+    max-height: 100vh;
+    object-fit: contain;
+  }
+  .main-col {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at center, #1b2232 0%, #0b0e14 100%);
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    background: rgba(15, 17, 23, 0.72);
+    backdrop-filter: blur(8px);
+    gap: 12px;
+    z-index: 4;
+  }
+  .topbar-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pill-btn {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .pill-btn:hover { background: var(--card-hover); }
+  .pill-btn.active {
+    background: rgba(245, 208, 123, 0.18);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .stage-wrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 20px 84px;
+    overflow: hidden;
+  }
+  .canvas-frame {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    max-height: 100%;
+  }
+  canvas#stage {
+    max-width: 100%;
+    max-height: calc(100vh - 140px);
+    border-radius: 14px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(245, 208, 123, 0.16);
+    background: #fff;
+    display: block;
+  }
+  .safe-zone-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: 14px;
+    display: none;
+  }
+  .safe-zone-overlay.visible { display: block; }
+  .safe-zone-inner {
+    position: absolute;
+    top: 11%;
+    bottom: 18%;
+    left: 6%;
+    right: 13%;
+    border: 1.5px dashed rgba(56, 189, 248, 0.72);
+    border-radius: 8px;
+  }
+  .safe-zone-inner::after {
+    content: "9:16 SOCIAL SAFE ZONE";
+    position: absolute;
+    top: -18px;
+    left: 0;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: rgba(56, 189, 248, 0.9);
+  }
+  .hud {
+    position: absolute;
+    left: 22px;
+    right: 22px;
+    bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(22, 25, 34, 0.88);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    z-index: 4;
+  }
+  .hud button {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .hud button.primary {
+    background: var(--accent);
+    color: #1c160c;
+    border-color: transparent;
+  }
+  .hud input[type="range"] {
+    flex: 1;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .hud .beat-lbl {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent-2);
+    min-width: 72px;
+  }
+  .hud .time-lbl {
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    color: var(--muted);
+    min-width: 88px;
+    text-align: right;
+  }
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    height: 100%;
+    overflow: hidden;
+  }
+  .sidebar-head {
+    padding: 14px 14px 10px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  }
+  .sidebar-title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .sidebar-title-row h1 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .sidebar-title-row span {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: monospace;
+  }
+  .search-box {
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(245, 208, 123, 0.22);
+    background: #0d1017;
+    color: var(--text);
+    font-size: 12.5px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .style-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .cat-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .cat-title {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .style-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .style-card {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 6px;
+    border-radius: 10px;
+    border: 1px solid rgba(245, 208, 123, 0.14);
+    background: var(--card);
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.14s, background 0.14s, transform 0.1s;
+  }
+  .style-card:hover {
+    background: var(--card-hover);
+    border-color: rgba(245, 208, 123, 0.45);
+  }
+  .style-card.active {
+    background: rgba(245, 208, 123, 0.14);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(245, 208, 123, 0.3);
+  }
+  .style-swatch {
+    width: 100%;
+    height: 30px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    position: relative;
+    overflow: hidden;
+  }
+  .style-swatch-dot {
+    position: absolute;
+    right: 6px;
+    bottom: 5px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.35);
+  }
+  .style-card-name {
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .style-card-id {
+    font-size: 9.5px;
+    color: var(--muted);
+    font-family: monospace;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @media (max-width: 860px) {
+    .layout {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr 290px;
+    }
+    .sidebar {
+      border-left: none;
+      border-top: 1px solid var(--border);
+    }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="main-col">
+    <div class="topbar">
+      <div class="topbar-title">Why the Moon Has Phases</div>
+      <div class="topbar-actions">
+        <button class="pill-btn" data-aspect="9:16">9:16</button>
+        <button class="pill-btn" data-aspect="4:5">4:5</button>
+        <button class="pill-btn" data-aspect="1:1">1:1</button>
+        <button class="pill-btn" data-aspect="16:9">16:9</button>
+        <button class="pill-btn" id="safeZoneBtn">Safe Zone</button>
+      </div>
+    </div>
+    <div class="stage-wrap">
+      <div class="canvas-frame">
+        <canvas id="stage"></canvas>
+        <div id="safeZoneOverlay" class="safe-zone-overlay">
+          <div class="safe-zone-inner"></div>
+        </div>
+      </div>
+    </div>
+    <div class="hud">
+      <button id="playBtn" class="primary">Pause</button>
+      <button id="restartBtn">Restart</button>
+      <span id="beatLbl" class="beat-lbl">Beat 1 / 4</span>
+      <input aria-label="Scene timeline" id="scrubber" type="range" min="0" max="40.61" step="0.02" value="0" />
+      <span id="timeLbl" class="time-lbl">0.00s / 40.61s</span>
+    </div>
+  </div>
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <div class="sidebar-title-row">
+        <h1>35 種視覺風格</h1>
+        <span id="styleCountLbl">35 / 35</span>
+      </div>
+      <input id="searchBox" class="search-box" type="search" placeholder="搜尋風格 (例: riso, sumi-e, embroidery)..." />
+    </div>
+    <div id="styleList" class="style-list"></div>
+  </aside>
+</div>
+
+<script>
+/**
+ * SameButWow Mode 1C Reusable Procedural Style Kits (All 35 Styles)
+ * Inspired by alexgreensh/anidoodle (Apache-2.0) & cth9191/animate (MIT).
+ * Every kit uses deterministic seeded math (no Math.random()) and supports
+ * progressive reveal (0..1) so marks draw in authentic medium order.
+ */
+
+function createRNG(seed) {
+  let s = seed >>> 0;
+  return function nextRand() {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+function clamp(v, lo, hi) {
+  return Math.max(lo, Math.min(hi, v));
+}
+
+function easeOutExpo(x) {
+  const t = clamp(x, 0, 1);
+  return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
+}
+
+function easeInOutCos(x) {
+  return 0.5 - 0.5 * Math.cos(Math.PI * clamp(x, 0, 1));
+}
+
+function springOut(x) {
+  const t = clamp(x, 0, 1);
+  if (t >= 1) return 1;
+  return 1 - Math.exp(-6.5 * t) * Math.cos(t * Math.PI * 3.2);
+}
+
+function hash2(a, b, seed = 0) {
+  const n = Math.sin(a * 12.9898 + b * 78.233 + seed * 37.719) * 43758.5453;
+  return n - Math.floor(n);
+}
+
+function progressivePolyline(ctx, points, color, progress = 1, lineWidth = 2, jitterAmp = 0, boil = 0) {
+  const p = clamp(progress, 0, 1);
+  if (points.length < 2 || p <= 0) return;
+  const totalSegs = points.length - 1;
+  const maxSeg = totalSegs * p;
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lineWidth;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(points[0][0], points[0][1]);
+  for (let i = 0; i < totalSegs; i++) {
+    if (i >= maxSeg) break;
+    const localP = clamp(maxSeg - i, 0, 1);
+    const [x1, y1] = points[i];
+    const [x2, y2] = points[i + 1];
+    const ex = x1 + (x2 - x1) * localP + (jitterAmp ? (hash2(x2, y2, boil + i) - 0.5) * jitterAmp : 0);
+    const ey = y1 + (y2 - y1) * localP + (jitterAmp ? (hash2(y2, x2, boil + i) - 0.5) * jitterAmp : 0);
+    ctx.lineTo(ex, ey);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function fillGradientRect(ctx, width, height, topColor, botColor) {
+  const bg = ctx.createLinearGradient(0, 0, 0, height);
+  bg.addColorStop(0, topColor);
+  bg.addColorStop(1, botColor);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, width, height);
+}
+
+const STYLE_KITS = {
+  // =========================================================================
+  // 1. INK, PENCIL & WASH (15 Styles)
+  // =========================================================================
+  crosshatch: {
+    id: "crosshatch",
+    label: "斜線排線素描 (Crosshatch)",
+    mediumOrder: ["paper-base", "hatch-shadow", "ink-contour"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F6ECD9", "#E8D7BC");
+    },
+    sketchLine(ctx, x1, y1, x2, y2, boil = 0, amp = 1.1, progress = 1) {
+      const p = clamp(progress, 0, 1);
+      if (p <= 0) return;
+      const ex = x1 + (x2 - x1) * p;
+      const ey = y1 + (y2 - y1) * p;
+      const mx = (x1 + ex) * 0.5 + (hash2(x1, y1, boil) - 0.5) * 2.0 * amp;
+      const my = (y1 + ey) * 0.5 + (hash2(x2, y2, boil) - 0.5) * 2.0 * amp;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.quadraticCurveTo(mx, my, ex, ey);
+      ctx.stroke();
+    },
+    hatchBox(ctx, x, y, w, h, spacing = 8, boil = 0, color = "rgba(56, 38, 28, 0.24)") {
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+      ctx.strokeStyle = color; ctx.lineWidth = 0.85;
+      for (let d = -h; d < w + h; d += spacing) {
+        this.sketchLine(ctx, x + d, y, x + d - h * 0.7, y + h, boil + d * 0.1, 0.6, 1);
+      }
+      ctx.restore();
+    }
+  },
+
+  sketchbook: {
+    id: "sketchbook",
+    label: "筆記本手繪 (Sketchbook)",
+    mediumOrder: ["spiral-paper", "graphite-line", "highlighter-sweep"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#FAF6EE", "#EFE8D8");
+      ctx.strokeStyle = "rgba(120, 150, 190, 0.16)";
+      ctx.lineWidth = 1;
+      for (let y = 36; y < height; y += 22) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+      }
+      ctx.fillStyle = "#C8BFB0";
+      for (let y = 18; y < height; y += 24) {
+        ctx.beginPath(); ctx.arc(10, y, 3.5, 0, Math.PI * 2); ctx.fill();
+      }
+    },
+    highlighterSweep(ctx, x, y, w, h, color = "rgba(255, 224, 92, 0.55)", progress = 1) {
+      const p = easeOutExpo(progress);
+      if (p <= 0) return;
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, w * p, h);
+      ctx.restore();
+    },
+    graphiteLine(ctx, pts, progress = 1, boil = 0) {
+      progressivePolyline(ctx, pts, "#333338", progress, 1.8, 0.9, boil);
+    }
+  },
+
+  "pencil-watercolour": {
+    id: "pencil-watercolour",
+    label: "鉛筆與水彩 (Pencil & Watercolour)",
+    mediumOrder: ["graphite-underdrawing", "light-wash", "dark-glaze"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#FBF7EF", "#F0E6D2");
+    },
+    pencilSketch(ctx, pts, progress = 1, boil = 0) {
+      progressivePolyline(ctx, pts, "rgba(74, 68, 62, 0.75)", progress, 1.4, 1.1, boil);
+    },
+    washBlob(ctx, cx, cy, rx, ry, color, progress = 1) {
+      const p = easeOutExpo(progress);
+      if (p <= 0) return;
+      ctx.save();
+      ctx.globalAlpha = 0.34 * p;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx * p, ry * p, 0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  },
+
+  "ink-line-wash": {
+    id: "ink-line-wash",
+    label: "墨線淡彩 (Ink & Line-Wash)",
+    mediumOrder: ["transparent-wash", "flexible-nib-ink", "accent-highlight"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F7F1E3", "#E9DFCA");
+    },
+    washLayer(ctx, x, y, w, h, color, progress = 1) {
+      ctx.save();
+      ctx.globalAlpha = 0.42 * easeOutExpo(progress);
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, w, h);
+      ctx.restore();
+    },
+    nibContour(ctx, pts, color = "#1E1916", progress = 1, boil = 0) {
+      progressivePolyline(ctx, pts, color, progress, 2.2, 0.8, boil);
+    }
+  },
+
+  "folk-tale-storybook": {
+    id: "folk-tale-storybook",
+    label: "民俗故事繪本 (Folk-Tale Storybook)",
+    mediumOrder: ["warm-parchment", "flat-folk-shape", "decorative-flourish"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F4E8D1", "#E5D0AD");
+    },
+    folkMotif(ctx, cx, cy, r, color, progress = 1) {
+      const s = springOut(progress);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(s, s);
+      ctx.fillStyle = color;
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.ellipse(Math.cos(a) * r * 0.5, Math.sin(a) * r * 0.5, r * 0.35, r * 0.2, a, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  },
+
+  storybook: {
+    id: "storybook",
+    label: "兒童繪本 (Storybook)",
+    mediumOrder: ["soft-ground", "gouache-shape", "warm-ink-outline"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#FFF8EC", "#F3E4CC");
+    },
+    drawShape(ctx, x, y, w, h, fill, stroke = "#4B3626", progress = 1) {
+      const s = springOut(progress);
+      ctx.save();
+      ctx.translate(x + w * 0.5, y + h * 0.5);
+      ctx.scale(s, s);
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2.0;
+      ctx.fillRect(-w * 0.5, -h * 0.5, w, h);
+      ctx.strokeRect(-w * 0.5, -h * 0.5, w, h);
+      ctx.restore();
+    }
+  },
+
+  "sumi-e": {
+    id: "sumi-e",
+    label: "水墨畫 (Sumi-e)",
+    mediumOrder: ["xuan-paper", "dry-brush-wash", "calligraphic-stroke"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F4EFE6", "#E7DFD0");
+    },
+    brushStroke(ctx, pts, color = "rgba(24, 24, 26, 0.88)", progress = 1, maxW = 8) {
+      const p = clamp(progress, 0, 1);
+      if (pts.length < 2 || p <= 0) return;
+      progressivePolyline(ctx, pts, color, p, maxW * (0.4 + 0.6 * p), 1.2, 0);
+    }
+  },
+
+  ballpoint: {
+    id: "ballpoint",
+    label: "原子筆素描 (Ballpoint)",
+    mediumOrder: ["paper-sheet", "dense-cross-hatching", "deep-ink-contour"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F7F8FA", "#EBEEF4");
+    },
+    ballpointHatch(ctx, x, y, w, h, color = "rgba(26, 52, 118, 0.35)", progress = 1) {
+      const p = clamp(progress, 0, 1);
+      ctx.save();
+      ctx.strokeStyle = color; ctx.lineWidth = 0.75;
+      const limit = Math.floor((w / 4) * p);
+      for (let i = 0; i < limit; i++) {
+        ctx.beginPath(); ctx.moveTo(x + i * 4, y); ctx.lineTo(x + i * 4 - 8, y + h); ctx.stroke();
+      }
+      ctx.restore();
+    }
+  },
+
+  "coloured-pencil": {
+    id: "coloured-pencil",
+    label: "色鉛筆 (Coloured Pencil)",
+    mediumOrder: ["tooth-paper", "layered-grain-fill", "burnished-edge"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#FAF5EA", "#EFE6D5");
+    },
+    pencilFill(ctx, x, y, w, h, color, progress = 1) {
+      const p = clamp(progress, 0, 1);
+      ctx.save();
+      ctx.strokeStyle = color; ctx.lineWidth = 2.0; ctx.globalAlpha = 0.65;
+      const cols = Math.floor((w / 2.8) * p);
+      for (let i = 0; i < cols; i++) {
+        ctx.beginPath(); ctx.moveTo(x + i * 2.8, y); ctx.lineTo(x + i * 2.8 + 4, y + h); ctx.stroke();
+      }
+      ctx.restore();
+    }
+  },
+
+  crayon: {
+    id: "crayon",
+    label: "蠟筆塗鴉 (Crayon)",
+    mediumOrder: ["rough-paper", "waxy-broken-stroke", "bold-outline"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#FFF9EE", "#F4EBD9");
+    },
+    crayonLine(ctx, pts, color, progress = 1, boil = 0) {
+      progressivePolyline(ctx, pts, color, progress, 4.5, 2.2, boil);
+    }
+  },
+
+  "charcoal-erasure": {
+    id: "charcoal-erasure",
+    label: "炭筆擦白 (Charcoal Erasure)",
+    mediumOrder: ["toned-charcoal-ground", "kneaded-eraser-light", "compressed-charcoal-dark"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#4A4642", "#2D2A27");
+    },
+    eraseHighlight(ctx, cx, cy, r, progress = 1) {
+      const p = easeOutExpo(progress);
+      if (p <= 0) return;
+      ctx.save();
+      ctx.fillStyle = "rgba(240, 232, 220, 0.72)";
+      ctx.beginPath(); ctx.arc(cx, cy, r * p, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  },
+
+  chalkboard: {
+    id: "chalkboard",
+    label: "黑板粉筆 (Chalkboard)",
+    mediumOrder: ["slate-board", "dusty-chalk-stroke", "colored-chalk-accent"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#23352C", "#18261F");
+    },
+    chalkLine(ctx, pts, color = "rgba(248, 246, 238, 0.88)", progress = 1, boil = 0) {
+      progressivePolyline(ctx, pts, color, progress, 2.6, 1.4, boil);
+    }
+  },
+
+  stipple: {
+    id: "stipple",
+    label: "點畫素描 (Stipple)",
+    mediumOrder: ["ivory-card", "dot-density-shading", "fine-ink-dots"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#FAF6ED", "#EDE4D3");
+    },
+    stippleBox(ctx, x, y, w, h, count = 120, color = "#231F1D", progress = 1, seed = 7) {
+      const rng = createRNG(seed);
+      const limit = Math.floor(count * clamp(progress, 0, 1));
+      ctx.save();
+      ctx.fillStyle = color;
+      for (let i = 0; i < limit; i++) {
+        ctx.beginPath();
+        ctx.arc(x + rng() * w, y + rng() * h, 0.8 + rng() * 0.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  },
+
+  "single-line-engraving": {
+    id: "single-line-engraving",
+    label: "銅版單線雕刻 (Single-Line Engraving)",
+    mediumOrder: ["cream-plate", "parallel-burin-lines", "continuous-contour"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F5EFE2", "#E8DEC9");
+    },
+    engraveLines(ctx, x, y, w, h, spacing = 4, color = "#2A2420", progress = 1) {
+      const p = clamp(progress, 0, 1);
+      ctx.save();
+      ctx.strokeStyle = color; ctx.lineWidth = 0.9;
+      const rows = Math.floor((h / spacing) * p);
+      for (let r = 0; r < rows; r++) {
+        ctx.beginPath(); ctx.moveTo(x, y + r * spacing); ctx.lineTo(x + w, y + r * spacing); ctx.stroke();
+      }
+      ctx.restore();
+    }
+  },
+
+  scratchboard: {
+    id: "scratchboard",
+    label: "刮畫板 (Scratchboard)",
+    mediumOrder: ["india-ink-ground", "white-gouged-lines", "cross-scratch-highlights"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#141416", "#0B0B0D");
+    },
+    scratchLine(ctx, pts, color = "#F6EFE2", progress = 1) {
+      progressivePolyline(ctx, pts, color, progress, 1.5, 0.5, 0);
+    }
+  },
+
+  // =========================================================================
+  // 2. PRINT, PAPER & CRAFT (9 Styles)
+  // =========================================================================
+  riso: {
+    id: "riso",
+    label: "孔版印刷 (Risograph)",
+    mediumOrder: ["ink-drum-1", "ink-drum-2-misregister", "halftone-screen"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F6EFE2", "#EBE0CB");
+    },
+    halftoneRect(ctx, x, y, w, h, color, step = 6, angle = 0.26, offsetX = 1.5, offsetY = 1.0) {
+      ctx.save();
+      ctx.fillStyle = color;
+      for (let py = y; py < y + h; py += step) {
+        for (let px = x; px < x + w; px += step) {
+          const jitter = Math.sin(px * angle + py * angle) * 0.4;
+          ctx.beginPath();
+          ctx.arc(px + offsetX, py + offsetY, Math.max(0.9, step * 0.24 + jitter), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+  },
+
+  "woodcut-ukiyo-e": {
+    id: "woodcut-ukiyo-e",
+    label: "浮世繪木刻 (Woodcut / Ukiyo-e)",
+    mediumOrder: ["washi-ground", "color-blocks", "keyblock-ink"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F3EAD5", "#E4D4B5");
+    },
+    printBlock(ctx, x, y, w, h, color, progress = 1) {
+      const p = easeOutExpo(progress);
+      if (p <= 0) return;
+      ctx.save();
+      ctx.globalAlpha = p;
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, w, h);
+      ctx.restore();
+    },
+    keyblock(ctx, pts, progress = 1) {
+      progressivePolyline(ctx, pts, "#1D1916", progress, 3.0, 0.4, 0);
+    }
+  },
+
+  "newsprint-halftone": {
+    id: "newsprint-halftone",
+    label: "報紙網點印刷 (Newsprint Halftone)",
+    mediumOrder: ["aged-newsprint", "cmyk-dot-grid", "bold-ink-headline"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#E6DFCE", "#D7CEBA");
+    },
+    dotScreen(ctx, x, y, w, h, color = "rgba(30, 28, 26, 0.45)", step = 5) {
+      STYLE_KITS.riso.halftoneRect(ctx, x, y, w, h, color, step, 0.78, 0, 0);
+    }
+  },
+
+  "cut-paper-collage": {
+    id: "cut-paper-collage",
+    label: "剪紙拼貼 (Cut Paper Collage)",
+    mediumOrder: ["drop-shadow", "torn-paper-shape", "surface-grain"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#EFE7D6", "#DFD3BC");
+    },
+    tornRect(ctx, x, y, w, h, color, seed = 1) {
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,0.22)";
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 4;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      for (let px = x; px <= x + w; px += 8) ctx.lineTo(px, y + (hash2(px, y, seed) - 0.5) * 2.2);
+      for (let py = y; py <= y + h; py += 8) ctx.lineTo(x + w + (hash2(x + w, py, seed) - 0.5) * 2.2, py);
+      for (let px = x + w; px >= x; px -= 8) ctx.lineTo(px, y + h + (hash2(px, y + h, seed) - 0.5) * 2.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+  },
+
+  "paper-craft": {
+    id: "paper-craft",
+    label: "立體紙雕 (Paper Craft)",
+    mediumOrder: ["folded-cardstock", "layered-elevation-shadow", "scored-crease"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F2ECE1", "#E2D9C8");
+    },
+    foldedCard(ctx, x, y, w, h, color, progress = 1) {
+      const s = springOut(progress);
+      ctx.save();
+      ctx.translate(x + w * 0.5, y + h * 0.5);
+      ctx.scale(s, s);
+      ctx.shadowColor = "rgba(0,0,0,0.25)";
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 6;
+      ctx.fillStyle = color;
+      ctx.fillRect(-w * 0.5, -h * 0.5, w, h);
+      ctx.restore();
+    }
+  },
+
+  embroidery: {
+    id: "embroidery",
+    label: "手工刺繡 (Embroidery)",
+    mediumOrder: ["linen-weave", "satin-stitch", "chain-stitch", "french-knot"],
+    drawBackground(ctx, width, height, baseTop = "#F3EBDD", baseBot = "#E5D7C0") {
+      fillGradientRect(ctx, width, height, baseTop, baseBot);
+      ctx.strokeStyle = "rgba(130, 108, 82, 0.08)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < width; x += 4) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); }
+      for (let y = 0; y < height; y += 4) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
+    },
+    drawLinenBackground(ctx, width, height, baseTop, baseBot) {
+      this.drawBackground(ctx, width, height, baseTop, baseBot);
+    },
+    chainStitch(ctx, points, color, progress = 1, lineWidth = 2.6, boil = 0) {
+      progressivePolyline(ctx, points, color, progress, lineWidth, 0.6, boil);
+    },
+    satinStitchRect(ctx, x, y, w, h, color, progress = 1, angle = 0.2, spacing = 3.2) {
+      const p = clamp(progress, 0, 1);
+      if (p <= 0) return;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+      const total = Math.ceil((w + h) / spacing);
+      const limit = Math.floor(total * p);
+      ctx.lineCap = "round";
+      for (let i = 0; i < limit; i++) {
+        const px = x + i * spacing - h * Math.tan(angle) * 0.5;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = spacing * 0.82;
+        ctx.beginPath(); ctx.moveTo(px, y - 2); ctx.lineTo(px + h * Math.tan(angle), y + h + 2); ctx.stroke();
+      }
+      ctx.restore();
+    },
+    frenchKnot(ctx, x, y, r, color, progress = 1) {
+      if (progress <= 0) return;
+      const scale = springOut(progress);
+      ctx.save();
+      ctx.translate(x, y); ctx.scale(scale, scale);
+      ctx.fillStyle = color; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  },
+
+  "vintage-scrapbook": {
+    id: "vintage-scrapbook",
+    label: "復古剪貼簿 (Vintage Scrapbook)",
+    mediumOrder: ["kraft-album-page", "photo-corner-tape", "ink-stamp"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#DFCFB2", "#CBB692");
+    },
+    washiTape(ctx, x, y, w, h, color = "rgba(196, 114, 92, 0.72)", angle = -0.25) {
+      ctx.save();
+      ctx.translate(x, y); ctx.rotate(angle);
+      ctx.fillStyle = color; ctx.fillRect(-w * 0.5, -h * 0.5, w, h);
+      ctx.restore();
+    }
+  },
+
+  "cyanotype-blueprint": {
+    id: "cyanotype-blueprint",
+    label: "氰版藍圖 (Cyanotype Blueprint)",
+    mediumOrder: ["prussian-blue-wash", "technical-grid", "white-draft-line"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#163D6B", "#0E294B");
+      ctx.strokeStyle = "rgba(220, 238, 255, 0.12)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < width; x += 24) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); }
+      for (let y = 0; y < height; y += 24) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
+    },
+    draftLine(ctx, pts, progress = 1) {
+      progressivePolyline(ctx, pts, "rgba(240, 248, 255, 0.92)", progress, 1.8, 0, 0);
+    }
+  },
+
+  "toy-brick": {
+    id: "toy-brick",
+    label: "積木方塊 (Toy Brick)",
+    mediumOrder: ["baseplate", "snapped-brick-body", "cylindrical-studs"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#EDF2F7", "#DCE5EF");
+    },
+    brick(ctx, x, y, w, h, color, progress = 1) {
+      const s = springOut(progress);
+      ctx.save();
+      ctx.translate(x + w * 0.5, y + h * 0.5);
+      ctx.scale(s, s);
+      ctx.fillStyle = color;
+      ctx.fillRect(-w * 0.5, -h * 0.5, w, h);
+      for (let sx = -w * 0.5 + 8; sx < w * 0.5 - 4; sx += 14) {
+        ctx.fillRect(sx, -h * 0.5 - 5, 8, 5);
+      }
+      ctx.restore();
+    }
+  },
+
+  // =========================================================================
+  // 3. PAINT, VECTOR, RETRO & 3D (11 Styles)
+  // =========================================================================
+  "painted-oil": {
+    id: "painted-oil",
+    label: "厚塗油畫 (Painted Oil)",
+    mediumOrder: ["toned-canvas", "impasto-underpaint", "thick-brush-highlight"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#D9CEB8", "#BBAE95");
+    },
+    impastoStroke(ctx, x, y, w, h, color, progress = 1) {
+      const p = easeOutExpo(progress);
+      if (p <= 0) return;
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.shadowColor = "rgba(0,0,0,0.22)";
+      ctx.shadowOffsetY = 2;
+      ctx.fillRect(x, y, w * p, h);
+      ctx.restore();
+    }
+  },
+
+  "mid-century-gouache": {
+    id: "mid-century-gouache",
+    label: "中世紀水粉插畫 (Mid-Century Gouache)",
+    mediumOrder: ["matte-ground", "crisp-organic-block", "dry-gouache-accent"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F5ECD8", "#E6D9BE");
+    },
+    gouacheBlock(ctx, x, y, w, h, color, progress = 1) {
+      const s = springOut(progress);
+      ctx.save();
+      ctx.translate(x + w * 0.5, y + h * 0.5);
+      ctx.scale(s, s);
+      ctx.fillStyle = color;
+      ctx.fillRect(-w * 0.5, -h * 0.5, w, h);
+      ctx.restore();
+    }
+  },
+
+  "broken-colour": {
+    id: "broken-colour",
+    label: "碎筆色彩印象派 (Broken Colour)",
+    mediumOrder: ["warm-ground", "juxtaposed-dabs", "luminous-flecks"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#EAE4D5", "#D7CEBA");
+    },
+    dabCluster(ctx, x, y, w, h, palette, count = 45, progress = 1, seed = 19) {
+      const rng = createRNG(seed);
+      const limit = Math.floor(count * clamp(progress, 0, 1));
+      for (let i = 0; i < limit; i++) {
+        ctx.fillStyle = palette[i % palette.length];
+        ctx.fillRect(x + rng() * w, y + rng() * h, 7 + rng() * 6, 4 + rng() * 4);
+      }
+    }
+  },
+
+  "dream-glaze": {
+    id: "dream-glaze",
+    label: "夢幻薄塗光暈 (Dream Glaze)",
+    mediumOrder: ["pastel-mist", "translucent-glaze", "soft-bloom-glow"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#2D2340", "#513A5E");
+    },
+    glazeOrb(ctx, cx, cy, r, color, progress = 1) {
+      const p = easeOutExpo(progress);
+      if (p <= 0) return;
+      const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, r * p);
+      g.addColorStop(0, color);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(cx, cy, r * p, 0, Math.PI * 2); ctx.fill();
+    }
+  },
+
+  "marker-comic": {
+    id: "marker-comic",
+    label: "麥克筆漫畫 (Marker Comic)",
+    mediumOrder: ["bristol-board", "alcohol-marker-fill", "brush-pen-ink"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#FFFFFF", "#F2F0EC");
+    },
+    markerPanel(ctx, x, y, w, h, fill, progress = 1) {
+      const s = springOut(progress);
+      ctx.save();
+      ctx.translate(x + w * 0.5, y + h * 0.5);
+      ctx.scale(s, s);
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = "#161618";
+      ctx.lineWidth = 3.0;
+      ctx.fillRect(-w * 0.5, -h * 0.5, w, h);
+      ctx.strokeRect(-w * 0.5, -h * 0.5, w, h);
+      ctx.restore();
+    }
+  },
+
+  "rubber-hose": {
+    id: "rubber-hose",
+    label: "復古橡皮管動畫 (Rubber-Hose)",
+    mediumOrder: ["vintage-reel-grain", "pie-eye-character-fill", "bendy-limb-ink"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#ECE3CE", "#D8CCB2");
+    },
+    hoseLimb(ctx, pts, color = "#1C1A18", progress = 1) {
+      progressivePolyline(ctx, pts, color, progress, 6.0, 0, 0);
+    }
+  },
+
+  "flat-vector": {
+    id: "flat-vector",
+    label: "扁平向量幾何 (Flat Vector)",
+    mediumOrder: ["clean-backdrop", "geometric-primitives", "crisp-accent"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F8FAFC", "#E2E8F0");
+    },
+    vectorBox(ctx, x, y, w, h, color, progress = 1) {
+      const s = springOut(progress);
+      ctx.save();
+      ctx.translate(x + w * 0.5, y + h * 0.5);
+      ctx.scale(s, s);
+      ctx.fillStyle = color;
+      ctx.fillRect(-w * 0.5, -h * 0.5, w, h);
+      ctx.restore();
+    }
+  },
+
+  math: {
+    id: "math",
+    label: "數理解說動畫 (Math / Manim)",
+    mediumOrder: ["black-stage", "coordinate-axes", "parametric-curve"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#0F111A", "#090B10");
+      ctx.strokeStyle = "rgba(92, 132, 220, 0.16)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < width; x += 30) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); }
+      for (let y = 0; y < height; y += 30) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
+    },
+    plotCurve(ctx, pts, color = "#58C4DD", progress = 1) {
+      progressivePolyline(ctx, pts, color, progress, 2.4, 0, 0);
+    }
+  },
+
+  pixel: {
+    id: "pixel",
+    label: "像素藝術 (Pixel Art)",
+    mediumOrder: ["pixel-grid", "flat-cluster-block", "pixel-shading"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#1B1E2E", "#121420");
+    },
+    pixelRect(ctx, x, y, w, h, color, grid = 4) {
+      ctx.fillStyle = color;
+      const gx = Math.round(x / grid) * grid;
+      const gy = Math.round(y / grid) * grid;
+      const gw = Math.round(w / grid) * grid;
+      const gh = Math.round(h / grid) * grid;
+      ctx.fillRect(gx, gy, gw, gh);
+    }
+  },
+
+  isometric: {
+    id: "isometric",
+    label: "等角視圖線稿 (Isometric)",
+    mediumOrder: ["clean-ground", "occluding-white-faces", "hairline-edges"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#FAFBFD", "#EDF1F7");
+    },
+    isoBox(ctx, cx, cy, rx, ry, h, topCol = "#FFFFFF", leftCol = "#E6ECF5", rightCol = "#D0DAE8", stroke = "#1E293B") {
+      ctx.save();
+      ctx.strokeStyle = stroke; ctx.lineWidth = 1.4;
+      // Top
+      ctx.fillStyle = topCol;
+      ctx.beginPath(); ctx.moveTo(cx, cy - ry); ctx.lineTo(cx + rx, cy); ctx.lineTo(cx, cy + ry); ctx.lineTo(cx - rx, cy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Left
+      ctx.fillStyle = leftCol;
+      ctx.beginPath(); ctx.moveTo(cx - rx, cy); ctx.lineTo(cx, cy + ry); ctx.lineTo(cx, cy + ry + h); ctx.lineTo(cx - rx, cy + h); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Right
+      ctx.fillStyle = rightCol;
+      ctx.beginPath(); ctx.moveTo(cx + rx, cy); ctx.lineTo(cx, cy + ry); ctx.lineTo(cx, cy + ry + h); ctx.lineTo(cx + rx, cy + h); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+  },
+
+  "low-poly-3d": {
+    id: "low-poly-3d",
+    label: "低多邊形 3D (Low-Poly 3D)",
+    mediumOrder: ["ambient-gradient", "faceted-triangles", "specular-rim"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#162238", "#0E1524");
+    },
+    polyTriangle(ctx, p1, p2, p3, fill, progress = 1) {
+      const p = easeOutExpo(progress);
+      if (p <= 0) return;
+      ctx.save();
+      ctx.globalAlpha = p;
+      ctx.fillStyle = fill;
+      ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+  }
+};
+
+function getStyleKit(name) {
+  return STYLE_KITS[name] || STYLE_KITS.embroidery;
+}
+
+</script>
+<script>
+(() => {
+  const URL_PARAMS = new URLSearchParams(window.location.search);
+  const IS_HEADLESS = URL_PARAMS.get("render") === "1";
+  if (IS_HEADLESS) {
+    document.body.classList.add("headless");
+  }
+
+  const ASPECTS = {
+    "9:16": { w: 720, h: 1280 },
+    "4:5": { w: 720, h: 900 },
+    "1:1":  { w: 1080, h: 1080 },
+    "16:9": { w: 1280, h: 720 }
+  };
+
+  // Headless export can ask for a larger backing store (?scale=1.5 renders 9:16 at 1080x1920).
+  // Everything is still drawn in the logical W x H coordinates above; only the pixel density changes.
+  const RENDER_SCALE = Math.max(1, Math.min(3, parseFloat(URL_PARAMS.get("scale")) || 1));
+
+  let activeAspect = ASPECTS[URL_PARAMS.get("aspect")] ? URL_PARAMS.get("aspect") : "1:1";
+  let W = ASPECTS[activeAspect].w;
+  let H = ASPECTS[activeAspect].h;
+
+  const locale = new URLSearchParams(location.search).get('lang') || 'en';
+document.documentElement.lang = locale === 'zh' ? 'zh-Hant' : 'en';
+const labels = {
+  "Always Half Lit": "永遠有一半被照亮",
+  "New Moon": "新月",
+  "First Quarter": "上弦月",
+  "Full Moon": "滿月",
+  "Waxing Crescent": "眉月",
+  "Waxing Gibbous": "盈凸月",
+  "Waning Gibbous": "虧凸月",
+  "Third Quarter": "下弦月",
+  "Waning Crescent": "殘月",
+  "sunlight": "陽光",
+  "1 lap = about 1 month": "繞一圈約一個月",
+  "about 1 week": "約一週",
+  "about 2 weeks": "約兩週",
+  "Sun": "太陽",
+  "Moon": "月球",
+  "Earth": "地球",
+  "From Earth we see": "從地球看出去",
+  "not to scale": "非實際比例",
+  "Why the Moon Has Phases": "為什麼月亮有陰晴圓缺？"
+};
+const translated = locale === 'zh';
+const localText = value => translated ? labels[value] ?? value : value;
+const translatedCues = [
+  "月亮本身",
+  "不會發光。",
+  "太陽總會照亮",
+  "月亮的一半。",
+  "那為什麼月亮看起來",
+  "會改變形狀？",
+  "月球繞著地球公轉，",
+  "大約一個月繞一圈。",
+  "當月球和太陽",
+  "在地球的同一側時，",
+  "亮面就背對著我們。",
+  "這時是暗暗的新月。",
+  "大約一週後，",
+  "月球已經走完",
+  "四分之一圈。",
+  "從地球看出去，",
+  "我們看得見亮面的一半。",
+  "這就是上弦月。",
+  "兩週後，月球來到",
+  "地球的另一側。",
+  "現在整個亮面",
+  "都朝向我們。",
+  "這就是滿月。",
+  "月亮從未改變形狀，",
+  "只改變了我們看它的角度。"
+];
+const BEATS = [{"id":"01","tag":"BEAT 01","title":"Always Half Lit","subtitle":"The Moon does not make its own light. The Sun always lights up half of it. So why does the Moon seem to change shape?","motif":"network","shotCaptions":null,"captions":[{"text":"The Moon does not make","start":0.3,"end":1.675},{"text":"its own light.","start":1.675,"end":2.591},{"text":"The Sun always lights","start":2.541,"end":4.041},{"text":"up half of it.","start":4.041,"end":4.958},{"text":"So why does the Moon seem","start":4.958,"end":6.461},{"text":"to change shape?","start":6.461,"end":7.513}],"words":[{"text":"The","startSec":0.3,"endSec":0.529},{"text":"Moon","startSec":0.529,"endSec":0.835},{"text":"does","startSec":0.835,"endSec":1.14},{"text":"not","startSec":1.14,"endSec":1.369},{"text":"make","startSec":1.369,"endSec":1.675},{"text":"its","startSec":1.675,"endSec":1.904},{"text":"own","startSec":1.904,"endSec":2.133},{"text":"light.","startSec":2.133,"endSec":2.591},{"text":"The","startSec":2.541,"endSec":2.791},{"text":"Sun","startSec":2.791,"endSec":3.041},{"text":"always","startSec":3.041,"endSec":3.541},{"text":"lights","startSec":3.541,"endSec":4.041},{"text":"up","startSec":4.041,"endSec":4.208},{"text":"half","startSec":4.208,"endSec":4.541},{"text":"of","startSec":4.541,"endSec":4.708},{"text":"it.","startSec":4.708,"endSec":4.958},{"text":"So","startSec":4.958,"endSec":5.108},{"text":"why","startSec":5.108,"endSec":5.334},{"text":"does","startSec":5.334,"endSec":5.634},{"text":"the","startSec":5.634,"endSec":5.86},{"text":"Moon","startSec":5.86,"endSec":6.16},{"text":"seem","startSec":6.16,"endSec":6.461},{"text":"to","startSec":6.461,"endSec":6.611},{"text":"change","startSec":6.611,"endSec":7.062},{"text":"shape?","startSec":7.062,"endSec":7.513}],"start":0,"end":8.22},{"id":"02","tag":"BEAT 02","title":"New Moon","subtitle":"The Moon circles the Earth about once a month. When it is on the same side as the Sun, its lit half faces away from us. We see a dark new Moon.","motif":"arch","shotCaptions":null,"captions":[{"text":"The Moon circles the Earth","start":8.52,"end":10.176},{"text":"about once a month.","start":10.176,"end":11.381},{"text":"When it is on the same side","start":11.331,"end":13.013},{"text":"as the Sun,","start":13.013,"end":13.734},{"text":"its lit half faces away from us.","start":13.734,"end":15.817},{"text":"We see a dark new Moon.","start":15.817,"end":17.636}],"words":[{"text":"The","startSec":8.52,"endSec":8.746},{"text":"Moon","startSec":8.746,"endSec":9.047},{"text":"circles","startSec":9.047,"endSec":9.574},{"text":"the","startSec":9.574,"endSec":9.8},{"text":"Earth","startSec":9.8,"endSec":10.176},{"text":"about","startSec":10.176,"endSec":10.553},{"text":"once","startSec":10.553,"endSec":10.854},{"text":"a","startSec":10.854,"endSec":10.929},{"text":"month.","startSec":10.929,"endSec":11.381},{"text":"When","startSec":11.331,"endSec":11.651},{"text":"it","startSec":11.651,"endSec":11.812},{"text":"is","startSec":11.812,"endSec":11.972},{"text":"on","startSec":11.972,"endSec":12.132},{"text":"the","startSec":12.132,"endSec":12.372},{"text":"same","startSec":12.372,"endSec":12.693},{"text":"side","startSec":12.693,"endSec":13.013},{"text":"as","startSec":13.013,"endSec":13.173},{"text":"the","startSec":13.173,"endSec":13.414},{"text":"Sun,","startSec":13.414,"endSec":13.734},{"text":"its","startSec":13.734,"endSec":13.975},{"text":"lit","startSec":13.975,"endSec":14.215},{"text":"half","startSec":14.215,"endSec":14.535},{"text":"faces","startSec":14.535,"endSec":14.936},{"text":"away","startSec":14.936,"endSec":15.256},{"text":"from","startSec":15.256,"endSec":15.577},{"text":"us.","startSec":15.577,"endSec":15.817},{"text":"We","startSec":15.817,"endSec":16.019},{"text":"see","startSec":16.019,"endSec":16.322},{"text":"a","startSec":16.322,"endSec":16.423},{"text":"dark","startSec":16.423,"endSec":16.828},{"text":"new","startSec":16.828,"endSec":17.131},{"text":"Moon.","startSec":17.131,"endSec":17.636}],"start":8.22,"end":18.36},{"id":"03","tag":"BEAT 03","title":"First Quarter","subtitle":"About a week later, the Moon is a quarter of the way around. From Earth, we see half of its lit side. That is the first quarter Moon.","motif":"blade","shotCaptions":null,"captions":[{"text":"About a week later,","start":18.66,"end":19.905},{"text":"the Moon is a quarter","start":19.905,"end":21.228},{"text":"of the way around.","start":21.228,"end":22.396},{"text":"From Earth,","start":22.346,"end":23.249},{"text":"we see half of its lit side.","start":23.249,"end":25.235},{"text":"That is the first quarter Moon.","start":25.235,"end":27.235}],"words":[{"text":"About","startSec":18.66,"endSec":19.049},{"text":"a","startSec":19.049,"endSec":19.127},{"text":"week","startSec":19.127,"endSec":19.438},{"text":"later,","startSec":19.438,"endSec":19.905},{"text":"the","startSec":19.905,"endSec":20.139},{"text":"Moon","startSec":20.139,"endSec":20.45},{"text":"is","startSec":20.45,"endSec":20.606},{"text":"a","startSec":20.606,"endSec":20.684},{"text":"quarter","startSec":20.684,"endSec":21.228},{"text":"of","startSec":21.228,"endSec":21.384},{"text":"the","startSec":21.384,"endSec":21.618},{"text":"way","startSec":21.618,"endSec":21.851},{"text":"around.","startSec":21.851,"endSec":22.396},{"text":"From","startSec":22.346,"endSec":22.707},{"text":"Earth,","startSec":22.707,"endSec":23.249},{"text":"we","startSec":23.249,"endSec":23.429},{"text":"see","startSec":23.429,"endSec":23.7},{"text":"half","startSec":23.7,"endSec":24.061},{"text":"of","startSec":24.061,"endSec":24.242},{"text":"its","startSec":24.242,"endSec":24.513},{"text":"lit","startSec":24.513,"endSec":24.784},{"text":"side.","startSec":24.784,"endSec":25.235},{"text":"That","startSec":25.235,"endSec":25.543},{"text":"is","startSec":25.543,"endSec":25.697},{"text":"the","startSec":25.697,"endSec":25.927},{"text":"first","startSec":25.927,"endSec":26.312},{"text":"quarter","startSec":26.312,"endSec":26.85},{"text":"Moon.","startSec":26.85,"endSec":27.235}],"start":18.36,"end":27.948},{"id":"04","tag":"BEAT 04","title":"Full Moon","subtitle":"After two weeks, the Moon is on the far side of the Earth. Now its whole lit face looks back at us. That is the full Moon. The Moon never changes shape. Only our view of it does.","motif":"wave","shotCaptions":null,"captions":[{"text":"After two weeks, the Moon","start":28.248,"end":29.922},{"text":"is on the far side of the Earth.","start":29.922,"end":31.914},{"text":"Now its whole lit face","start":31.864,"end":33.333},{"text":"looks back at us.","start":33.333,"end":34.475},{"text":"That is the full Moon.","start":34.475,"end":35.975},{"text":"The Moon never changes shape.","start":35.975,"end":38.017},{"text":"Only our view of it does.","start":38.017,"end":39.906}],"words":[{"text":"After","startSec":28.248,"endSec":28.646},{"text":"two","startSec":28.646,"endSec":28.886},{"text":"weeks,","startSec":28.886,"endSec":29.364},{"text":"the","startSec":29.364,"endSec":29.603},{"text":"Moon","startSec":29.603,"endSec":29.922},{"text":"is","startSec":29.922,"endSec":30.081},{"text":"on","startSec":30.081,"endSec":30.24},{"text":"the","startSec":30.24,"endSec":30.479},{"text":"far","startSec":30.479,"endSec":30.719},{"text":"side","startSec":30.719,"endSec":31.037},{"text":"of","startSec":31.037,"endSec":31.197},{"text":"the","startSec":31.197,"endSec":31.436},{"text":"Earth.","startSec":31.436,"endSec":31.914},{"text":"Now","startSec":31.864,"endSec":32.109},{"text":"its","startSec":32.109,"endSec":32.354},{"text":"whole","startSec":32.354,"endSec":32.762},{"text":"lit","startSec":32.762,"endSec":33.006},{"text":"face","startSec":33.006,"endSec":33.333},{"text":"looks","startSec":33.333,"endSec":33.741},{"text":"back","startSec":33.741,"endSec":34.067},{"text":"at","startSec":34.067,"endSec":34.23},{"text":"us.","startSec":34.23,"endSec":34.475},{"text":"That","startSec":34.475,"endSec":34.808},{"text":"is","startSec":34.808,"endSec":34.975},{"text":"the","startSec":34.975,"endSec":35.225},{"text":"full","startSec":35.225,"endSec":35.558},{"text":"Moon.","startSec":35.558,"endSec":35.975},{"text":"The","startSec":35.975,"endSec":36.22},{"text":"Moon","startSec":36.22,"endSec":36.547},{"text":"never","startSec":36.547,"endSec":36.955},{"text":"changes","startSec":36.955,"endSec":37.527},{"text":"shape.","startSec":37.527,"endSec":38.017},{"text":"Only","startSec":38.017,"endSec":38.395},{"text":"our","startSec":38.395,"endSec":38.678},{"text":"view","startSec":38.678,"endSec":39.056},{"text":"of","startSec":39.056,"endSec":39.245},{"text":"it","startSec":39.245,"endSec":39.434},{"text":"does.","startSec":39.434,"endSec":39.906}],"start":27.948,"end":40.608}];
+if (translated) {
+  BEATS.flatMap(beat => beat.captions).forEach((cue,i) => cue.text = translatedCues[i]);
+  BEATS.forEach(beat => beat.title = localText(beat.title));
+}
+  const TOTAL_DUR = 40.61;
+  const MORPH_SEC = 0.45;
+  const ALLOWED_STYLES = ["crayon"];
+  let SHOTFLOW_SCENE = null;
+
+  // Title of the video, shown as a small heading above every beat ("" when none was given).
+  const VIDEO_TITLE = localText("Why the Moon Has Phases");
+document.title = VIDEO_TITLE;
+
+  const canvas = document.getElementById("stage");
+  const stageCtx = canvas.getContext("2d");
+  // Drawing goes through `ctx`, which points at the stage or, during a beat change, at an offscreen buffer.
+  let ctx = stageCtx;
+  const ghostCanvas = document.createElement("canvas");
+  const ghostCtx = ghostCanvas.getContext("2d");
+
+  function applyCanvasSize() {
+    W = ASPECTS[activeAspect].w;
+    H = ASPECTS[activeAspect].h;
+    canvas.width = Math.round(W * RENDER_SCALE);
+    canvas.height = Math.round(H * RENDER_SCALE);
+    canvas.style.aspectRatio = W + " / " + H;
+    document.querySelectorAll("[data-aspect]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.aspect === activeAspect);
+    });
+  }
+
+  const STYLE_META = {
+    "crosshatch": { cat: "ink", bg1: "#F6ECD9", bg2: "#E8D7BC", accent: "#3B2F2F" },
+    "sketchbook": { cat: "ink", bg1: "#FAF6EE", bg2: "#EFE8D8", accent: "#4B5563" },
+    "pencil-watercolour": { cat: "ink", bg1: "#FBF7EF", bg2: "#F0E6D2", accent: "#0F766E" },
+    "ink-line-wash": { cat: "ink", bg1: "#F7F1E3", bg2: "#E9DFCA", accent: "#1E293B" },
+    "folk-tale-storybook": { cat: "ink", bg1: "#F4E8D1", bg2: "#E5D0AD", accent: "#B45309" },
+    "storybook": { cat: "ink", bg1: "#FFF8EC", bg2: "#F3E4CC", accent: "#BE123C" },
+    "sumi-e": { cat: "ink", bg1: "#F4EFE6", bg2: "#E7DFD0", accent: "#18181B" },
+    "ballpoint": { cat: "ink", bg1: "#F7F8FA", bg2: "#EBEEF4", accent: "#1E3A8A" },
+    "coloured-pencil": { cat: "ink", bg1: "#FAF5EA", bg2: "#EFE6D5", accent: "#D97706" },
+    "crayon": { cat: "ink", bg1: "#FFF9EE", bg2: "#F4EBD9", accent: "#EA580C" },
+    "charcoal-erasure": { cat: "ink", bg1: "#44403C", bg2: "#292524", accent: "#E7E5E4", dark: true },
+    "chalkboard": { cat: "ink", bg1: "#23352C", bg2: "#18261F", accent: "#F8F6EE", dark: true },
+    "stipple": { cat: "ink", bg1: "#FAF6ED", bg2: "#EDE4D3", accent: "#27272A" },
+    "single-line-engraving": { cat: "ink", bg1: "#F5EFE2", bg2: "#E8DEC9", accent: "#2A2420" },
+    "scratchboard": { cat: "ink", bg1: "#141416", bg2: "#0B0B0D", accent: "#F6EFE2", dark: true },
+    "riso": { cat: "craft", bg1: "#F6EFE2", bg2: "#EBE0CB", accent: "#E11D48" },
+    "woodcut-ukiyo-e": { cat: "craft", bg1: "#F3EAD5", bg2: "#E4D4B5", accent: "#1D4ED8" },
+    "newsprint-halftone": { cat: "craft", bg1: "#E6DFCE", bg2: "#D7CEBA", accent: "#111827" },
+    "cut-paper-collage": { cat: "craft", bg1: "#EFE7D6", bg2: "#DFD3BC", accent: "#047857" },
+    "paper-craft": { cat: "craft", bg1: "#F2ECE1", bg2: "#E2D9C8", accent: "#D97706" },
+    "embroidery": { cat: "craft", bg1: "#F4ECDD", bg2: "#E4D4B9", accent: "#B91C1C" },
+    "vintage-scrapbook": { cat: "craft", bg1: "#DFCFB2", bg2: "#CBB692", accent: "#78350F" },
+    "cyanotype-blueprint": { cat: "craft", bg1: "#163D6B", bg2: "#0E294B", accent: "#E8F4FF", dark: true },
+    "toy-brick": { cat: "craft", bg1: "#EDF2F7", bg2: "#DCE5EF", accent: "#DC2626" },
+    "painted-oil": { cat: "paint3d", bg1: "#D9CEB8", bg2: "#BBAE95", accent: "#7C2D12" },
+    "mid-century-gouache": { cat: "paint3d", bg1: "#F5ECD8", bg2: "#E6D9BE", accent: "#0D9488" },
+    "broken-colour": { cat: "paint3d", bg1: "#EAE4D5", bg2: "#D7CEBA", accent: "#4F46E5" },
+    "dream-glaze": { cat: "paint3d", bg1: "#2D2340", bg2: "#513A5E", accent: "#FDE8FF", dark: true },
+    "marker-comic": { cat: "paint3d", bg1: "#FFFFFF", bg2: "#F2F0EC", accent: "#EF4444" },
+    "rubber-hose": { cat: "paint3d", bg1: "#ECE3CE", bg2: "#D8CCB2", accent: "#18181B" },
+    "flat-vector": { cat: "paint3d", bg1: "#F8FAFC", bg2: "#E2E8F0", accent: "#2563EB" },
+    "math": { cat: "paint3d", bg1: "#0F111A", bg2: "#090B10", accent: "#58C4DD", dark: true },
+    "pixel": { cat: "paint3d", bg1: "#1B1E2E", bg2: "#121420", accent: "#38BDF8", dark: true },
+    "isometric": { cat: "paint3d", bg1: "#FAFBFD", bg2: "#EDF1F7", accent: "#0284C7" },
+    "low-poly-3d": { cat: "paint3d", bg1: "#162238", bg2: "#0E1524", accent: "#F472B6", dark: true }
+  };
+
+  const CATEGORIES = [
+    { id: "ink", title: "INK · 筆繪與墨線" },
+    { id: "craft", title: "CRAFT · 手作與版畫" },
+    { id: "paint3d", title: "PAINT & 3D · 色彩與立體" }
+  ];
+
+  const PALETTES = {
+    light: {
+      ink: "#1e293b",
+      primary: "#0f766e",
+      secondary: "#d97706",
+      accent: "#be123c",
+      pillBg: "rgba(255, 252, 245, 0.78)"
+    },
+    dark: {
+      ink: "#f8fafc",
+      primary: "#38bdf8",
+      secondary: "#fbbf24",
+      accent: "#f472b6",
+      pillBg: "rgba(15, 23, 42, 0.74)"
+    }
+  };
+
+  const requestedStyle = URL_PARAMS.get("style");
+  let activeStyleId = STYLE_KITS[requestedStyle]
+    ? requestedStyle
+    : (STYLE_KITS["crayon"] ? "crayon" : Object.keys(STYLE_KITS)[0]);
+
+  function slicePolyline(points, progress) {
+    const p = clamp(progress, 0, 1);
+    if (points.length < 2 || p <= 0) return [];
+    const totalSegs = points.length - 1;
+    const maxSeg = totalSegs * p;
+    const out = [points[0]];
+    for (let i = 0; i < totalSegs; i++) {
+      if (i >= maxSeg) break;
+      const localP = clamp(maxSeg - i, 0, 1);
+      const [x1, y1] = points[i];
+      const [x2, y2] = points[i + 1];
+      out.push([x1 + (x2 - x1) * localP, y1 + (y2 - y1) * localP]);
+    }
+    return out;
+  }
+
+  function drawAdaptiveStroke(kit, pts, color, lw, boil) {
+    if (pts.length < 2) return;
+    ctx.save();
+    if (typeof kit.sketchLine === "function") {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw;
+      for (let i = 0; i < pts.length - 1; i++) {
+        kit.sketchLine(ctx, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], boil + i, 1.2, 1);
+      }
+    } else if (typeof kit.chalkLine === "function") {
+      kit.chalkLine(ctx, pts, color, 1, boil);
+    } else if (typeof kit.crayonLine === "function") {
+      kit.crayonLine(ctx, pts, color, 1, boil);
+    } else if (typeof kit.brushStroke === "function") {
+      kit.brushStroke(ctx, pts, color, 1, lw * 1.4);
+    } else {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawAdaptiveWash(kit, x, y, rx, ry, color, alpha) {
+    ctx.save();
+    if (typeof kit.washBlob === "function") {
+      ctx.globalAlpha = alpha;
+      kit.washBlob(ctx, x, y, rx, ry, color, 1);
+    } else if (typeof kit.halftoneRect === "function") {
+      ctx.globalAlpha = alpha;
+      kit.halftoneRect(ctx, x - rx, y - ry, rx * 2, ry * 2, color, 8, 0.26, 1.5, 1.0);
+    } else if (typeof kit.pixelRect === "function") {
+      ctx.globalAlpha = Math.min(1, alpha + 0.18);
+      kit.pixelRect(ctx, x - rx * 0.7, y - ry * 0.7, rx * 1.4, ry * 1.4, color, 10);
+    } else if (typeof kit.polyTriangle === "function") {
+      ctx.globalAlpha = Math.min(1, alpha + 0.22);
+      kit.polyTriangle(ctx, [x, y - ry], [x + rx, y + ry * 0.7], [x - rx, y + ry * 0.7], color, 1);
+    } else {
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function wrapLines(text, maxWidth, font) {
+    if (!text) return [];
+    ctx.save();
+    ctx.font = font;
+    const noLeadPunc = /^[。，！？、.!?,;:：；」』）)]/;
+    // Latin words stay whole (break on spaces); CJK characters may break anywhere.
+    const tokens = String(text).match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff00-\uffef\u3000-\u303f]|[^\s\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff00-\uffef\u3000-\u303f]+|\s+/g) || [];
+    const lines = [];
+    let cur = "";
+    const pushLine = () => {
+      const trimmed = cur.trim();
+      if (trimmed) lines.push(trimmed);
+      cur = "";
+    };
+    for (const tok of tokens) {
+      const isSpace = /^\s+$/.test(tok);
+      const next = cur + tok;
+      if (!isSpace && cur.trim().length > 0 && ctx.measureText(next.trim()).width > maxWidth && !noLeadPunc.test(tok)) {
+        pushLine();
+        // A single token wider than the line is split by character as a last resort.
+        if (ctx.measureText(tok).width > maxWidth) {
+          for (const ch of Array.from(tok)) {
+            if (cur.length > 0 && ctx.measureText(cur + ch).width > maxWidth) pushLine();
+            cur += ch;
+          }
+        } else {
+          cur = tok;
+        }
+      } else {
+        cur = isSpace && cur.length === 0 ? "" : next;
+      }
+    }
+    pushLine();
+    ctx.restore();
+    return lines;
+  }
+
+  function drawMotif(kit, motif, pal, p, t, boil, cx, cy, unit) {
+    const e = easeOutExpo(p);
+    if (e <= 0.01) return;
+
+    // Secondary micro-motion drift
+    const floatY = Math.sin(t * 2.1) * unit * 0.025;
+    const pulse = 1 + Math.sin(t * 3.0) * 0.035;
+
+    if (motif === "network") {
+      const nodes = [
+        [cx, cy - unit * 0.34 + floatY],
+        [cx - unit * 0.34, cy + unit * 0.05 - floatY],
+        [cx + unit * 0.34, cy + unit * 0.05 + floatY],
+        [cx - unit * 0.2, cy + unit * 0.36],
+        [cx + unit * 0.2, cy + unit * 0.36]
+      ];
+      drawAdaptiveWash(kit, cx, cy, unit * 0.48 * e, unit * 0.42 * e, pal.primary, 0.16 * e);
+      const edges = [[0,1],[0,2],[1,2],[1,3],[2,4],[3,4],[0,3],[0,4]];
+      for (let i = 0; i < edges.length; i++) {
+        const [a, b] = edges[i];
+        const segP = clamp((e - i * 0.05) / 0.55, 0, 1);
+        if (segP > 0) {
+          drawAdaptiveStroke(kit, slicePolyline([nodes[a], nodes[b]], segP), pal.ink, 3.5, boil + i);
+        }
+      }
+      for (let i = 0; i < nodes.length; i++) {
+        const [nx, ny] = nodes[i];
+        const r = (i === 0 ? unit * 0.1 : unit * 0.065) * springOut(e) * (i === 0 ? pulse : 1);
+        drawAdaptiveWash(kit, nx, ny, r, r, i === 0 ? pal.accent : pal.secondary, 0.34 * e);
+        const ring = [];
+        for (let k = 0; k <= 16; k++) {
+          const ang = (k / 16) * Math.PI * 2;
+          ring.push([nx + Math.cos(ang) * r, ny + Math.sin(ang) * r]);
+        }
+        drawAdaptiveStroke(kit, slicePolyline(ring, e), pal.ink, 3, boil + 20 + i);
+      }
+    } else if (motif === "blade") {
+      drawAdaptiveWash(kit, cx, cy, unit * 0.52 * e, unit * 0.46 * e, pal.accent, 0.16 * e);
+      const slash = slicePolyline([
+        [cx - unit * 0.44, cy + unit * 0.36],
+        [cx - unit * 0.08, cy - unit * 0.02 + floatY],
+        [cx + unit * 0.44, cy - unit * 0.42]
+      ], e);
+      drawAdaptiveStroke(kit, slash, pal.accent, 6, boil + 10);
+      const arc = [];
+      for (let i = 0; i <= 18; i++) {
+        const a = -0.7 + (i / 18) * 2.4;
+        arc.push([cx + Math.cos(a) * unit * 0.36 * pulse, cy + Math.sin(a) * unit * 0.36 * pulse]);
+      }
+      drawAdaptiveStroke(kit, slicePolyline(arc, e), pal.primary, 4, boil + 30);
+      const crest = slicePolyline([
+        [cx - unit * 0.25, cy - unit * 0.25],
+        [cx, cy - unit * 0.42],
+        [cx + unit * 0.25, cy - unit * 0.25],
+        [cx, cy + unit * 0.25],
+        [cx - unit * 0.25, cy - unit * 0.25]
+      ], e);
+      drawAdaptiveStroke(kit, crest, pal.ink, 3.5, boil + 50);
+    } else if (motif === "wave") {
+      drawAdaptiveWash(kit, cx, cy + unit * 0.1, unit * 0.55 * e, unit * 0.34 * e, pal.primary, 0.18 * e);
+      for (let w = 0; w < 3; w++) {
+        const pts = [];
+        const baseY = cy - unit * 0.14 + w * unit * 0.18;
+        for (let i = 0; i <= 12; i++) {
+          const px = cx - unit * 0.45 + (i / 12) * unit * 0.9;
+          const py = baseY + Math.sin(i * 0.75 + t * 2.4 + w) * unit * 0.06;
+          pts.push([px, py]);
+        }
+        drawAdaptiveStroke(kit, slicePolyline(pts, e), w === 1 ? pal.accent : pal.ink, 4, boil + w * 12);
+      }
+    } else {
+      // "arch" or "beacon"
+      drawAdaptiveWash(kit, cx, cy - unit * 0.06, unit * 0.45 * e, unit * 0.48 * e, pal.secondary, 0.18 * e);
+      const arch = slicePolyline([
+        [cx - unit * 0.28, cy + unit * 0.38],
+        [cx - unit * 0.28, cy - unit * 0.06],
+        [cx - unit * 0.16, cy - unit * 0.28],
+        [cx, cy - unit * 0.36],
+        [cx + unit * 0.16, cy - unit * 0.28],
+        [cx + unit * 0.28, cy - unit * 0.06],
+        [cx + unit * 0.28, cy + unit * 0.38]
+      ], e);
+      drawAdaptiveStroke(kit, arch, pal.ink, 5, boil + 15);
+      const sunR = unit * 0.14 * springOut(e) * pulse;
+      const sunPts = [];
+      for (let i = 0; i <= 18; i++) {
+        const a = (i / 18) * Math.PI * 2;
+        sunPts.push([cx + Math.cos(a) * sunR, cy - unit * 0.12 + floatY + Math.sin(a) * sunR]);
+      }
+      drawAdaptiveStroke(kit, slicePolyline(sunPts, e), pal.accent, 4, boil + 35);
+      if (typeof kit.hatchBox === "function") {
+        ctx.save();
+        ctx.globalAlpha = 0.42 * e;
+        kit.hatchBox(ctx, cx - unit * 0.22, cy + unit * 0.04, unit * 0.44, unit * 0.28, 14, boil, pal.primary);
+        ctx.restore();
+      }
+    }
+  }
+
+  function drawBeatFrame(kit, beat, localT, dur, t, boil) {
+    const meta = STYLE_META[kit.id] || {};
+    const isDark = Boolean(meta.dark);
+    const pal = isDark ? PALETTES.dark : PALETTES.light;
+    const p = clamp(localT / Math.max(0.2, dur), 0, 1);
+
+    // Layer 1: Background + atmospheric horizon
+    if (typeof kit.drawBackground === "function") {
+      kit.drawBackground(ctx, W, H);
+    } else {
+      ctx.fillStyle = isDark ? "#0f172a" : "#f8fafc";
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    const unit = Math.min(W, H) * 0.56;
+    const cx = W * 0.5;
+    const cy = H * (W < H ? 0.43 : 0.46);
+
+    if (SHOTFLOW_SCENE && typeof SHOTFLOW_SCENE.drawBeat === "function") {
+      // A custom scene draws everything between the background and the caption card.
+      ctx.save();
+      SHOTFLOW_SCENE.drawBeat(ctx, createSceneApi({ kit, beat, index: BEATS.indexOf(beat), local: localT, dur, t, boil, pal, dark: isDark }));
+      ctx.restore();
+    } else {
+    const b1 = clamp(p / 0.35, 0, 1);
+    drawAdaptiveWash(kit, cx - unit * 0.35, cy - unit * 0.22, unit * 0.45 * b1, unit * 0.32 * b1, pal.primary, 0.14 * b1);
+    drawAdaptiveWash(kit, cx + unit * 0.35, cy + unit * 0.24, unit * 0.42 * b1, unit * 0.28 * b1, pal.secondary, 0.14 * b1);
+
+    const horizonY = cy + unit * 0.42;
+    const horizon = slicePolyline([
+      [W * 0.08, horizonY],
+      [W * 0.3, horizonY - unit * 0.05],
+      [W * 0.52, horizonY + unit * 0.02],
+      [W * 0.74, horizonY - unit * 0.04],
+      [W * 0.92, horizonY]
+    ], easeOutExpo(b1));
+    drawAdaptiveStroke(kit, horizon, pal.ink, 3, boil + 3);
+
+    // Layer 2: Hero Motif
+    const b2 = clamp((p - 0.12) / 0.65, 0, 1);
+    drawMotif(kit, beat.motif, pal, b2, t, boil, cx, cy, unit);
+
+    // Ambient drifting motes (secondary micro-motion)
+    ctx.save();
+    for (let i = 0; i < 10; i++) {
+      const mx = W * (0.1 + hash2(i, 1, 7) * 0.8) + Math.sin(t * 1.4 + i) * 14;
+      const my = H * (0.14 + hash2(i, 2, 13) * 0.62) + Math.cos(t * 1.1 + i * 2) * 12;
+      ctx.globalAlpha = 0.25 + 0.2 * Math.sin(t * 2 + i);
+      ctx.fillStyle = i % 2 === 0 ? pal.accent : pal.primary;
+      ctx.beginPath();
+      ctx.arc(mx, my, 2.5 + (i % 3), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+    }
+
+    // Layer 3: Typography inside safe zone. The card fades in over the first half second of the beat
+    // (by time, not by share of the beat), so it is on screen when the narration starts.
+    const b3 = easeOutExpo(clamp((localT - 0.12) / 0.38, 0, 1));
+    if (b3 > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = b3;
+      const padX = W * 0.09;
+      const topY = H * (W < H ? 0.11 : 0.1);
+
+      // Top heading: the video's title (tool vocabulary such as beat numbers and style names stays out of the picture)
+      if (VIDEO_TITLE) {
+        const kickerFont = "700 " + Math.round(W * 0.034) + "px -apple-system, BlinkMacSystemFont, 'PingFang TC', sans-serif";
+        const kickerLines = wrapLines(VIDEO_TITLE, W - padX * 2, kickerFont).slice(0, 2);
+        ctx.fillStyle = pal.accent;
+        ctx.font = kickerFont;
+        ctx.textAlign = "center";
+        kickerLines.forEach((line, idx) => ctx.fillText(line, W * 0.5, topY + idx * Math.round(W * 0.045)));
+      }
+
+      // Bottom narration card
+      const titleFont = "700 " + Math.round(Math.min(W, H) * 0.05) + "px 'PingFang TC', 'Noto Sans TC', sans-serif";
+      const subFont = "500 " + Math.round(Math.min(W, H) * 0.032) + "px 'PingFang TC', 'Noto Sans TC', sans-serif";
+      const maxTextW = W - padX * 2.4;
+      const capIdx = Array.isArray(beat.shotCaptions) && beat.shotCaptions.length > 0
+        ? Math.min(beat.shotCaptions.length - 1, Math.floor(p * beat.shotCaptions.length))
+        : -1;
+      // Caption lines timed to the voice when the render supplied them; the line stays until the next one.
+      let timedLine = null;
+      if (Array.isArray(beat.captions) && beat.captions.length > 0) {
+        const now = beat.start + localT;
+        timedLine = beat.captions[0].text;
+        for (const line of beat.captions) if (line.start <= now) timedLine = line.text;
+      }
+      const displaySub = timedLine !== null ? timedLine : capIdx >= 0 ? beat.shotCaptions[capIdx] : beat.subtitle;
+      const subLines = wrapLines(displaySub, maxTextW, subFont).slice(0, 3);
+      const cardH = Math.round(Math.min(W, H) * (0.11 + subLines.length * 0.048));
+      const cardY = H - cardH - H * (W < H ? 0.14 : 0.09);
+
+      ctx.fillStyle = pal.pillBg;
+      ctx.beginPath();
+      ctx.roundRect(padX, cardY, W - padX * 2, cardH, 14);
+      ctx.fill();
+      ctx.strokeStyle = isDark ? "rgba(248,250,252,0.18)" : "rgba(30,41,59,0.14)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = pal.ink;
+      ctx.font = titleFont;
+      ctx.textAlign = "center";
+      ctx.fillText(beat.title, W * 0.5, cardY + Math.round(Math.min(W, H) * 0.062));
+
+      ctx.font = subFont;
+      ctx.globalAlpha = 0.85 * b3;
+      subLines.forEach((line, idx) => {
+        ctx.fillText(line, W * 0.5, cardY + Math.round(Math.min(W, H) * (0.112 + idx * 0.046)));
+      });
+      ctx.restore();
+    }
+  }
+
+  // Mode 1C scene toolkit. This file is inlined into the Mode 1C page (it is not an ES module): it uses
+// the page's own `ctx`, `W`, `H`, `clamp`, `easeOutExpo`, `springOut`, `createRNG`, `slicePolyline`,
+// `drawAdaptiveStroke`, `drawAdaptiveWash` and `wrapLines`.
+//
+// A scene file (scene.js) defines  SHOTFLOW_SCENE = { drawBeat(ctx, s) { ... } }  and draws one beat
+// with the `s` object built here. Every helper is a pure function of the time `s.t`, so the same frame
+// is drawn in the preview, in the render and in any style. The strokes and fills go through the active
+// style kit, so switching the style changes how things are drawn, not only their colours.
+
+/* global ctx, W, H, clamp, easeOutExpo, springOut, createRNG, slicePolyline, drawAdaptiveStroke, drawAdaptiveWash, wrapLines */
+
+// Filled in by createSceneApi on every frame; read by window.sceneAudit().
+const sceneStats = { elements: 0, texts: [] };
+
+function sceneArea(isPortrait) {
+  // Free space between the title heading and the tallest caption card.
+  const top = H * (isPortrait ? 0.11 : 0.1) + Math.round(W * 0.09);
+  const cardH = Math.round(Math.min(W, H) * (0.11 + 3 * 0.048));
+  const bottom = H - cardH - H * (isPortrait ? 0.14 : 0.09) - Math.round(Math.min(W, H) * 0.02);
+  const x = Math.round(W * 0.07);
+  // The orbit, inset and phase strip share a fixed drawing region in tall cuts.
+  const h = Math.round(Math.min(bottom - top, (W - x * 2) * .5));
+  const cy = Math.round((top + bottom) / 2);
+  return { x, y: cy - h / 2, w: W - x * 2, h, cx: W * 0.5, cy };
+}
+
+function createSceneApi(env) {
+  const { kit, beat, index, local, dur, t, boil, pal, dark } = env;
+  const isPortrait = W < H;
+  const area = sceneArea(isPortrait);
+  const p = clamp(local / Math.max(0.2, dur), 0, 1);
+  const unit = Math.min(area.w, area.h);
+  sceneStats.elements = 0;
+  sceneStats.texts = [];
+
+  const lerp = (a, b, x) => a + (b - a) * x;
+  // Progress of element i of n: the elements start one after another over the first `span` of the beat
+  // and each takes `each` seconds to arrive (eased).
+  const reveal = (i, n, span = 0.55, each = 0.6) => {
+    const startAt = (dur * span * i) / Math.max(1, n);
+    return easeOutExpo(clamp((local - startAt) / each, 0, 1));
+  };
+  // Progress that starts when the narration says `word` (falls back to `fallback` seconds into the beat).
+  const said = (word, fallback = 0.3, each = 0.6) => {
+    const needle = String(word).toLowerCase();
+    const hit = (beat.words || []).find((w) => String(w.text || "").toLowerCase().includes(needle));
+    const startAt = hit ? hit.startSec - beat.start : fallback;
+    return easeOutExpo(clamp((local - startAt) / each, 0, 1));
+  };
+  // A slow, endless offset for secondary motion (steam, leaves, floating dust): returns [dx, dy].
+  const drift = (seed = 1, amp = 4, speed = 1) => [Math.sin(t * 0.9 * speed + seed * 1.7) * amp, Math.cos(t * 0.7 * speed + seed * 2.3) * amp * 0.6];
+  // Fade + rise + scale entrance around (x, y); draws nothing while progress is 0.
+  const enter = (progress, x, y, draw) => {
+    const e = clamp(progress, 0, 1);
+    if (e <= 0.001) return;
+    ctx.save();
+    ctx.globalAlpha *= e;
+    ctx.translate(x, y + (1 - e) * unit * 0.04);
+    ctx.scale(0.94 + 0.06 * e, 0.94 + 0.06 * e);
+    ctx.translate(-x, -y);
+    draw();
+    ctx.restore();
+  };
+
+  // A line through `points` ([[x, y], ...]) in the style's own stroke, drawn progressively.
+  const stroke = (points, opts = {}) => {
+    const progress = opts.progress === undefined ? 1 : opts.progress;
+    const pts = slicePolyline(points, progress);
+    if (pts.length < 2) return;
+    sceneStats.elements++;
+    ctx.save();
+    if (opts.alpha !== undefined) ctx.globalAlpha *= opts.alpha;
+    drawAdaptiveStroke(kit, pts, opts.color || pal.ink, opts.width || Math.max(2, unit * 0.006), boil + (opts.seed || 0));
+    ctx.restore();
+  };
+  // A soft area of colour in the style's own fill (watercolour bloom, halftone dots, pixels, ...).
+  const wash = (x, y, rx, ry, opts = {}) => {
+    const progress = clamp(opts.progress === undefined ? 1 : opts.progress, 0, 1);
+    if (progress <= 0.001) return;
+    sceneStats.elements++;
+    drawAdaptiveWash(kit, x, y, rx * (0.6 + 0.4 * progress), ry * (0.6 + 0.4 * progress), opts.color || pal.primary, (opts.alpha === undefined ? 0.3 : opts.alpha) * progress);
+  };
+  // A closed outline: pencil first (first half of `progress`), then its colour washes in.
+  const shape = (points, opts = {}) => {
+    const progress = clamp(opts.progress === undefined ? 1 : opts.progress, 0, 1);
+    if (progress <= 0.001 || points.length < 3) return;
+    sceneStats.elements++;
+    const closed = points.concat([points[0]]);
+    const fillP = clamp((progress - 0.4) / 0.6, 0, 1);
+    if (opts.fill && fillP > 0) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(points[0][0], points[0][1]);
+      for (let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
+      ctx.closePath();
+      ctx.clip();
+      const xs = points.map((q) => q[0]);
+      const ys = points.map((q) => q[1]);
+      const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+      const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+      const rx = (Math.max(...xs) - Math.min(...xs)) / 2;
+      const ry = (Math.max(...ys) - Math.min(...ys)) / 2;
+      ctx.globalAlpha *= (opts.alpha === undefined ? 0.85 : opts.alpha) * fillP;
+      ctx.fillStyle = opts.fill;
+      ctx.fillRect(cx - rx, cy - ry, rx * 2, ry * 2);
+      // The style's own texture on top of the flat colour (bloom, dots, grain), kept inside the outline.
+      drawAdaptiveWash(kit, cx, cy, rx * 1.1, ry * 1.1, opts.shade || pal.ink, 0.1 * fillP);
+      ctx.restore();
+    }
+    if (opts.stroke !== null) {
+      const pts = slicePolyline(closed, clamp(progress / 0.6, 0, 1));
+      if (pts.length >= 2) drawAdaptiveStroke(kit, pts, opts.stroke || pal.ink, opts.width || Math.max(2, unit * 0.006), boil + (opts.seed || 0));
+    }
+  };
+  const ellipsePoints = (x, y, rx, ry, steps = 28) => Array.from({ length: steps }, (_, i) => [x + Math.cos((i / steps) * Math.PI * 2) * rx, y + Math.sin((i / steps) * Math.PI * 2) * ry]);
+  const ellipse = (x, y, rx, ry, opts = {}) => shape(ellipsePoints(x, y, rx, ry), opts);
+  const circle = (x, y, r, opts = {}) => ellipse(x, y, r, r, opts);
+  const rect = (x, y, w, h, opts = {}) => shape([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], opts);
+
+  // Text with a three-property entrance. Its box is recorded so the render can check the safe area.
+  const text = (value, x, y, opts = {}) => {
+    value = localText(value);
+    const progress = clamp(opts.progress === undefined ? 1 : opts.progress, 0, 1);
+    const size = Math.round(opts.size || unit * 0.06);
+    const font = (opts.weight || 700) + " " + size + "px " + (opts.font || "'PingFang TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif");
+    const lines = opts.maxWidth ? wrapLines(String(value), opts.maxWidth, font) : [String(value)];
+    ctx.save();
+    ctx.font = font;
+    const width = Math.max(...lines.map((line) => ctx.measureText(line).width));
+    ctx.restore();
+    const lineH = size * 1.3;
+    const align = opts.align || "center";
+    const left = align === "center" ? x - width / 2 : align === "right" ? x - width : x;
+    sceneStats.texts.push({ text: lines.join(" "), x: Math.round(left), y: Math.round(y - size), w: Math.round(width), h: Math.round(lineH * lines.length), shown: progress > 0.5 });
+    if (progress <= 0.001) return;
+    sceneStats.elements++;
+    enter(progress, x, y, () => {
+      ctx.font = font;
+      ctx.textAlign = align;
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = opts.color || pal.ink;
+      lines.forEach((line, i) => ctx.fillText(line, x, y + i * lineH));
+    });
+  };
+
+  return {
+    ctx, W, H, t, local, dur, p, index, beat, boil, kit, pal, dark, area, unit,
+    clamp, lerp, ease: easeOutExpo, spring: springOut, rng: (seed) => createRNG(seed),
+    reveal, said, drift, enter, stroke, wash, shape, ellipse, circle, rect, text,
+  };
+}
+
+// scene.js: "Why the Moon Has Phases" (SameButWow Mode 1C, built-in 2D player, crayon style).
+//
+// Every beat draws the same top-down diagram: the Sun on the left, the Earth in the middle, the Moon on
+// its orbit, and a night-sky card on the right that shows what the Moon looks like from Earth at that
+// position. A strip of the eight phases under the diagram marks where in the month we are. The Moon's
+// position carries over from one beat to the next (the visual thread).
+//
+// phi is the Moon's phase angle in degrees: 0 = new (Sun side), 90 = first quarter, 180 = full,
+// 270 = third quarter. Seen from above the north pole the Moon goes round counter-clockwise, so with
+// the Sun on the left the Moon goes left -> bottom -> right -> top.
+//
+// Layout: every text stays inside s.area. Once the render has timed the caption lines to the voice they
+// are one line long, so the caption card is short: the phase strip and the foot of the night-sky card
+// (no text in either) then use the band between s.area and the caption card. In the preview made
+// before a render the caption card shows the whole narration and covers that band, so the strip and
+// the foot of the night-sky card are left out there.
+//
+// Everything is a pure function of the values in `s` (no Math.random(), no clock).
+
+SHOTFLOW_SCENE = (() => {
+  const TAU = Math.PI * 2;
+  const RAD = Math.PI / 180;
+  const C = {
+    sun: "#F6B60B", sunEdge: "#E8590C", beam: "#F08C00",
+    ocean: "#2F80ED", oceanDeep: "#1B5FC4", land: "#2F9E44",
+    moonLit: "#FBD84B", moonLitHi: "#FFF1A8", moonDark: "#3A4466", moonEdge: "#8D99C2",
+    night: "#1F2D57", nightDeep: "#141D3D", hill: "#0C1330", cardText: "#FFF4D6",
+    travel: "#D6336C", sky: "#4C9BEF", star: "#C77D0A", tape: "#F2C879", tapeEdge: "#C99A3B",
+  };
+  const HAND = "'Chalkboard SE', 'Marker Felt', 'Comic Sans MS', 'PingFang TC', sans-serif";
+
+  const clamp01 = (x) => Math.min(1, Math.max(0, x));
+  const smooth = (x) => { const c = clamp01(x); return c * c * (3 - 2 * c); };
+  const hash = (i, k) => { const n = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return n - Math.floor(n); };
+  const norm = (deg) => ((deg % 360) + 360) % 360;
+
+  // Seconds into the beat at which the narration says `word` (the preview has no word times: fallback).
+  function wordAt(s, word, fallback) {
+    const needle = String(word).toLowerCase();
+    const hit = (s.beat.words || []).find((w) => String(w.text || "").toLowerCase().includes(needle));
+    return hit ? hit.startSec - s.beat.start : fallback;
+  }
+
+  // One back-and-forth crayon scribble through a list of rows [[x1, y1, x2, y2], ...].
+  function zigzag(rows) {
+    const pts = [];
+    rows.forEach((r, k) => {
+      if (k % 2 === 0) pts.push([r[0], r[1]], [r[2], r[3]]);
+      else pts.push([r[2], r[3]], [r[0], r[1]]);
+    });
+    return pts;
+  }
+  // Rows that fill a disc ("all"), or its Sun-facing ("left") or far ("right") half, slanted by `angle`
+  // like a hand colouring in with a crayon. Row ends are a little uneven, and always inside the outline.
+  function discRows(cx, cy, r, gap, side = "all", inset = 0.9, angle = -0.42) {
+    const rows = [];
+    const ca = Math.cos(angle);
+    const sa = Math.sin(angle);
+    let k = 0;
+    for (let v = -r * inset; v <= r * inset; v += gap, k++) {
+      const hw = Math.sqrt(Math.max(0, r * r - v * v)) * inset;
+      let u1 = -hw + hash(k, 3) * gap * 0.5;
+      let u2 = hw - hash(k, 5) * gap * 0.5;
+      if (side === "left") u2 = Math.min(u2, (v * sa - 1.5) / ca);
+      if (side === "right") u1 = Math.max(u1, (v * sa + 1.5) / ca);
+      if (u2 - u1 < 3) continue;
+      const v2 = v + gap * 0.45;
+      rows.push([cx + u1 * ca - v * sa, cy + u1 * sa + v * ca, cx + u2 * ca - v2 * sa, cy + u2 * sa + v2 * ca]);
+    }
+    return rows;
+  }
+  function halfDisc(cx, cy, r, side) {
+    const pts = [];
+    const sign = side === "left" ? -1 : 1;
+    for (let i = 0; i <= 14; i++) {
+      const a = -Math.PI / 2 + (i / 14) * Math.PI;
+      pts.push([cx + sign * Math.cos(a) * r, cy + Math.sin(a) * r]);
+    }
+    return pts;
+  }
+  // The lit part of the Moon's face as seen from Earth (northern hemisphere) at phase angle phi:
+  // a function of the height y (-r..r) that returns [x1, x2], or null when nothing is lit.
+  function litSpan(r, phiDeg) {
+    const phi = norm(phiDeg);
+    const k = Math.cos(phi * RAD);
+    if (1 - k < 0.015) return null;
+    const waxing = phi <= 180;
+    return (y) => {
+      const c = Math.sqrt(Math.max(0, r * r - y * y));
+      return waxing ? [k * c, c] : [-c, -k * c];
+    };
+  }
+  function litOutline(cx, cy, r, phiDeg, steps = 20) {
+    const span = litSpan(r, phiDeg);
+    if (!span) return null;
+    const a = [];
+    const b = [];
+    for (let i = 0; i <= steps; i++) {
+      const y = -r + (i / steps) * r * 2;
+      const [x1, x2] = span(y);
+      a.push([cx + x1, cy + y]);
+      b.push([cx + x2, cy + y]);
+    }
+    return { points: a.concat(b.reverse()), span };
+  }
+  function phaseName(phiDeg) {
+    const phi = norm(phiDeg);
+    if (phi < 12 || phi > 348) return "New Moon";
+    if (phi < 78) return "Waxing Crescent";
+    if (phi <= 102) return "First Quarter";
+    if (phi < 168) return "Waxing Gibbous";
+    if (phi <= 192) return "Full Moon";
+    if (phi < 258) return "Waning Gibbous";
+    if (phi <= 282) return "Third Quarter";
+    return "Waning Crescent";
+  }
+
+  // When the Moon starts its closing lap in the last beat.
+  const lapStart = (s) => wordAt(s, "never", s.dur * 0.66) - 0.6;
+
+  // Where the Moon is on its orbit during each beat. Each beat ends where the next one starts.
+  function moonPhi(s) {
+    const { index: i, local, dur } = s;
+    if (i === 0) {
+      // Starts as the familiar full Moon, then goes half-way round so its face seems to change shape.
+      const st = wordAt(s, "lights", dur * 0.38);
+      return 180 + 180 * smooth((local - st) / Math.max(1, dur - 0.6 - st));
+    }
+    if (i === 1) return 0;
+    if (i === 2) return 90 * smooth((local - wordAt(s, "later", 1.0)) / 2.6);
+    const st = wordAt(s, "two", 0.6);
+    const lap = lapStart(s);
+    return 90 + 90 * smooth((local - st) / 2.6) + 360 * smooth((local - lap) / Math.max(1, dur - 0.35 - lap));
+  }
+
+  function drawBeat(ctx, s) {
+    const { area: a, unit: u, pal, t } = s;
+    const first = s.index === 0;
+    // Beat 1 draws the whole diagram piece by piece; later beats keep it and only add what is new.
+    const P = (i) => (first ? s.reveal(i, 17, 0.17, 0.7) : 1);
+
+    const U = u * 1.12; // size of the bodies (the picture also uses the band under s.area)
+    const cy = a.y + a.h * 0.56;
+    const sx = a.x + a.w * 0.118;
+    const sr = U * 0.165;
+    const ex = a.x + a.w * 0.475;
+    const er = U * 0.105;
+    const R = U * 0.31;
+    const mr = U * 0.068;
+    const phi = moonPhi(s);
+    const mx = ex - Math.cos(phi * RAD) * R;
+    const my = cy + Math.sin(phi * RAD) * R;
+    // true once the render has timed the caption lines to the voice (short caption card)
+    const timed = Array.isArray(s.beat.captions) && s.beat.captions.length > 0;
+    const card = { x: a.x + a.w * 0.737, y: a.y + a.h * 0.03, w: a.w * 0.263, h: a.h * (timed ? 1.155 : 0.94) };
+    const ccx = card.x + card.w / 2;
+    const ccy = card.y + a.h * 0.462;
+    const cr = U * 0.175;
+
+    // ---------- Background: sky, glow, stars, sunlight ----------
+    s.wash(ex, cy, R * 1.75, R * 1.3, { color: C.sky, alpha: 0.13, progress: P(0) });
+    s.wash(sx, cy, sr * (1.75 + 0.05 * Math.sin(t * 1.6)), sr * (1.75 + 0.05 * Math.sin(t * 1.6)), { color: C.sun, alpha: 0.2, progress: P(0) });
+
+    // Twinkling stars (secondary motion 1).
+    const starSpots = [[0.03, 0.08], [0.2, 0.05], [0.4, 0.04], [0.57, 0.03], [0.69, 0.07], [0.02, 0.86], [0.23, 0.8], [0.0, 0.3]];
+    starSpots.forEach(([fx, fy], i) => {
+      const k = u * 0.014 * (0.75 + 0.35 * Math.sin(t * 2.3 + i * 1.9));
+      const x = a.x + a.w * fx;
+      const y = a.y + a.h * fy;
+      const pr = P(1) * clamp01(s.reveal(i, 8, first ? 0.3 : 0.05, 0.4) + (first ? 0 : 1));
+      s.stroke([[x - k, y], [x + k, y]], { color: i % 3 === 0 ? C.travel : C.star, alpha: 0.75, progress: pr, seed: i });
+      s.stroke([[x, y - k], [x, y + k]], { color: i % 3 === 0 ? C.travel : C.star, alpha: 0.75, progress: pr, seed: i + 40 });
+    });
+
+    // Sunlight: dashes that keep flowing from the Sun to the right (secondary motion 2).
+    const beamX0 = sx + sr * 1.5;
+    const beamX1 = beamX0 + (card.x - u * 0.05 - beamX0) * P(4);
+    const period = u * 0.095;
+    const dashLen = u * 0.052;
+    [-0.27, -0.135, 0.135, 0.27].forEach((fy, bi) => {
+      const y = cy + U * fy;
+      const off = ((t * u * 0.075 + bi * 13) % period + period) % period;
+      for (let x = beamX0 - period + off; x < beamX1 - dashLen * 0.5; x += period) {
+        const x1 = Math.max(beamX0, x);
+        const x2 = Math.min(beamX1, x + dashLen);
+        if (x2 - x1 > 6) s.stroke([[x1, y], [x2, y]], { color: C.beam, alpha: 0.6, seed: bi });
+      }
+      if (P(4) > 0.98) {
+        const h = u * 0.028;
+        s.stroke([[beamX1 - h, y - h * 0.8], [beamX1 + h * 0.4, y], [beamX1 - h, y + h * 0.8]], { color: C.beam, alpha: 0.85, seed: 70 + bi });
+      }
+    });
+    // The label sits above the start of the top beam, clear of the Moon's path and of its label.
+    s.text("sunlight", beamX0 - u * 0.04, cy - U * 0.27 - u * 0.027, { size: U * 0.05, color: C.sunEdge, font: HAND, progress: P(4) });
+
+    // ---------- Midground: orbit, Sun, Earth, Moon ----------
+    // The Moon's orbit, a dashed ring.
+    const dashes = 32;
+    for (let i = 0; i < Math.round(dashes * P(5)); i++) {
+      const a0 = (i / dashes) * TAU + Math.PI;
+      const pts = [0, 0.3, 0.6].map((f) => [ex + Math.cos(a0 + (f * TAU) / dashes) * R, cy - Math.sin(a0 + (f * TAU) / dashes) * R]);
+      s.stroke(pts, { color: pal.ink, alpha: 0.42, seed: i });
+    }
+
+    // How far the Moon has travelled since the new Moon (beats 3 and 4), drawn over the orbit.
+    if (s.index >= 2 && phi > 3) {
+      const upto = Math.min(phi, 180);
+      [-0.007, 0.007].forEach((dr, k) => {
+        const pts = [];
+        for (let d = 0; d <= upto; d += 4) pts.push([ex - Math.cos(d * RAD) * R * (1 + dr), cy + Math.sin(d * RAD) * R * (1 + dr)]);
+        s.stroke(pts, { color: C.travel, alpha: 0.9, seed: 90 + k });
+      });
+    }
+    // Beat 2: an arrow that goes once round, inside the orbit, when the voice says "circles".
+    if (s.index === 1) {
+      const lapP = smooth((s.local - wordAt(s, "circles", 0.5)) / 3.2);
+      if (lapP > 0.01) {
+        const pts = [];
+        const end = 14 + 300 * lapP;
+        for (let d = 14; d <= end; d += 4) pts.push([ex - Math.cos(d * RAD) * R * 0.8, cy + Math.sin(d * RAD) * R * 0.8]);
+        s.stroke(pts, { color: C.travel, alpha: 0.9, seed: 95 });
+        const tip = [ex - Math.cos(end * RAD) * R * 0.8, cy + Math.sin(end * RAD) * R * 0.8];
+        const dir = [Math.sin(end * RAD), Math.cos(end * RAD)]; // direction of travel
+        const h = u * 0.035;
+        s.stroke([
+          [tip[0] - dir[0] * h - dir[1] * h * 0.7, tip[1] - dir[1] * h + dir[0] * h * 0.7],
+          [tip[0] + dir[0] * h * 0.3, tip[1] + dir[1] * h * 0.3],
+          [tip[0] - dir[0] * h + dir[1] * h * 0.7, tip[1] - dir[1] * h - dir[0] * h * 0.7],
+        ], { color: C.travel, seed: 96 });
+      }
+      s.text("1 lap = about 1 month", ex, a.y + a.h - u * 0.02, { size: U * 0.046, color: C.travel, font: HAND, progress: s.said("month", s.dur * 0.25) });
+    }
+    if (s.index === 2) s.text("about 1 week", ex - R * 1.02, a.y + a.h - u * 0.025, { size: U * 0.046, color: C.travel, font: HAND, progress: s.said("quarter", s.dur * 0.3) });
+    if (s.index === 3) s.text("about 2 weeks", ex + R * 0.6, a.y + a.h - u * 0.025, { size: U * 0.046, color: C.travel, font: HAND, progress: s.said("far", s.dur * 0.25) * (1 - smooth((s.local - lapStart(s)) / 0.5)) });
+
+    // The Sun: outline, crayon scribble in two directions, rays that breathe (secondary motion 3).
+    const sunFill = clamp01(P(2) * 1.4 - 0.4);
+    s.circle(sx, cy, sr, { fill: C.sun, alpha: 0.55, stroke: C.sunEdge, progress: P(2), seed: 3 });
+    s.stroke(zigzag(discRows(sx, cy, sr, u * 0.019)), { color: C.sun, progress: sunFill, seed: 4 });
+    s.stroke(zigzag(discRows(sx, cy, sr, u * 0.034, "all", 0.84, 0.5)), { color: C.sunEdge, alpha: 0.32, progress: sunFill, seed: 5 });
+    for (let i = 0; i < 14; i++) {
+      const ang = (i / 14) * TAU + 0.12;
+      const r1 = sr * 1.14;
+      const r2 = sr * (1.34 + 0.07 * Math.sin(t * 2.2 + i * 1.3));
+      s.stroke([[sx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1], [sx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2]], { color: C.sunEdge, progress: s.clamp(P(3) * 14 - i, 0, 1), seed: 10 + i });
+    }
+    s.text("Sun", sx, cy + sr * 1.41 + U * 0.07, { size: U * 0.062, color: C.sunEdge, font: HAND, progress: P(8) });
+
+    // The Earth: ocean, land that slowly turns, and a night side away from the Sun.
+    const seaFill = clamp01(P(6) * 1.4 - 0.4);
+    s.circle(ex, cy, er, { fill: C.ocean, alpha: 0.6, progress: P(6), seed: 6 });
+    s.stroke(zigzag(discRows(ex, cy, er, u * 0.017)), { color: C.ocean, progress: seaFill, seed: 7 });
+    s.stroke(zigzag(discRows(ex, cy, er, u * 0.03, "all", 0.86, 0.5)), { color: C.oceanDeep, alpha: 0.35, progress: seaFill, seed: 71 });
+    const turn = Math.sin(t * 0.45) * er * 0.08;
+    const blob = (bx, by, rx, ry, seed) => {
+      const pts = [];
+      for (let i = 0; i < 9; i++) {
+        const ang = (i / 9) * TAU;
+        const wob = 0.78 + 0.4 * hash(i, seed);
+        pts.push([ex + bx * er + turn + Math.cos(ang) * rx * er * wob, cy + by * er + Math.sin(ang) * ry * er * wob]);
+      }
+      s.shape(pts, { fill: C.land, alpha: 0.95, stroke: C.land, progress: P(7), seed });
+    };
+    blob(-0.38, -0.3, 0.36, 0.3, 21);
+    blob(0.18, 0.34, 0.32, 0.28, 22);
+    blob(0.36, -0.42, 0.2, 0.16, 23);
+    s.shape(halfDisc(ex, cy, er * 0.97, "right"), { fill: C.nightDeep, alpha: 0.42, stroke: null, progress: P(7) });
+    s.stroke(zigzag(discRows(ex, cy, er, u * 0.024, "right")), { color: C.nightDeep, alpha: 0.4, progress: P(7), seed: 8 });
+    s.circle(ex, cy, er, { stroke: pal.ink, progress: P(6), seed: 9 });
+    s.text("Earth", ex, cy - er - U * 0.04, { size: U * 0.056, color: C.ocean, font: HAND, progress: P(8) });
+
+    // Our line of sight from the Earth to the Moon (beats 2 to 4), timed to the narration.
+    if (s.index >= 1) {
+      let sight = s.index === 1 ? s.said("faces", s.dur * 0.55) : s.index === 2 ? s.said("see", s.dur * 0.5) : s.said("looks", s.dur * 0.4);
+      if (s.index === 3) sight *= 1 - smooth((s.local - lapStart(s) + 0.4) / 0.4);
+      if (sight > 0.01) {
+        const dx = (mx - ex) / R;
+        const dy = (my - cy) / R;
+        const d0 = er + u * 0.02;
+        const d1 = d0 + (R - mr - u * 0.03 - d0) * sight;
+        const step = u * 0.05;
+        for (let d = d0; d < d1 - 4; d += step) {
+          const e = Math.min(d1, d + step * 0.6);
+          s.stroke([[ex + dx * d, cy + dy * d], [ex + dx * e, cy + dy * e]], { color: C.travel, seed: 60 });
+        }
+        const h = u * 0.03;
+        const tip = [ex + dx * d1, cy + dy * d1];
+        s.stroke([[tip[0] - dx * h - dy * h * 0.7, tip[1] - dy * h + dx * h * 0.7], [tip[0] + dx * h * 0.2, tip[1] + dy * h * 0.2], [tip[0] - dx * h + dy * h * 0.7, tip[1] - dy * h - dx * h * 0.7]], { color: C.travel, seed: 61 });
+        s.circle(ex + dx * er * 0.72, cy + dy * er * 0.72, u * 0.016, { fill: C.travel, alpha: 1, stroke: C.travel, progress: sight, seed: 62 });
+      }
+    }
+
+    // The Moon: the half that faces the Sun is always lit, the other half is always dark.
+    const mp = P(9);
+    s.shape(halfDisc(mx, my, mr, "left"), { fill: C.moonLit, alpha: 0.9, stroke: null, progress: mp });
+    s.shape(halfDisc(mx, my, mr, "right"), { fill: C.moonDark, alpha: 0.92, stroke: null, progress: mp });
+    s.stroke(zigzag(discRows(mx, my, mr, u * 0.013, "left")), { color: C.moonLit, progress: mp, seed: 31 });
+    s.stroke(zigzag(discRows(mx, my, mr, u * 0.013, "right")), { color: C.nightDeep, alpha: 0.8, progress: mp, seed: 32 });
+    s.circle(mx, my, mr, { stroke: pal.ink, progress: mp, seed: 33 });
+    // Its label sits above the Moon, and to its right when the Moon is at the bottom of its orbit, so it
+    // never lands on the Earth, on the line of sight, on the night-sky card or outside the free area.
+    // (It goes back above the Moon early on the way from the bottom to the far side, before the Moon
+    // reaches the night-sky card.)
+    const sinPhi = Math.sin(phi * RAD);
+    const lw = Math.cos(phi * RAD) >= 0 ? smooth((sinPhi - 0.15) / 0.5) : smooth((sinPhi - 0.8) / 0.17);
+    s.text("Moon", Math.min(mx + (mr + U * 0.085) * lw, card.x - U * 0.085), my + s.lerp(-(mr + U * 0.03), U * 0.018, lw), { size: U * 0.052, color: pal.ink, font: HAND, progress: P(10) });
+
+    // ---------- Foreground: the "what we see" night-sky card ----------
+    const cp = P(11);
+    s.rect(card.x, card.y, card.w, card.h, { fill: C.night, alpha: 0.97, stroke: pal.ink, progress: cp, seed: 41 });
+    if (cp > 0.4) {
+      const rows = [];
+      for (let y = card.y + u * 0.03; y < card.y + card.h - u * 0.03; y += u * 0.04) rows.push([card.x + u * 0.02, y, card.x + card.w - u * 0.02, y + u * 0.02]);
+      s.stroke(zigzag(rows), { color: C.nightDeep, alpha: 0.55, progress: clamp01((cp - 0.4) / 0.6), seed: 42 });
+    }
+    // The ground we stand on: a hill, a tree and a house with a lit window, looking up at the Moon.
+    if (timed) {
+    const gy = card.y + card.h;
+    const hillTop = gy - u * 0.2;
+    const hill = [[card.x + 2, gy - 2], [card.x + 2, hillTop + u * 0.07]];
+    for (let i = 0; i <= 10; i++) hill.push([card.x + 2 + ((card.w - 4) * i) / 10, hillTop + u * 0.07 - Math.sin((i / 10) * Math.PI * 0.9 + 0.2) * u * 0.07]);
+    hill.push([card.x + card.w - 2, gy - 2]);
+    s.shape(hill, { fill: C.hill, alpha: 0.96, stroke: C.hill, progress: cp, seed: 48 });
+    const hx = card.x + card.w * 0.6;
+    const hy = hillTop + u * 0.012;
+    const hs = u * 0.05;
+    s.shape([[hx - hs, hy], [hx - hs, hy - hs], [hx - hs * 1.25, hy - hs], [hx, hy - hs * 1.9], [hx + hs * 1.25, hy - hs], [hx + hs, hy - hs], [hx + hs, hy]], { fill: C.hill, alpha: 1, stroke: C.moonEdge, progress: cp, seed: 49 });
+    s.rect(hx - hs * 0.3, hy - hs * 0.75, hs * 0.6, hs * 0.5, { fill: C.moonLit, alpha: 0.7 + 0.25 * Math.sin(t * 1.7), stroke: C.moonLit, progress: cp, seed: 64 });
+    const tx0 = card.x + card.w * 0.24;
+    const ty0 = hillTop + u * 0.03;
+    s.stroke([[tx0, ty0], [tx0 + Math.sin(t * 0.9) * u * 0.004, ty0 - u * 0.07]], { color: C.moonEdge, progress: cp, seed: 65 });
+    s.circle(tx0 + Math.sin(t * 0.9) * u * 0.006, ty0 - u * 0.09, u * 0.036, { fill: C.hill, alpha: 1, stroke: C.moonEdge, progress: cp, seed: 66 });
+    }
+    // Two strips of tape hold the card on the paper.
+    [[card.x + card.w * 0.2, -0.16], [card.x + card.w * 0.8, 0.14]].forEach(([tx, tilt], i) => {
+      const w = u * 0.1;
+      const h = u * 0.034;
+      const y = card.y;
+      s.shape([[tx - w / 2, y - h / 2 - tilt * w / 2], [tx + w / 2, y - h / 2 + tilt * w / 2], [tx + w / 2, y + h / 2 + tilt * w / 2], [tx - w / 2, y + h / 2 - tilt * w / 2]], { fill: C.tape, alpha: 0.85, stroke: C.tapeEdge, progress: cp, seed: 43 + i });
+    });
+    // Stars on the card twinkle too.
+    [[0.12, 0.17], [0.88, 0.2], [0.1, 0.6], [0.9, 0.57], [0.5, 0.135], [0.8, 0.72], [0.3, 0.7]].forEach(([fx, fy], i) => {
+      const k = u * 0.012 * (0.7 + 0.4 * Math.sin(t * 2.6 + i * 2.2));
+      const x = card.x + card.w * fx;
+      const y = card.y + card.h * fy;
+      s.stroke([[x - k, y], [x + k, y]], { color: C.cardText, alpha: 0.8, progress: cp, seed: 50 + i });
+      s.stroke([[x, y - k], [x, y + k]], { color: C.cardText, alpha: 0.8, progress: cp, seed: 57 + i });
+    });
+    s.text("From Earth we see", ccx, card.y + u * 0.105, { size: u * 0.047, color: C.cardText, font: HAND, progress: P(12), maxWidth: card.w * 0.94 });
+
+    // The Moon's face as we see it: a dark disc, and the lit part for the Moon's place on the orbit.
+    const dp = P(13);
+    s.circle(ccx, ccy, cr, { fill: C.moonDark, alpha: 1, stroke: C.moonEdge, progress: dp, seed: 44 });
+    s.stroke(zigzag(discRows(ccx, ccy, cr, u * 0.026)), { color: "#2A3252", alpha: 0.8, progress: dp, seed: 45 });
+    const lit = litOutline(ccx, ccy, cr * 0.97, phi);
+    if (lit && dp > 0.5) {
+      const lp = clamp01((dp - 0.5) / 0.5);
+      s.shape(lit.points, { fill: C.moonLit, alpha: 0.92, stroke: null, progress: lp });
+      const rows = [];
+      for (let y = -cr * 0.9; y <= cr * 0.9; y += u * 0.02) {
+        const [x1, x2] = lit.span(y);
+        if (x2 - x1 > 5) rows.push([ccx + x1 + 2, ccy + y, ccx + x2 - 2, ccy + y + u * 0.01]);
+      }
+      if (rows.length > 1) s.stroke(zigzag(rows), { color: C.moonLitHi, alpha: 0.9, progress: lp, seed: 46 });
+    }
+    s.circle(ccx, ccy, cr, { stroke: C.moonEdge, progress: dp, seed: 47 });
+    s.text(phaseName(phi), ccx, ccy + cr + u * 0.115, { size: u * 0.054, color: C.cardText, font: HAND, weight: 800, progress: P(14), maxWidth: card.w * 0.96 });
+
+    s.text("not to scale", a.x + u * 0.14, a.y + a.h - u * 0.012, { size: u * 0.038, color: pal.ink, font: HAND, weight: 500, progress: P(15) * 0.75 });
+
+    // ---------- Phase strip: the month from new Moon to new Moon, with a ring on where we are ----------
+    const sy = a.y + a.h + u * 0.135;
+    const sr2 = u * 0.046;
+    const sx0 = a.x + a.w * 0.065;
+    const sx1 = a.x + a.w * 0.68;
+    const sp = timed ? P(16) : 0;
+    s.stroke([[sx0, sy], [sx1, sy]], { color: pal.ink, alpha: 0.3, progress: sp, seed: 80 });
+    for (let i = 0; i <= 8 && sp > 0; i++) {
+      const x = sx0 + ((sx1 - sx0) * i) / 8;
+      const ip = first ? clamp01(sp * 9 - i) : 1;
+      s.circle(x, sy, sr2, { fill: C.moonDark, alpha: 1, stroke: pal.ink, progress: ip, seed: 81 + i });
+      const icon = litOutline(x, sy, sr2 * 0.9, i * 45, 12);
+      if (icon && ip > 0.6) s.shape(icon.points, { fill: C.moonLit, alpha: 0.95, stroke: null, progress: ip });
+    }
+    if (sp > 0.9) {
+      const ringX = sx0 + (sx1 - sx0) * ((phi <= 360 ? phi : phi - 360) / 360);
+      const ringR = sr2 * (1.42 + 0.05 * Math.sin(t * 3));
+      s.circle(ringX, sy, ringR, { stroke: C.travel, seed: 99 });
+      s.circle(ringX, sy, ringR + 3, { stroke: C.travel, seed: 98 });
+    }
+  }
+
+  return { drawBeat };
+})();
+
+
+  function findBeatAt(t) {
+    for (let i = 0; i < BEATS.length; i++) {
+      if (t <= BEATS[i].end || i === BEATS.length - 1) {
+        return { index: i, beat: BEATS[i], local: Math.max(0, t - BEATS[i].start), dur: Math.max(0.2, BEATS[i].end - BEATS[i].start) };
+      }
+    }
+    return { index: 0, beat: BEATS[0], local: 0, dur: 1 };
+  }
+
+  function drawScene(t) {
+    const kit = getStyleKit(activeStyleId);
+    const boil = Math.floor(t * 8) % 3;
+    const state = findBeatAt(t);
+    ctx.setTransform(RENDER_SCALE, 0, 0, RENDER_SCALE, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    drawBeatFrame(kit, state.beat, state.local, state.dur, t, boil);
+
+    // Beat change: the finished previous beat is drawn whole into an offscreen buffer and dissolved out over
+    // the new one, so the drawing and its caption card fade together from 100 % (no snap, no one-frame pop).
+    if (state.index > 0 && state.local < MORPH_SEC) {
+      const alpha = 1 - clamp(state.local / MORPH_SEC, 0, 1);
+      if (alpha > 0.004) {
+        if (ghostCanvas.width !== canvas.width || ghostCanvas.height !== canvas.height) {
+          ghostCanvas.width = canvas.width;
+          ghostCanvas.height = canvas.height;
+        }
+        const prev = BEATS[state.index - 1];
+        ctx = ghostCtx;
+        try {
+          ctx.setTransform(RENDER_SCALE, 0, 0, RENDER_SCALE, 0, 0);
+          ctx.clearRect(0, 0, W, H);
+          drawBeatFrame(kit, prev, prev.end - prev.start, prev.end - prev.start, t, boil);
+        } finally {
+          ctx = stageCtx;
+        }
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(ghostCanvas, 0, 0);
+        ctx.restore();
+      }
+    }
+    return state;
+  }
+
+  let currentTime = IS_HEADLESS ? 0 : 0;
+  let playing = false;
+  let lastTs = 0;
+
+  const playBtn = document.getElementById("playBtn");
+  const restartBtn = document.getElementById("restartBtn");
+  const scrubber = document.getElementById("scrubber");
+  const timeLbl = document.getElementById("timeLbl");
+  const beatLbl = document.getElementById("beatLbl");
+  const styleListEl = document.getElementById("styleList");
+  const searchBox = document.getElementById("searchBox");
+  const styleCountLbl = document.getElementById("styleCountLbl");
+  const safeZoneBtn = document.getElementById("safeZoneBtn");
+  const safeZoneOverlay = document.getElementById("safeZoneOverlay");
+
+  function syncHud(state) {
+    scrubber.value = currentTime.toFixed(2);
+    timeLbl.textContent = currentTime.toFixed(2) + "s / " + TOTAL_DUR.toFixed(2) + "s";
+    playBtn.textContent = playing ? "Pause" : "Play";
+    if (state) {
+      beatLbl.textContent = "Beat " + (state.index + 1) + " / " + BEATS.length;
+    }
+  }
+
+  function renderStyleList(filterText = "") {
+    const q = filterText.trim().toLowerCase();
+    const allKits = Object.values(STYLE_KITS).filter((k) => !ALLOWED_STYLES || ALLOWED_STYLES.includes(k.id));
+    const filtered = allKits.filter((k) => {
+      if (!q) return true;
+      return k.id.toLowerCase().includes(q) || k.label.toLowerCase().includes(q);
+    });
+    styleCountLbl.textContent = filtered.length + " / " + allKits.length;
+    styleListEl.innerHTML = "";
+
+    for (const cat of CATEGORIES) {
+      const items = filtered.filter((k) => (STYLE_META[k.id]?.cat || "ink") === cat.id);
+      if (items.length === 0) continue;
+      const group = document.createElement("div");
+      group.className = "cat-group";
+      const h = document.createElement("div");
+      h.className = "cat-title";
+      h.textContent = cat.title + " (" + items.length + ")";
+      const grid = document.createElement("div");
+      grid.className = "style-grid";
+
+      for (const k of items) {
+        const meta = STYLE_META[k.id] || { bg1: "#f1f5f9", bg2: "#cbd5e1", accent: "#0f172a" };
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "style-card" + (k.id === activeStyleId ? " active" : "");
+        btn.dataset.styleId = k.id;
+        btn.innerHTML =
+          '<div class="style-swatch"><span class="style-swatch-dot"></span></div>' +
+          '<div class="style-card-name"></div>' +
+          '<div class="style-card-id"></div>';
+        btn.querySelector(".style-swatch").style.background = "linear-gradient(135deg, " + meta.bg1 + ", " + meta.bg2 + ")";
+        btn.querySelector(".style-swatch-dot").style.background = meta.accent;
+        btn.querySelector(".style-card-name").textContent = k.label;
+        btn.querySelector(".style-card-id").textContent = k.id;
+        btn.onclick = () => {
+          activeStyleId = k.id;
+          renderStyleList(searchBox.value);
+          const st = drawScene(currentTime);
+          syncHud(st);
+        };
+        grid.appendChild(btn);
+      }
+
+      group.appendChild(h);
+      group.appendChild(grid);
+      styleListEl.appendChild(group);
+    }
+  }
+
+  document.querySelectorAll("[data-aspect]").forEach((btn) => {
+    btn.onclick = () => {
+      activeAspect = btn.dataset.aspect;
+      applyCanvasSize();
+      const st = drawScene(currentTime);
+      syncHud(st);
+    };
+  });
+  safeZoneBtn.onclick = () => {
+    safeZoneBtn.classList.toggle("active");
+    safeZoneOverlay.classList.toggle("visible");
+  };
+  playBtn.onclick = () => {
+    playing = !playing;
+    if (playing && currentTime >= TOTAL_DUR) currentTime = 0;
+    syncHud();
+  };
+  restartBtn.onclick = () => {
+    currentTime = 0;
+    playing = true;
+    const st = drawScene(currentTime);
+    syncHud(st);
+  };
+  scrubber.oninput = () => {
+    playing = false;
+    currentTime = parseFloat(scrubber.value) || 0;
+    const st = drawScene(currentTime);
+    syncHud(st);
+  };
+  searchBox.oninput = () => renderStyleList(searchBox.value);
+
+  window.renderAtTime = (t, total = TOTAL_DUR) => {
+    playing = false;
+    currentTime = clamp(t, 0, total);
+    const st = drawScene(currentTime);
+    syncHud(st);
+  };
+  window.setStyleKit = (id) => {
+    if (!STYLE_KITS[id]) return false;
+    activeStyleId = id;
+    renderStyleList(searchBox.value);
+    const st = drawScene(currentTime);
+    syncHud(st);
+    return true;
+  };
+  window.setAspect = (ratio) => {
+    if (!ASPECTS[ratio]) return false;
+    activeAspect = ratio;
+    applyCanvasSize();
+    const st = drawScene(currentTime);
+    syncHud(st);
+    return true;
+  };
+  window.STYLE_KITS = STYLE_KITS;
+  window.BEATS = BEATS;
+  // For the render's checks: draws the frame at `t` and reports what a custom scene put on it.
+  window.sceneAudit = (t) => {
+    if (!SHOTFLOW_SCENE) return null;
+    drawScene(t);
+    const area = sceneArea(W < H);
+    return { elements: sceneStats.elements, texts: sceneStats.texts.slice(), area, width: W, height: H };
+  };
+
+  function tick(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    if (playing) {
+      currentTime += dt;
+      if (currentTime > TOTAL_DUR) currentTime = 0;
+      const st = drawScene(currentTime);
+      syncHud(st);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  applyCanvasSize();
+  renderStyleList("");
+  const initState = drawScene(IS_HEADLESS ? TOTAL_DUR * 0.92 : 0);
+  syncHud(initState);
+  window.__ready1c = true;
+  if (!IS_HEADLESS) {
+    requestAnimationFrame(tick);
+  }
+})();
+</script>
+<script>
+// The sandbox accepts only presentation commands from its embedding window.
+if (parent !== window && new URLSearchParams(location.search).has('render')) {
+  let playing = false, position = 0, previous = 0;
+  const duration = window.BEATS.at(-1).end;
+  function paintFrame() {
+    window.renderAtTime(position);
+    parent.postMessage({scene: true, position, playing, duration}, '*');
+  }
+  function tick(now) {
+    if (!playing) return;
+    position = Math.min(duration, position + (now - previous) / 1000);
+    previous = now;
+    playing = position < duration;
+    paintFrame();
+    if (playing) animation = requestAnimationFrame(tick);
+  }
+  let animation;
+  addEventListener('message', event => {
+    if (event.source !== parent || !event.data?.scene) return;
+    const {time, style, aspect, play} = event.data;
+    if (Number.isFinite(time)) position = Math.max(0, Math.min(time, duration));
+    if (typeof style === 'string') window.setStyleKit?.(style);
+    if (typeof aspect === 'string') window.setAspect?.(aspect);
+    if (typeof play === 'boolean') {
+      cancelAnimationFrame(animation);
+      playing = play;
+      if (playing) {
+        if (position >= duration) position = 0;
+        previous = performance.now();
+        animation = requestAnimationFrame(tick);
+      }
+    }
+    paintFrame();
+  });
+  parent.postMessage({scene: true, ready: true}, '*');
+}
+</script>
+</body>
+</html>
