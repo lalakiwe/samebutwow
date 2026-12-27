@@ -8,6 +8,16 @@ import { IS_WIN, POSIX_SKIP } from "./helpers.mjs";
 const ROOT = path.resolve(import.meta.dirname, "..");
 const CLI = path.join(ROOT, "bin", "samebutwow.mjs");
 
+const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
+
+test("The CLI reports the locked package version outside the repository", () => {
+  const lock = JSON.parse(fs.readFileSync(path.join(ROOT, "package-lock.json"), "utf8"));
+  assert.equal(lock.version, pkg.version);
+  assert.equal(lock.packages[""].version, pkg.version);
+  const version = execFileSync(process.execPath, [CLI, "--version"], { cwd: path.dirname(ROOT), encoding: "utf8" });
+  assert.equal(version.trim(), pkg.version);
+});
+
 const guides = path.join(ROOT, "references");
 const guideFiles = fs.readdirSync(guides).filter((file) => file.endsWith(".md"));
 const readGuide = (name) => fs.readFileSync(path.join(guides, name + ".md"), "utf8");
@@ -191,6 +201,8 @@ test("DX-4: the copied agent skill contains a working CLI", { skip: POSIX_SKIP }
     }
     const help = execFileSync(process.execPath, [path.join(dest, "bin", "samebutwow.mjs"), "--help"], { encoding: "utf8" });
     assert.match(help, /samebutwow render/);
+    const installed = path.join(dest, "bin", "samebutwow.mjs");
+    assert.equal(execFileSync(process.execPath, [installed, "--version"], { encoding: "utf8" }).trim(), pkg.version);
   } finally {
     fs.rmSync(home, { recursive: true, force: true });
   }

@@ -70,7 +70,7 @@ For example, “Read this repo and use the pacing of my attached reel to make a 
 
 [Windows setup](docs/advanced.md#windows) · [Requirements by mode](docs/advanced.md#requirements-by-mode)
 
-**Upgrading from v1.1.0?** [Update your CLI, agent installation and custom scenes](CHANGELOG.md#unreleased) before rendering. The commands below target the current source tree.
+**Migrating from the previous package (v1.1.0)?** SameButWow starts at v1.0.0. [Update your CLI, agent installation and custom scenes](CHANGELOG.md#samebutwow-migration) before rendering. The commands below target the current source tree.
 
 ### macOS and Linux
 
@@ -80,6 +80,7 @@ Install Git, Node.js 20+ with npm, FFmpeg (including ffprobe and libx264) and Go
 git clone https://github.com/lalakiwe/samebutwow.git
 cd samebutwow
 npm ci
+node bin/samebutwow.mjs --version
 node bin/samebutwow.mjs doctor
 ```
 
@@ -92,8 +93,10 @@ From the clone, choose one or more agents (`claude`, `codex`, `cursor`, `windsur
 ```bash
 bash scripts/install_agents.sh --agents codex --dry-run
 bash scripts/install_agents.sh --agents codex
-node ~/.codex/skills/samebutwow/bin/samebutwow.mjs --help
+node ~/.codex/skills/samebutwow/bin/samebutwow.mjs --version
 ```
+
+Check that both commands print `1.0.0` for `--version`. If the versions differ, rerun the installer from the updated clone.
 
 Once installed, open the repository in your agent and [try the timer example](#motion-graphics).
 
