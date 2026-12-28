@@ -388,14 +388,43 @@ $('#variants').oninput = $('#rate').oninput = updateEstimate;
 updateEstimate();
 
 {
+  const wipe = $('.wipe');
   const slider = $('#reveal');
-  slider.oninput = () => {
-    $('.before').hidden = slider.valueAsNumber < 24;
-    $('.after').hidden = slider.valueAsNumber > 76;
-    $('.wipe').style.setProperty('--cut',slider.value+'%');
-    slider.setAttribute('aria-valuetext', t(slider.value+'% sketch', '線稿 '+slider.value+'%'));
+  const applyCut = (value) => {
+    const clamped = Math.max(0, Math.min(100, Math.round(value)));
+    if (slider.valueAsNumber !== clamped) slider.value = String(clamped);
+    $('.before').hidden = clamped < 24;
+    $('.after').hidden = clamped > 76;
+    wipe.style.setProperty('--cut', clamped + '%');
+    slider.setAttribute('aria-valuetext', t(clamped + '% sketch', '線稿 ' + clamped + '%'));
   };
-  slider.oninput();
+  slider.oninput = () => applyCut(slider.valueAsNumber);
+  applyCut(slider.valueAsNumber);
+
+  // Explicit pointer tracking makes touch dragging work reliably in iOS Safari / mobile WebKit,
+  // where native <input type="range"> ignores touches outside a small thumb.
+  let activePointerId = null;
+  const setFromClientX = (clientX) => {
+    const rect = wipe.getBoundingClientRect();
+    if (!rect.width) return;
+    applyCut(((clientX - rect.left) / rect.width) * 100);
+  };
+  wipe.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    activePointerId = event.pointerId;
+    wipe.setPointerCapture?.(event.pointerId);
+    setFromClientX(event.clientX);
+  });
+  wipe.addEventListener('pointermove', (event) => {
+    if (activePointerId !== event.pointerId) return;
+    setFromClientX(event.clientX);
+  });
+  const endDrag = (event) => {
+    if (activePointerId !== event.pointerId) return;
+    activePointerId = null;
+  };
+  wipe.addEventListener('pointerup', endDrag);
+  wipe.addEventListener('pointercancel', endDrag);
 }
 const moonFrameInput = $('#phase');
 const moonFramePreview = $('#moon-frame-preview');
