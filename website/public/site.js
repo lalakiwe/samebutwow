@@ -104,16 +104,16 @@ const launchFilm = `<section id="launch" class="block shell" aria-labelledby="la
   </div>
 </section>`;
 const firstMoon = t(
-  'Use the Moon phases demo project from the download. Keep its four square crayon scenes, English narration, and timing. Open the preview, then export and check the MP4.',
-  '用下載包的月相專案。保留四幕方形蠟筆動畫、英文旁白和時間軸。先開啟預覽，再輸出並檢查 MP4。'
+  'Make a square, four-scene crayon explainer about why the Moon has phases, with English narration and timing I can change later.',
+  '幫我做一支方形、四幕蠟筆風格的月相解說影片，用英文旁白，保留之後可以調整的節奏與時間軸。'
 );
 const firstAd = t(
-  'Use the SameButWow Focus timer example to make an 8-second silent, widescreen MP4. Keep all original English text, including “Pick one task”. Save the project and check the MP4.',
-  '用 SameButWow 的 Focus 計時器範例做一支 8 秒橫式無聲 MP4。保留原有英文文案，包含「Pick one task」按鈕。存下專案並檢查 MP4。'
+  'Make an 8-second silent widescreen video for a focus timer app. Keep the English button text “Pick one task”.',
+  '幫我做一支 8 秒橫式無聲的專注計時器 App 宣傳影片，保留英文按鈕文案「Pick one task」。'
 );
 const reviseAd = t(
-  'Keep the original. Make a vertical cut for Shorts with the same timing. Change the button to “Start 25 minutes” and leave all other English text unchanged. Export and check the MP4.',
-  '保留原版，另做一支 Shorts 直式版。節奏不變，只把按鈕改成「Start 25 minutes」，其餘英文文案維持原樣。輸出並檢查 MP4。'
+  'Keep the original and make a vertical cut with the same timing. Change the button to “Start 25 minutes” and leave the other English text the same.',
+  '保留原版，另做一支節奏相同的直式版本。只把按鈕改成「Start 25 minutes」，其他英文文案維持不變。'
 );
 const moonFrames = [
   { image: 'half-lit', time: 6, label: t('Always half lit', '永遠有一半被照亮') },
@@ -154,8 +154,8 @@ const moonFeature = `<section class="feature shell" id="moon" aria-labelledby="m
     </figcaption>
   </figure>
   <div class="moon-commands">
-    ${promptBox('moon-prompt', t('Prompt for the square original','重現方形原片的提示詞'), firstMoon, t('Copy the prompt for the square Moon original','複製月相方形原片的提示詞'))}
-    <p class="handoff"><a href="samebutwow-demo-projects.zip" download>${t('Download demo projects','下載範例專案')}</a> · ${t('Unzip them in your installed SameButWow folder, then paste the prompt into Codex.','解壓到已安裝的 SameButWow 資料夾，再把提示詞貼給 Codex。')}</p>
+    ${promptBox('moon-prompt', t('Starts a new project','開新專案的提示詞'), firstMoon, t('Copy the Moon phases prompt','複製月相影片提示詞'))}
+    <p class="handoff">${t('Fresh projects can look different from the example. To reproduce this exact clip, ', '全新專案的畫面可能會跟範例不同。如果想重現這支原片，請')}<a href="samebutwow-demo-projects.zip" download>${t('download the demo projects','下載範例專案')}</a>${t(' and open the Moon project in Codex.', '並在 Codex 開啟月相專案。')}</p>
   </div>
 </section>`;
 
@@ -167,7 +167,7 @@ const demos = {
 const gallery = `<section id="interactive" class="block shell" aria-labelledby="interactive-title">
   <div class="section-heading">
     <h3 id="interactive-title">${t('Customize a demo', '調整範例')}</h3>
-    <p>${t('Try the options in the silent preview. To export an MP4, ', '先在無聲預覽中試調。想輸出 MP4，請先')}<a href="#start">${t('set up SameButWow','安裝 SameButWow')}</a>${t(', ', '並')}<a href="samebutwow-demo-projects.zip" download>${t('download the demo projects','下載範例專案')}</a>${t(', and paste the prompt into Codex.', '，再把提示詞貼給 Codex。')}</p>
+    <p>${t('Try the options in the silent preview. With ', '先在無聲預覽中試調。')}<a href="#start">${t('SameButWow set up','安裝好 SameButWow')}</a>${t(', paste a prompt into Codex to start a new video. A fresh run can look different from the preview.', '後，把提示詞貼給 Codex 就能開始新影片；全新製作的畫面可能會與預覽不同。')}</p>
   </div>
   <div class="tabs">${Object.entries(demos).map(([key,d])=>`<button data-demo="${key}">${d.name}</button>`).join('')}</div>
   <div id="moon-preview" class="moon-preview-nav" aria-labelledby="moon-preview-title" tabindex="-1">
@@ -194,12 +194,13 @@ const gallery = `<section id="interactive" class="block shell" aria-labelledby="
     </div>
     <div class="tools editor-prompts">
       <div id="moon-sequence">
-        <p>${t('Unzip the demo projects in your SameButWow folder. Send both prompts in order in the same Codex chat.', '把範例專案解壓到 SameButWow 資料夾，再在同一個 Codex 對話依序貼上兩段提示詞。')}</p>
-        <details><summary>${t('1 · Export the square original','1 · 輸出方形原片')}</summary>
-          ${promptBox('starter',t('First prompt','第一段提示詞'),firstMoon)}
+        <p>${t('Send both prompts in order in the same Codex chat to start a project and revise it.', '在同一個 Codex 對話依序貼上兩段提示詞，先建立專案，再做改版。')}</p>
+        <details><summary>${t('1 · Starts a new project','1 · 開新專案')}</summary>
+          ${promptBox('starter',t('1 · New project','1 · 開新專案'),firstMoon)}
         </details>
       </div>
       ${promptBox('scene-prompt',t('New project','新專案'),'')}
+      <p class="handoff">${t('Fresh projects can look different from the preview. To reproduce the exact published clips, ', '全新專案的畫面可能與預覽不同。想重現這支範例原片，請')}<a href="samebutwow-demo-projects.zip" download>${t('download the demo projects','下載範例專案')}</a>${t(' and unzip them in your SameButWow folder.', '並解壓到 SameButWow 資料夾。')}</p>
     </div>
   </div>
 </section>`;
@@ -220,11 +221,12 @@ const blenderExample = `<section class="block shell" id="blender" aria-labelledb
     <div class="blender-instructions">
       ${promptBox(
         'blender-prompt',
-        t('Codex prompt','Codex 收到的提示詞'),
+        t('Starts a new project · Codex prompt','開新專案 · Codex 收到的提示詞'),
         blenderPrompt,
         t('Copy Codex prompt','複製 Codex 提示詞')
       )}
-      <p class="fine">${t('Codex built the 3D scene from the Traditional Chinese prompt and rendered it locally in Blender. To try it, install SameButWow, Blender and Python 3.', 'Codex 依這段繁中提示詞建立 3D 場景，再用 Blender 在本機輸出。想試做，請先安裝 SameButWow、Blender 和 Python 3。')}</p>
+      <p class="fine">${t('Codex built this video from the Traditional Chinese prompt and rendered it locally in Blender. A fresh run can look different from this clip. Prerequisites: SameButWow, Blender and Python 3.', 'Codex 依這段繁中提示詞建立 3D 場景並用 Blender 在本機輸出；全新製作的畫面可能與範例不同。需求環境：SameButWow、Blender 與 Python 3。')}</p>
+      <p class="handoff"><a href="${repo}/tree/main/examples/mug">${t('Open the separate Solstice sample project (Blender Eevee)','查看獨立的 Solstice 範例專案（Blender Eevee）')} ↗</a></p>
     </div>
   </div>
 </section>`;
@@ -243,10 +245,10 @@ const example = `<section id="demo" class="block shell" aria-labelledby="demo-ti
       <span id="both-clock">0:00 / 0:08</span>
     </div>
     <div class="ad-prompts">
-      <p class="prompt-steps">${t('Paste prompt 1, then prompt 2 in the same AI agent chat.', '在同一個 AI 助理對話中，先貼第 1 段，再貼第 2 段。')}</p>
-      ${promptBox('first-ad',t('1 · Export the widescreen original','1 · 輸出橫式原版'),firstAd,t('Copy the Focus original prompt','複製 Focus 原版提示詞'))}
-      ${promptBox('revise-ad',t('2 · Ask for a vertical cut','2 · 請助理改成直式'),reviseAd,t('Copy the Focus revision prompt','複製 Focus 改版提示詞'))}
-      <p class="handoff"><a href="${repo}/tree/main/examples/focus">${t('Open the bundled Focus project','查看內建的 Focus 範例專案')} ↗</a></p>
+      <p class="prompt-steps">${t('Paste prompt 1 to start a project, then prompt 2 in the same chat to revise it. Fresh runs can look different from these clips.', '在同一個對話中，先貼第 1 段開新專案，再貼第 2 段改版；全新製作的畫面可能與範例不同。')}</p>
+      ${promptBox('first-ad',t('1 · Starts a new project','1 · 開新專案'),firstAd,t('Copy the Focus new project prompt','複製 Focus 新專案提示詞'))}
+      ${promptBox('revise-ad',t('2 · Revises the existing project','2 · 改版現有專案'),reviseAd,t('Copy the Focus revision prompt','複製 Focus 改版提示詞'))}
+      <p class="handoff">${t('To reproduce this exact clip: ', '想重現這支原片：')}<a href="${repo}/tree/main/examples/focus">${t('open the bundled Focus project','開啟內建的 Focus 範例專案')} ↗</a></p>
     </div>
   </div>
 </section>`;
@@ -325,7 +327,7 @@ document.body.innerHTML = `
         <div>
           <article><p class="kicker">${t('Render an MP4','輸出 MP4')}</p>
             <h3>SameButWow</h3>
-            <p>${t('You’ll need Node.js 20+, Git, FFmpeg and Chrome. After setup, open your project in Codex or Claude Code and paste the <a href="#demo">first Focus prompt</a> to export the sample MP4.', '準備 Node.js 20 以上版本、Git、FFmpeg 和 Chrome。安裝後，用 Codex 或 Claude Code 開啟專案資料夾，貼上 <a href="#demo">Focus 的第一段提示詞</a>，就能輸出範例 MP4。')}</p>
+            <p>${t('You’ll need Node.js 20+, Git, FFmpeg and Chrome. After setup, open your project in Codex or Claude Code and paste the <a href="#demo">first Focus prompt</a> to make your first video (a fresh run can look different from the sample).', '準備 Node.js 20 以上版本、Git、FFmpeg 和 Chrome。安裝後，用 Codex 或 Claude Code 開啟專案資料夾，貼上 <a href="#demo">Focus 的第一段提示詞</a>，就能開始做你的第一支影片（全新結果可能與範例不同）。')}</p>
             <a class="primary" href="${setup}">${t('Install SameButWow','安裝 SameButWow')} ↗</a></article>
           <article><p class="kicker">${t('Plan a storyboard','規劃分鏡')}</p>
             <h3>Director Free</h3>
@@ -446,19 +448,19 @@ function syncControls() {
     );
   }
   $('#scene-prompt').closest('.prompt').querySelector('strong').textContent = active==='moon'
-    ? t('2 · Export your revised cut','2 · 輸出改版影片') : t('Prompt to export this demo','輸出此範例的提示詞');
+    ? t('2 · Revises the existing project','2 · 改版現有專案') : t('Starts a new project','開新專案');
   const prompt = {
     moon: t(
-      `Use the same Moon phases demo project. Export a ${d.aspect} ${look} version with English captions. Reuse the English audio and timing. Keep the square original and check the new MP4.`,
-      `沿用剛才的月相專案，輸出 ${d.aspect} 的${look}版，加上繁中字幕。保留英文原音、時間軸和方形原版，並檢查新 MP4。`
+      `Keep the original Moon video and make a ${d.aspect} ${look} version with English captions. Keep the same narration and timing.`,
+      `保留原本的月相影片，另做一支 ${d.aspect} 的${look}版本，加上繁體中文字幕，保留原本的英文旁白與節奏。`
     ),
     coffee: t(
-      `Use the Pour-over coffee demo project. Render its four scenes as a silent ${d.aspect} MP4 in the ${look} style with English captions. Keep the demo timing and check the export.`,
-      `用下載包的手沖咖啡專案。沿用四幕的畫面和時間軸，輸出 ${d.aspect} 的${look}無聲 MP4，保留繁中字幕並檢查成片。`
+      `Make a silent, about 1-minute ${d.aspect} ${look} explainer about why 92°C pour-over coffee tastes sweeter, with four scenes and English captions.`,
+      `幫我做一支約 1 分鐘、${d.aspect} 的${look}無聲解說影片，講為什麼 92°C 手沖咖啡更甘甜，分四幕並加上繁體中文字幕。`
     ),
     spring: t(
-      'Use the Spring & damping demo project. Render its five blueprint-style scenes to a silent 9:16 MP4 with English captions. Keep the 3D animation and timing, and check the export.',
-      '用下載包的彈簧與阻尼專案。輸出五幕工程藍圖風格的 9:16 無聲 MP4，保留 3D 動畫、原時間軸和繁中字幕，並檢查成片。'
+      'Make a silent, about 1-minute vertical blueprint-style 3D explainer about spring force and damping, with five scenes and English captions.',
+      '幫我做一支約 1 分鐘、直式工程藍圖風格的 3D 無聲解說影片，講彈簧力與阻尼，分五幕並加上繁體中文字幕。'
     )
   }[active];
   if ($('#scene-prompt').textContent !== prompt) {
