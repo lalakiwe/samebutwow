@@ -10,6 +10,8 @@
 
 [造訪官網](https://samebutwow-site.samebutwow.workers.dev/?lang=zh)，體驗互動示範並試用範例提示詞。
 
+**需要生成新素材？** Agensi 上的 Studio Pro 讓你先確認費用估算和關鍵圖，再生成影片片段、旁白與配樂。工具費另計，最後用剪輯軟體組裝成 MP4。[看 18 秒實測示範](https://samebutwow-site.samebutwow.workers.dev/?lang=zh#studio-pro-demo) · [前往 Agensi 查看 Studio Pro](https://www.agensi.io/skills/samebutwow-studio-pro)
+
 [![專注計時器示範，依序呈現主標、三個步驟與行動按鈕](demo_modes/focus.gif)](demo_modes/focus.mp4?raw=true)
 
 [下載 8 秒 MP4](demo_modes/focus.mp4?raw=true) · [八種範例](#examples) · [安裝](#install) · [進階指南與舊版名稱對照](docs/advanced.zh-TW.md)
