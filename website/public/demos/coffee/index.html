@@ -1225,7 +1225,7 @@ if (translated) {
   const TOTAL_DUR = 61.9;
   const MORPH_SEC = 0.45;
   const ALLOWED_STYLES = ["pencil-watercolour","riso","ink-line-wash","storybook"];
-  let SHOTFLOW_SCENE = null;
+  let SAMEBUTWOW_SCENE = null;
 
   // Title of the video, shown as a small heading above every beat ("" when none was given).
   const VIDEO_TITLE = localText("手沖咖啡：從 92°C 開始試");
@@ -1537,10 +1537,10 @@ document.title = VIDEO_TITLE;
     const cx = W * 0.5;
     const cy = H * (W < H ? 0.43 : 0.46);
 
-    if (SHOTFLOW_SCENE && typeof SHOTFLOW_SCENE.drawBeat === "function") {
+    if (SAMEBUTWOW_SCENE && typeof SAMEBUTWOW_SCENE.drawBeat === "function") {
       // A custom scene draws everything between the background and the caption card.
       ctx.save();
-      SHOTFLOW_SCENE.drawBeat(ctx, createSceneApi({ kit, beat, index: BEATS.indexOf(beat), local: localT, dur, t, boil, pal, dark: isDark }));
+      SAMEBUTWOW_SCENE.drawBeat(ctx, createSceneApi({ kit, beat, index: BEATS.indexOf(beat), local: localT, dur, t, boil, pal, dark: isDark }));
       ctx.restore();
     } else {
     const b1 = clamp(p / 0.35, 0, 1);
@@ -1639,7 +1639,7 @@ document.title = VIDEO_TITLE;
 // the page's own `ctx`, `W`, `H`, `clamp`, `easeOutExpo`, `springOut`, `createRNG`, `slicePolyline`,
 // `drawAdaptiveStroke`, `drawAdaptiveWash` and `wrapLines`.
 //
-// A scene file (scene.js) defines  SHOTFLOW_SCENE = { drawBeat(ctx, s) { ... } }  and draws one beat
+// A scene file (scene.js) defines  SAMEBUTWOW_SCENE = { drawBeat(ctx, s) { ... } }  and draws one beat
 // with the `s` object built here. Every helper is a pure function of the time `s.t`, so the same frame
 // is drawn in the preview, in the render and in any style. The strokes and fills go through the active
 // style kit, so switching the style changes how things are drawn, not only their colours.
@@ -2250,7 +2250,7 @@ function poPencil(s) {
   });
 }
 
-SHOTFLOW_SCENE = {
+SAMEBUTWOW_SCENE = {
   drawBeat(ctx, s0) {
     const s = poPencil(s0);
     const f = poFrame(s);
@@ -2442,7 +2442,7 @@ SHOTFLOW_SCENE = {
   window.BEATS = BEATS;
   // For the render's checks: draws the frame at `t` and reports what a custom scene put on it.
   window.sceneAudit = (t) => {
-    if (!SHOTFLOW_SCENE) return null;
+    if (!SAMEBUTWOW_SCENE) return null;
     drawScene(t);
     const area = sceneArea(W < H);
     return { elements: sceneStats.elements, texts: sceneStats.texts.slice(), area, width: W, height: H };
