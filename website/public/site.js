@@ -390,6 +390,7 @@ updateEstimate();
 {
   const wipe = $('.wipe');
   const slider = $('#reveal');
+  let activePointerId = null;
   const applyCut = (value) => {
     const clamped = Math.max(0, Math.min(100, Math.round(value)));
     if (slider.valueAsNumber !== clamped) slider.value = String(clamped);
@@ -398,12 +399,14 @@ updateEstimate();
     wipe.style.setProperty('--cut', clamped + '%');
     slider.setAttribute('aria-valuetext', t(clamped + '% sketch', '線稿 ' + clamped + '%'));
   };
-  slider.oninput = () => applyCut(slider.valueAsNumber);
+  slider.oninput = () => {
+    if (activePointerId !== null) return;
+    applyCut(slider.valueAsNumber);
+  };
   applyCut(slider.valueAsNumber);
 
   // Explicit pointer tracking makes touch dragging work reliably in iOS Safari / mobile WebKit,
   // where native <input type="range"> ignores touches outside a small thumb.
-  let activePointerId = null;
   const setFromClientX = (clientX) => {
     const rect = wipe.getBoundingClientRect();
     if (!rect.width) return;
@@ -412,7 +415,7 @@ updateEstimate();
   wipe.addEventListener('pointerdown', (event) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     activePointerId = event.pointerId;
-    wipe.setPointerCapture?.(event.pointerId);
+    try { wipe.setPointerCapture?.(event.pointerId); } catch {}
     setFromClientX(event.clientX);
   });
   wipe.addEventListener('pointermove', (event) => {
@@ -425,6 +428,7 @@ updateEstimate();
   };
   wipe.addEventListener('pointerup', endDrag);
   wipe.addEventListener('pointercancel', endDrag);
+  wipe.addEventListener('lostpointercapture', endDrag);
 }
 const moonFrameInput = $('#phase');
 const moonFramePreview = $('#moon-frame-preview');
