@@ -333,7 +333,7 @@ document.body.innerHTML = `
             <h3>Director Free</h3>
             <p>${t('Turn a video brief into a timed storyboard, with captions and shot prompts you can review before paying to generate footage.', '把影片構想整理成含時間、字幕和鏡頭提示詞的分鏡計畫。先確認分鏡，再決定要不要付費生成素材。')}</p>
             <a class="secondary" href="https://agensi.io/skills/samebutwow-director">${t('Plan with Director Free','用 Director Free 規劃分鏡')} ↗</a></article>
-          <article><p class="kicker">${t('$14.99 · No local setup','$14.99 · 免裝環境')}</p>
+          <article><p class="kicker">${t('$11.99 launch ($14.99 list) · No local setup','首發 $11.99（原價 $14.99）· 免裝環境')}</p>
             <h3>Studio Pro</h3>
             <p>${t('Approve the cost estimate and hero keyframes before generating images, clips, voiceover, music and synced SRT subtitles inside your AI agent. Hosted tool runs are billed separately; a video editor is needed to assemble the final MP4.', '在 AI 助理內先確認預算與關鍵畫面，再生圖、影片、旁白、配樂與同步 SRT 字幕。託管工具費另計，最後需用剪輯工具組裝成 MP4。')}</p>
             <a class="secondary" href="https://www.agensi.io/skills/samebutwow-studio-pro">${t('Get Studio Pro on Agensi','在 Agensi 取得 Studio Pro')} ↗</a></article>
