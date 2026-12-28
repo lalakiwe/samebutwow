@@ -323,16 +323,20 @@ document.body.innerHTML = `
     <div class="chapter savings-chapter">
       ${savings}
       <section class="paths block shell" id="start" aria-labelledby="start-title" tabindex="-1">
-        <h2 id="start-title">${t('Get started for free.', '免費開始使用。')}</h2>
+        <h2 id="start-title">${t('Choose how to start.', '選擇適合你的開始方式。')}</h2>
         <div>
-          <article><p class="kicker">${t('Render an MP4','輸出 MP4')}</p>
+          <article><p class="kicker">${t('Open source · Free','開源免費 · 本機輸出')}</p>
             <h3>SameButWow</h3>
             <p>${t('You’ll need Node.js 20+, Git, FFmpeg and Chrome. After setup, open your project in Codex or Claude Code and paste the <a href="#demo">first Focus prompt</a> to make your first video (a fresh run can look different from the sample).', '準備 Node.js 20 以上版本、Git、FFmpeg 和 Chrome。安裝後，用 Codex 或 Claude Code 開啟專案資料夾，貼上 <a href="#demo">Focus 的第一段提示詞</a>，就能開始做你的第一支影片（全新結果可能與範例不同）。')}</p>
             <a class="primary" href="${setup}">${t('Install SameButWow','安裝 SameButWow')} ↗</a></article>
-          <article><p class="kicker">${t('Plan a storyboard','規劃分鏡')}</p>
+          <article><p class="kicker">${t('Free · Plan a storyboard','免費 · 規劃分鏡')}</p>
             <h3>Director Free</h3>
             <p>${t('Turn a video brief into a timed storyboard, with captions and shot prompts you can review before paying to generate footage.', '把影片構想整理成含時間、字幕和鏡頭提示詞的分鏡計畫。先確認分鏡，再決定要不要付費生成素材。')}</p>
             <a class="secondary" href="https://agensi.io/skills/samebutwow-director">${t('Plan with Director Free','用 Director Free 規劃分鏡')} ↗</a></article>
+          <article><p class="kicker">${t('$14.99 · No local setup','$14.99 · 免裝環境')}</p>
+            <h3>Studio Pro</h3>
+            <p>${t('Approve the cost estimate and hero keyframes before generating images, clips, voiceover, music and synced SRT subtitles inside your AI agent. Hosted tool runs are billed separately; a video editor is needed to assemble the final MP4.', '在 AI 助理內先確認預算與關鍵畫面，再生圖、影片、旁白、配樂與同步 SRT 字幕。託管工具費另計，最後需用剪輯工具組裝成 MP4。')}</p>
+            <a class="secondary" href="https://www.agensi.io/skills/samebutwow-studio-pro">${t('Get Studio Pro on Agensi','在 Agensi 取得 Studio Pro')} ↗</a></article>
         </div>
       </section>
     </div>
