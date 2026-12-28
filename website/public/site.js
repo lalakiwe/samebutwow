@@ -324,19 +324,49 @@ document.body.innerHTML = `
       ${savings}
       <section class="paths block shell" id="start" aria-labelledby="start-title" tabindex="-1">
         <h2 id="start-title">${t('Choose how to start.', '選擇適合你的開始方式。')}</h2>
-        <div>
+        <p class="paths-bridge">${t('Have your own footage? Render it locally for free. Starting with an idea? Plan it with Director Free or generate media with Studio Pro on Agensi.', '已有素材？用開源版在本機免費輸出。只有構想？在 Agensi 用 Director Free 規劃分鏡，或用 Studio Pro 生成素材。')}</p>
+        <div class="start-cards">
           <article><p class="kicker">${t('Open source · Free','開源免費 · 本機輸出')}</p>
             <h3>SameButWow</h3>
-            <p>${t('You’ll need Node.js 20+, Git, FFmpeg and Chrome. After setup, open your project in Codex or Claude Code and paste the <a href="#demo">first Focus prompt</a> to make your first video (a fresh run can look different from the sample).', '準備 Node.js 20 以上版本、Git、FFmpeg 和 Chrome。安裝後，用 Codex 或 Claude Code 開啟專案資料夾，貼上 <a href="#demo">Focus 的第一段提示詞</a>，就能開始做你的第一支影片（全新結果可能與範例不同）。')}</p>
-            <a class="primary" href="${setup}">${t('Install SameButWow','安裝 SameButWow')} ↗</a></article>
+            <p>${t('Local MP4 renderer (0 generation API calls). Needs Node.js 20+, Git, FFmpeg and Chrome. Open your project in Codex or Claude Code and paste the <a href="#demo">first Focus prompt</a> to render your first video.', '本機 MP4 渲染工具（0 次生成 API 呼叫）。需安裝 Node.js 20+、Git、FFmpeg 和 Chrome。用 Codex 或 Claude Code 開啟專案資料夾，貼上 <a href="#demo">Focus 的第一段提示詞</a>即可開始。')}</p>
+            <a class="secondary" href="${setup}">${t('Install SameButWow','安裝 SameButWow')} ↗</a></article>
           <article><p class="kicker">${t('Free · Plan a storyboard','免費 · 規劃分鏡')}</p>
             <h3>Director Free</h3>
-            <p>${t('Turn a video brief into a timed storyboard, with captions and shot prompts you can review before paying to generate footage.', '把影片構想整理成含時間、字幕和鏡頭提示詞的分鏡計畫。先確認分鏡，再決定要不要付費生成素材。')}</p>
-            <a class="secondary" href="https://agensi.io/skills/samebutwow-director">${t('Plan with Director Free','用 Director Free 規劃分鏡')} ↗</a></article>
-          <article><p class="kicker">${t('$11.99 launch · $14.99 list','首發 $11.99 · 原價 $14.99')}</p>
+            <p>${t('No local setup. Turn a video brief into a timed storyboard with captions and shot prompts in your browser on Agensi (or your AI agent) before paying to generate footage.', '免裝本機環境。在 Agensi 網頁或你的 AI 助理內，先把構想整理成含秒數、字幕與鏡頭提示詞的分鏡計畫，再決定是否花錢生素材。')}</p>
+            <a class="secondary" href="https://agensi.io/skills/samebutwow-director">${t('Plan with Director Free','用 Director Free 規劃')} ↗</a></article>
+          <article class="featured-tier"><p class="kicker">${t('$11.99 launch · $14.99 list','首發 $11.99 · 原價 $14.99')}</p>
             <h3>Studio Pro</h3>
-            <p>${t('Approve the cost estimate and hero keyframes before generating images, clips, voiceover, music and synced SRT subtitles inside your AI agent. Hosted tool runs are billed separately; a video editor is needed to assemble the final MP4.', '在 AI 助理內先確認預算與關鍵畫面，再生圖、影片、旁白、配樂與同步 SRT 字幕。託管工具費另計，最後需用剪輯工具組裝成 MP4。')}</p>
-            <a class="secondary" href="https://www.agensi.io/skills/samebutwow-studio-pro">${t('Get Studio Pro on Agensi','在 Agensi 取得 Studio Pro')} ↗</a></article>
+            <p>${t('Review the estimate and still before ordering video. Generate a clip, voiceover and music on Agensi without local setup. Tool fees are extra. Assemble the final MP4 in your editor.', '免裝本機環境。先看估價和靜態圖，再決定是否在 Agensi 生成影片、旁白與配樂。工具費另計，最後用剪輯軟體組裝成 MP4。')}</p>
+            <a class="pro-demo-jump" href="#studio-pro-demo">${play} ${t('Watch the 18-second demo', '看 18 秒實測短片')} ↓</a>
+            <a class="primary" href="https://www.agensi.io/skills/samebutwow-studio-pro">${t('Get Studio Pro','取得 Studio Pro')} ↗</a></article>
+        </div>
+        <div class="pro-showcase" id="studio-pro-demo">
+          <div class="pro-showcase-player">
+            <video id="studio-pro-video" controls playsinline preload="none"
+              poster="media/studio-pro-${launchLanguage}.jpg" src="media/studio-pro-${launchLanguage}.mp4"
+              aria-label="${t('Studio Pro 18-second 3-Gate workflow demo','Studio Pro 18 秒三道閘門實測短片')}"></video>
+            <div class="pro-showcase-bar">
+              <span>${t('18 sec · Edited example with voiceover and music · $0.83 in tool fees', '18 秒剪輯示範 · 含旁白與配樂 · 本次工具費 $0.83')}</span>
+              <div class="pro-demo-languages" aria-label="${t('Demo language','短片語言')}">
+                ${zh ? '<a href="./#studio-pro-demo" lang="en">English</a>' : '<span lang="en" aria-current="true">English</span>'}
+                ${zh ? '<span lang="zh-Hant" aria-current="true">繁體中文</span>' : '<a href="?lang=zh#studio-pro-demo" lang="zh-Hant">繁體中文</a>'}
+              </div>
+            </div>
+          </div>
+          <div class="pro-showcase-copy">
+            <p class="kicker">${t('Studio Pro walkthrough', 'Studio Pro 流程示範')}</p>
+            <h3>${t('See what $11.99 unlocks before you buy.', '買之前，先看 18 秒剪輯示範。')}</h3>
+            <dl class="pro-gates">
+              <div><dt>${t('Review timing and estimated costs', '確認秒數與預估費用')}</dt><dd>01</dd></div>
+              <div><dt>${t('Review the still before ordering video', '先審圖，再決定是否生成影片')}</dt><dd>02</dd></div>
+              <div><dt>${t('Edit the clip, voiceover and music together', '組合影片、旁白和配樂')}</dt><dd>03</dd></div>
+            </dl>
+            <p class="fine">${t('Studio Pro is a one-time $11.99 purchase ($14.99 list). Agensi charges separately for tool use. These four files cost about $0.83 in total. The image and clip were generated separately, so details vary. Add captions and export the final MP4 in your editor.', 'Studio Pro 首發價 $11.99，一次買斷（原價 $14.99）。Agensi 工具費另計，本次四個素材共約 $0.83。圖片與影片分開生成，產品細節會有差異。最後請在剪輯軟體加上字幕並輸出 MP4。')}</p>
+            <div class="pro-showcase-actions">
+              <a class="primary" href="https://www.agensi.io/skills/samebutwow-studio-pro">${t('Get Studio Pro — $11.99 launch','取得 Studio Pro — 首發 $11.99')} ↗</a>
+              <a class="pro-free-link" href="https://agensi.io/skills/samebutwow-director">${t('Or try Director Free first (storyboard only)','或先試 Director Free（僅規劃分鏡）')} ↗</a>
+            </div>
+          </div>
         </div>
       </section>
     </div>
@@ -562,7 +592,14 @@ function updateFilmLinks() {
 shortLandscape.addEventListener('change', updateFilmLinks);
 updateFilmLinks();
 
-const standaloneVideos = [launchVideo, $('#blender-codex')];
+const studioProVideo = $('#studio-pro-video');
+const standaloneVideos = [launchVideo, $('#blender-codex'), studioProVideo];
+const proDemoJump = $('.pro-demo-jump');
+proDemoJump.addEventListener('click', event => {
+  if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    studioProVideo.play().catch(() => {});
+  }
+});
 introPlay.addEventListener('click', event => {
   if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
     launchVideo.play().catch(() => {});
@@ -784,6 +821,6 @@ new ResizeObserver(queueChapterProgress).observe(document.body);
 chapterNav.addEventListener('click', event => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   const link = event.target.closest('a');
-  if (link && link !== filmChapterLink) launchVideo.pause();
+  if (link && link !== filmChapterLink) pauseStandaloneVideos();
 });
 queueChapterProgress();
