@@ -10,6 +10,8 @@ Tell your AI agent what to change, from a new headline to a vertical cut. The ag
 
 [Visit the official website](https://samebutwow-site.samebutwow.workers.dev/) for interactive demos and prompts you can try with your agent.
 
+**Need to generate new assets?** Studio Pro on Agensi lets you review the cost estimate and keyframes before generating clips, voiceover, and music. Tool fees are separate. Assemble the final MP4 in your editor. [Watch the 18-second demo](https://samebutwow-site.samebutwow.workers.dev/#studio-pro-demo) · [View Studio Pro on Agensi](https://www.agensi.io/skills/samebutwow-studio-pro)
+
 [![Focus timer demo with three animated slides](demo_modes/focus.gif)](demo_modes/focus.mp4?raw=true)
 
 [Download the 8-second MP4](demo_modes/focus.mp4?raw=true) · [Eight examples](#examples) · [Install](#install) · [Advanced guide and old names](docs/advanced.md)
