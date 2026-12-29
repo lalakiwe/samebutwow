@@ -4,10 +4,21 @@ const t = (en, tw) => zh ? tw : en;
 const $ = selector => document.querySelector(selector);
 const repo = 'https://github.com/lalakiwe/samebutwow';
 const setup = repo + t('#install','/blob/main/README.zh-TW.md#install');
+const cloudLanguage = t('en','zh-Hant');
+const cloudBeta = isCloudWaitlistVisible();
+// Keep a Cloud Beta preview open when the visitor changes language.
+const cloudPreview = params.get('cloudPreview') === '1';
+const languageLink = zh ? (cloudPreview ? '?cloudPreview=1' : './') : '?lang=zh' + (cloudPreview ? '&cloudPreview=1' : '');
 document.documentElement.lang = t('en','zh-Hant');
 if (zh) {
   document.title = 'SameButWow — 請 AI 助理改影片，在本機輸出';
   $('meta[name=description]').content = '請 AI 助理修改現有的 SameButWow 專案。沿用素材，在本機輸出並檢查 MP4，這兩個步驟用 0 個 LLM token，也不呼叫影片生成 API。';
+  // Sharing and search tags describe the language being shown.
+  $('link[rel=canonical]').href = $('meta[property="og:url"]').content = $('link[hreflang=zh-Hant]').href;
+  $('meta[property="og:title"]').content = document.title;
+  $('meta[property="og:description"]').content = $('meta[name=description]').content;
+  $('meta[property="og:locale"]').content = 'zh_TW';
+  $('meta[property="og:image"]').content = $('meta[property="og:image"]').content.replace('launch-en', 'launch-zh');
 }
 const play = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z" fill="currentColor"/></svg>';
 const pause = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4H10V20H5ZM14 4H19V20H14Z" fill="currentColor"/></svg>';
@@ -16,14 +27,14 @@ const brand = `<a href="#top" class="brand"><picture>
   <img src="brand/wink-frame.png" width="600" height="200" alt="SameButWow">
 </picture></a>`;
 const install = t('Get started free','免費開始使用');
-const watch = `<button class="watch secondary">${play} ${t('Play the square original','播放方形原片')} <small>0:41</small></button>`;
+const watch = `<button class="watch secondary">${play} ${t('Play the square original','播放方形原版')} <small>0:41</small></button>`;
 const disclaimer = t('AI agent use, new assets and local computing may still cost money.', 'AI 助理用量、新素材和本機運算仍可能產生費用。');
 const calculator = `<div class="calculator">
   <div class="total"><span>${t('Estimated generation fees saved','預估省下的生成費')}</span>
     <output id="estimate" for="variants rate" aria-live="polite"></output></div>
   <label for="variants">${t('Paid generations avoided','少做的付費生成次數')} <strong id="count">5</strong></label>
   <input id="variants" type="range" min="0" max="20" value="5">
-  <label class="price" for="rate">${t('Cost per paid generation','每次付費生成的單價')} <span>US$ <input id="rate" type="number" min="0" max="100000" step="0.01" value="2" inputmode="decimal"></span></label>
+  <label class="price" for="rate">${t('Cost per paid generation','每次付費生成的單價')} <span>US$ <input id="rate" type="number" min="0" max="100000" step="0.01" value="2" inputmode="decimal" aria-describedby="math"></span></label>
   <p class="fine" id="math"></p>
 </div>`;
 
@@ -32,7 +43,7 @@ const intro = {
    text: t('<a href="#demo">“Make it vertical. Keep the timing.”</a> Tell your AI agent what to change. Reuse the project and assets to export and check a new MP4 locally, with zero LLM tokens or video generation API calls.', '<a href="#demo">「改成直式，保留原本的節奏。」</a>告訴 AI 助理想改什麼。沿用專案和素材，在本機輸出並檢查新版 MP4，用 0 個 LLM token、0 次影片生成 API 呼叫。'),
    actions: `<a class="primary" href="#demo">${t('Compare an 8-second edit','看 8 秒改版對照')} ↓</a>
       <a class="intro-play" href="#launch">${play} ${t('Play 30-second intro','播放 30 秒介紹')}</a>
-      <a href="#start">${install} →</a>`,
+      <a href="#start">${install} ↓</a>`,
    art: () => `<figure class="launch">
       <div class="wipe">
         ${launchArt(false)}${launchArt(true)}
@@ -70,16 +81,16 @@ const launchFilm = `<section id="launch" class="block shell" aria-labelledby="la
       <div class="launch-links">
         <a href="#demo">${t('Compare the two Focus cuts','並排比較 Focus 的兩版影片')} ↓</a>
         <div class="launch-languages" aria-label="${t('Film language','影片語言')}">
-          ${zh ? '<a href="./#launch" lang="en">English</a>' : '<span lang="en" aria-current="true">English</span>'}
-          ${zh ? '<span lang="zh-Hant" aria-current="true">繁體中文</span>' : '<a href="?lang=zh#launch" lang="zh-Hant">繁體中文</a>'}
+          ${zh ? `<a href="${languageLink}#launch" lang="en" data-language="film">English</a>` : '<span lang="en" aria-current="true">English</span>'}
+          ${zh ? '<span lang="zh-Hant" aria-current="true">繁體中文</span>' : `<a href="${languageLink}#launch" lang="zh-Hant" data-language="film">繁體中文</a>`}
         </div>
       </div>
     </div>
     <div class="launch-next">
-      <p>${t('Your AI agent edits the project. SameButWow reuses the assets and renders and checks the new MP4 on your computer.', 'AI 助理負責修改專案。SameButWow 沿用素材，在本機輸出新版 MP4 並檢查成片。')}</p>
+      <p>${t('Your AI agent edits the project. SameButWow reuses the assets and renders and checks the new MP4 on your computer. The automated checks flag black frames, freezes and audio that is longer or shorter than the video.', 'AI 助理負責修改專案。SameButWow 沿用素材，在本機輸出新版 MP4 並檢查成片。自動檢查會標出黑畫面、畫面凍結，以及影音長度不一致。')}</p>
       <div class="launch-costs">
         <h3>${t('Cost example · 5 more versions','費用試算：多做 5 版')}</h3>
-        <p>${t('For the API and app options, assume one paid generation per version at the example rates below.', '以下用示例單價試算。假設每多做一版，使用 API 或 App 都需要付費生成一次。')}</p>
+        <p>${t('For the API and app options, assume one paid generation per version at the example rates below.', '以下用範例單價試算。假設每多做一版，使用 API 或 App 都需要付費生成一次。')}</p>
         <dl>
           <div>
             <dt>${t('Regenerate via API','用影片生成 API 重做')}
@@ -97,7 +108,7 @@ const launchFilm = `<section id="launch" class="block shell" aria-labelledby="la
             </dt><dd>US$0</dd>
           </div>
         </dl>
-        <p>${t('If your plan includes enough video credits, regeneration may cost you nothing extra.', '如果原本的方案有足夠點數，重新生成可能無需加付。')} ${disclaimer}</p>
+        <p>${t('If your plan includes enough video credits, regeneration may cost you nothing extra. ', '如果原本的方案有足夠點數，重新生成可能不必另外付費。')}${disclaimer}</p>
       </div>
       <a href="#savings">${t('Estimate your savings on generation','試算能省多少生成費')} ↓</a>
     </div>
@@ -134,7 +145,7 @@ const moonFeature = `<section class="feature shell" id="moon" aria-labelledby="m
     <h3 id="moon-title">${t('Moon phases in two formats', '月相影片的兩種版型')}</h3>
     <p class="moon-lead">${t('Use the slider to compare the same moment in the square original and the vertical cut. Try the interactive preview to change the aspect ratio or style.', '拖曳滑桿，比較同一幕在方形原版與直式改版的構圖。想試其他比例或風格，可以到互動預覽調整。')}</p>
     <div class="actions"><a class="primary" href="#moon-preview" id="vertical">${t('Customize the vertical preview','試調直式預覽')} ↓</a>${watch}</div>
-    <small class="audio-note">${t('Square original: English narration with English and Traditional Chinese subtitles.', '方形原片為英文旁白，提供英文與繁中字幕。')}</small>
+    <small class="audio-note">${t('Square original: English narration with English and Traditional Chinese subtitles.', '方形原版為英文旁白，提供英文與繁中字幕。')}</small>
   </div>
   <figure class="moon-frames">
     <div class="moon-frame-pair">
@@ -155,7 +166,7 @@ const moonFeature = `<section class="feature shell" id="moon" aria-labelledby="m
   </figure>
   <div class="moon-commands">
     ${promptBox('moon-prompt', t('Starts a new project','開新專案的提示詞'), firstMoon, t('Copy the Moon phases prompt','複製月相影片提示詞'))}
-    <p class="handoff">${t('Fresh projects can look different from the example. To reproduce this exact clip, ', '全新專案的畫面可能會跟範例不同。如果想重現這支原片，請')}<a href="samebutwow-demo-projects.zip" download>${t('download the demo projects','下載範例專案')}</a>${t(' and open the Moon project in Codex.', '並在 Codex 開啟月相專案。')}</p>
+    <p class="handoff">${t('Fresh projects can look different from the example. To reproduce this exact clip, ', '全新專案的畫面可能會跟範例不同。如果想重現這支原片，請')}<a href="samebutwow-demo-projects.zip" download>${t('download the demo projects','下載範例專案')}</a>${t(' and open the Moon project in your AI agent.', '並用 AI 助理開啟月相專案。')}</p>
   </div>
 </section>`;
 
@@ -167,7 +178,7 @@ const demos = {
 const gallery = `<section id="interactive" class="block shell" aria-labelledby="interactive-title">
   <div class="section-heading">
     <h3 id="interactive-title">${t('Customize a demo', '調整範例')}</h3>
-    <p>${t('Try the options in the silent preview. With ', '先在無聲預覽中試調。')}<a href="#start">${t('SameButWow set up','安裝好 SameButWow')}</a>${t(', paste a prompt into Codex to start a new video. A fresh run can look different from the preview.', '後，把提示詞貼給 Codex 就能開始新影片；全新製作的畫面可能會與預覽不同。')}</p>
+    <p>${t('Try the options in the silent preview. With ', '先在無聲預覽中試調。')}<a href="#start">${t('SameButWow set up','安裝好 SameButWow')}</a>${t(', paste a prompt into your AI agent (Codex or Claude Code) to start a new video. A fresh run can look different from the preview.', ' 後，把提示詞貼給 AI 助理（Codex 或 Claude Code）就能開始新影片；全新製作的畫面可能會與預覽不同。')}</p>
   </div>
   <div class="tabs">${Object.entries(demos).map(([key,d])=>`<button data-demo="${key}">${d.name}</button>`).join('')}</div>
   <div id="moon-preview" class="moon-preview-nav" aria-labelledby="moon-preview-title" tabindex="-1">
@@ -176,7 +187,7 @@ const gallery = `<section id="interactive" class="block shell" aria-labelledby="
       <p id="moon-preview-format"></p>
     </div>
     <div class="moon-preview-actions">
-      <button class="watch secondary" data-watch-moment>${play} ${t('Play the square original from here','從這裡播放方形原片')}</button>
+      <button class="watch secondary" data-watch-moment>${play} ${t('Play the square original from here','從這裡播放方形原版')}</button>
       <a href="#moon">${t('Back to square and vertical frames','回到方形與直式對照')} ↑</a>
     </div>
   </div>
@@ -194,7 +205,7 @@ const gallery = `<section id="interactive" class="block shell" aria-labelledby="
     </div>
     <div class="tools editor-prompts">
       <div id="moon-sequence">
-        <p>${t('Send both prompts in order in the same Codex chat to start a project and revise it.', '在同一個 Codex 對話依序貼上兩段提示詞，先建立專案，再做改版。')}</p>
+        <p>${t('Send both prompts in order in the same agent chat to start a project and revise it.', '在同一個 AI 助理對話依序貼上兩段提示詞，先建立專案，再做改版。')}</p>
         <details><summary>${t('1 · Starts a new project','1 · 開新專案')}</summary>
           ${promptBox('starter',t('1 · New project','1 · 開新專案'),firstMoon)}
         </details>
@@ -225,7 +236,7 @@ const blenderExample = `<section class="block shell" id="blender" aria-labelledb
         blenderPrompt,
         t('Copy Codex prompt','複製 Codex 提示詞')
       )}
-      <p class="fine">${t('Codex built this video from the Traditional Chinese prompt and rendered it locally in Blender. A fresh run can look different from this clip. Prerequisites: SameButWow, Blender and Python 3.', 'Codex 依這段繁中提示詞建立 3D 場景並用 Blender 在本機輸出；全新製作的畫面可能與範例不同。需求環境：SameButWow、Blender 與 Python 3。')}</p>
+      <p class="fine">${t('Codex built this video from the Traditional Chinese version of this prompt and rendered it locally in Blender. A fresh run can look different from this clip. Prerequisites: SameButWow, Blender and Python 3.', 'Codex 依這段繁中提示詞建立 3D 場景並用 Blender 在本機輸出；全新製作的畫面可能與範例不同。需先安裝：SameButWow、Blender 與 Python 3。')}</p>
       <p class="handoff"><a href="${repo}/tree/main/examples/mug">${t('Open the separate Solstice sample project (Blender Eevee)','查看獨立的 Solstice 範例專案（Blender Eevee）')} ↗</a></p>
     </div>
   </div>
@@ -241,14 +252,14 @@ const example = `<section id="demo" class="block shell" aria-labelledby="demo-ti
     <figure><video muted playsinline preload="none" poster="media/focus-short.jpg" src="media/focus-short.mp4" aria-label="${t('Revised ad','直式新版')}"></video><figcaption>${t('Revision','新版')} · 9:16</figcaption></figure>
     <div class="pair-tools">
       <button class="primary" id="pair"></button>
-      <input type="range" min="0" max="8" step=".01" value="0" id="both-seek" aria-label="${t('Compare both timelines','兩支影片共用時間軸')}">
+      <input type="range" min="0" max="8" step=".1" value="0" id="both-seek" aria-label="${t('Compare both timelines','兩支影片共用時間軸')}">
       <span id="both-clock">0:00 / 0:08</span>
     </div>
     <div class="ad-prompts">
       <p class="prompt-steps">${t('Paste prompt 1 to start a project, then prompt 2 in the same chat to revise it. Fresh runs can look different from these clips.', '在同一個對話中，先貼第 1 段開新專案，再貼第 2 段改版；全新製作的畫面可能與範例不同。')}</p>
       ${promptBox('first-ad',t('1 · Starts a new project','1 · 開新專案'),firstAd,t('Copy the Focus new project prompt','複製 Focus 新專案提示詞'))}
       ${promptBox('revise-ad',t('2 · Revises the existing project','2 · 改版現有專案'),reviseAd,t('Copy the Focus revision prompt','複製 Focus 改版提示詞'))}
-      <p class="handoff">${t('To reproduce this exact clip: ', '想重現這支原片：')}<a href="${repo}/tree/main/examples/focus">${t('open the bundled Focus project','開啟內建的 Focus 範例專案')} ↗</a></p>
+      <p class="handoff">${t('To reproduce this exact clip: ', '想重現這支原片：')}<a href="${repo}/tree/main/examples/focus">${t('open the bundled Focus project','開啟內建的 Focus 範例專案')}&nbsp;↗</a></p>
     </div>
   </div>
 </section>`;
@@ -262,7 +273,7 @@ const savings = `<section id="savings" class="block shell savings" aria-labelled
 
 const chapters = [
   ['top', t('Opening','開場')],
-  ['launch', t('Film','短片')],
+  ['launch', t('Overview','介紹')],
   ['demo', t('Compare','對照')],
   ['demos', t('Demos','範例')],
   ['savings', t('Savings','試算')],
@@ -274,14 +285,14 @@ document.body.innerHTML = `
   <header id="top" class="shell" tabindex="-1">
     ${brand}
     <nav id="site-nav" aria-label="${t('Main navigation','主導覽')}">
-      <a href="#launch">${t('30-second overview','30 秒介紹')}</a>
-      <a href="#demo">${t('Before & after','前後對照')}</a>
-      <a href="#demos">${t('Demos','更多範例')}</a>
-      <a href="#savings">${t('Savings','費用試算')}</a>
+      <a href="#launch">${t('Overview','介紹')}</a>
+      <a href="#demo">${t('Compare','對照')}</a>
+      <a href="#demos">${t('Demos','範例')}</a>
+      <a href="#savings">${t('Savings','試算')}</a>
       <a class="mobile-start" href="#start">${install}</a>
     </nav>
     <div class="right">
-      <a id="language" hreflang="${t('zh-Hant','en')}" lang="${t('zh-Hant','en')}" href="${zh?'./':'?lang=zh'}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12H22"/></svg>${t('繁中','EN')}</a>
+      <a id="language" data-language="header" hreflang="${t('zh-Hant','en')}" lang="${t('zh-Hant','en')}" href="${languageLink}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12H22"/></svg>${t('繁中','EN')}</a>
       <a class="nav-button" href="#start">${t('Get started','開始使用')} ↓</a>
       <button id="menu" aria-controls="site-nav" aria-expanded="false" aria-label="${t('Navigation','導覽')}">☰</button>
     </div>
@@ -309,7 +320,7 @@ document.body.innerHTML = `
     <div class="chapter">${example}</div>
     <section class="chapter demos-chapter" id="demos" aria-labelledby="demos-title" tabindex="-1">
       <div class="chapter-heading shell">
-        <h2 id="demos-title">${t('Explore what you can make','探索可以做什麼')}</h2>
+        <h2 id="demos-title">${t('Explore what you can make','看看還能做什麼')}</h2>
         <nav class="demo-links" aria-label="${t('Browse examples','瀏覽範例')}">
           <a href="#moon">${t('Compare Moon layouts','比較月相版型')}</a>
           <a href="#interactive">${t('Customize a demo','調整範例')}</a>
@@ -324,57 +335,75 @@ document.body.innerHTML = `
       ${savings}
       <section class="paths block shell" id="start" aria-labelledby="start-title" tabindex="-1">
         <h2 id="start-title">${t('Choose how to start.', '選擇適合你的開始方式。')}</h2>
-        <p class="paths-bridge">${t('Have your own footage? Render it locally for free. Starting with an idea? Plan it with Director Free or generate media with Studio Pro on Agensi.', '已有素材？用開源版在本機免費輸出。只有構想？在 Agensi 用 Director Free 規劃分鏡，或用 Studio Pro 生成素材。')}</p>
+        <p class="paths-bridge">${t('Have a project or assets already? Render locally for free. Starting with an idea? Plan it with <a href="#director-free">Director Free</a> or generate media with <a href="#studio-pro">Studio Pro</a>. Both run on Agensi, a marketplace of skills for AI agents.', '已有專案或素材？用開源版在本機免費輸出。只有構想？用 <a href="#director-free">Director Free</a> 規劃分鏡，或用 <a href="#studio-pro">Studio Pro</a> 生成素材；兩者都在 AI 助理技能市集 Agensi 上使用。')}</p>
         <div class="start-cards">
           <article><p class="kicker">${t('Open source · Free','開源免費 · 本機輸出')}</p>
             <h3>SameButWow</h3>
+            <p class="audience">${t('For people comfortable with a terminal','適合會用終端機的人')}</p>
             <p>${t('Local MP4 renderer (0 generation API calls). Needs Node.js 20+, Git, FFmpeg and Chrome. Open your project in Codex or Claude Code and paste the <a href="#demo">first Focus prompt</a> to render your first video.', '本機 MP4 渲染工具（0 次生成 API 呼叫）。需安裝 Node.js 20+、Git、FFmpeg 和 Chrome。用 Codex 或 Claude Code 開啟專案資料夾，貼上 <a href="#demo">Focus 的第一段提示詞</a>即可開始。')}</p>
             <a class="secondary" href="${setup}">${t('Install SameButWow','安裝 SameButWow')} ↗</a></article>
-          <article><p class="kicker">${t('Free · Plan a storyboard','免費 · 規劃分鏡')}</p>
+          <article id="director-free"><p class="kicker">${t('Free · Plan a storyboard','免費 · 規劃分鏡')}</p>
             <h3>Director Free</h3>
-            <p>${t('No local setup. Turn a video brief into a timed storyboard with captions and shot prompts in your browser on Agensi (or your AI agent) before paying to generate footage.', '免裝本機環境。在 Agensi 網頁或你的 AI 助理內，先把構想整理成含秒數、字幕與鏡頭提示詞的分鏡計畫，再決定是否花錢生素材。')}</p>
-            <a class="secondary" href="https://agensi.io/skills/samebutwow-director">${t('Plan with Director Free','用 Director Free 規劃')} ↗</a></article>
-          <article class="featured-tier"><p class="kicker">${t('$11.99 launch · $14.99 list','首發 $11.99 · 原價 $14.99')}</p>
+            <p class="audience">${t('No install · Runs in your browser','免安裝 · 在瀏覽器使用')}</p>
+            <p>${t('Turn a video brief into a timed storyboard with captions and shot prompts in your browser on Agensi (or your AI agent) before paying to generate footage.', '在 Agensi 網頁或你的 AI 助理內，先把構想整理成含秒數、字幕與鏡頭提示詞的分鏡計畫，再決定是否花錢生素材。')}</p>
+            <a class="secondary" href="https://www.agensi.io/skills/samebutwow-director">${t('Plan with Director Free','用 Director Free 規劃')} ↗</a></article>
+          <article class="featured-tier" id="studio-pro"><p class="kicker"><span>${t('US$11.99 launch','首發 US$11.99')}</span><span>${t('US$14.99 list','原價 US$14.99')}</span></p>
             <h3>Studio Pro</h3>
-            <p>${t('Review the estimate and still before ordering video. Generate a clip, voiceover and music on Agensi without local setup. Tool fees are extra. Assemble the final MP4 in your editor.', '免裝本機環境。先看估價和靜態圖，再決定是否在 Agensi 生成影片、旁白與配樂。工具費另計，最後用剪輯軟體組裝成 MP4。')}</p>
+            <p class="audience">${t('No install · One-time purchase','免安裝 · 一次買斷')}</p>
+            <p>${t('Review the cost estimate and a still image before ordering video. Generate a clip, voiceover and music on Agensi. Tool fees are extra. Assemble the final MP4 in your video editor.', '先看估價和靜態圖，再決定是否在 Agensi 生成影片、旁白與配樂。工具費另計，最後用剪輯軟體組裝成 MP4。')}</p>
             <a class="pro-demo-jump" href="#studio-pro-demo">${play} ${t('Watch the 18-second demo', '看 18 秒實測短片')} ↓</a>
-            <a class="primary" href="https://www.agensi.io/skills/samebutwow-studio-pro">${t('Get Studio Pro','取得 Studio Pro')} ↗</a></article>
+            <a class="primary" href="https://www.agensi.io/skills/samebutwow-studio-pro">${t('Get Studio Pro','購買 Studio Pro')} ↗</a></article>
+          ${cloudBeta ? renderCloudJumpNote(cloudLanguage) : ''}
         </div>
         <div class="pro-showcase" id="studio-pro-demo">
           <div class="pro-showcase-player">
             <video id="studio-pro-video" controls playsinline preload="none"
               poster="media/studio-pro-${launchLanguage}.jpg" src="media/studio-pro-${launchLanguage}.mp4"
-              aria-label="${t('Studio Pro 18-second 3-Gate workflow demo','Studio Pro 18 秒三道閘門實測短片')}"></video>
+              aria-label="${t('Studio Pro 18-second 3-Gate workflow demo','Studio Pro 18 秒三道閘門實測短片')}">
+              <track kind="captions" srclang="en" label="English" src="media/studio-pro-en.vtt" ${zh?'':'default'}>
+              <track kind="subtitles" srclang="zh-Hant" label="繁體中文" src="media/studio-pro-zh.vtt" ${zh?'default':''}>
+            </video>
             <div class="pro-showcase-bar">
-              <span>${t('18 sec · Edited example with voiceover and music · $0.83 in tool fees', '18 秒剪輯示範 · 含旁白與配樂 · 本次工具費 $0.83')}</span>
+              <span>${t('18 sec · Edited example with voiceover and music · US$0.83 in tool fees', '18 秒剪輯示範 · 含旁白與配樂 · 本次工具費 US$0.83')}</span>
               <div class="pro-demo-languages" aria-label="${t('Demo language','短片語言')}">
-                ${zh ? '<a href="./#studio-pro-demo" lang="en">English</a>' : '<span lang="en" aria-current="true">English</span>'}
-                ${zh ? '<span lang="zh-Hant" aria-current="true">繁體中文</span>' : '<a href="?lang=zh#studio-pro-demo" lang="zh-Hant">繁體中文</a>'}
+                ${zh ? `<a href="${languageLink}#studio-pro-demo" lang="en" data-language="demo">English</a>` : '<span lang="en" aria-current="true">English</span>'}
+                ${zh ? '<span lang="zh-Hant" aria-current="true">繁體中文</span>' : `<a href="${languageLink}#studio-pro-demo" lang="zh-Hant" data-language="demo">繁體中文</a>`}
               </div>
             </div>
           </div>
           <div class="pro-showcase-copy">
             <p class="kicker">${t('Studio Pro walkthrough', 'Studio Pro 流程示範')}</p>
-            <h3>${t('See what $11.99 unlocks before you buy.', '買之前，先看 18 秒剪輯示範。')}</h3>
+            <h3>${t('See what US$11.99 unlocks before you buy.', '買之前，先看 18 秒剪輯示範。')}</h3>
             <dl class="pro-gates">
               <div><dt>${t('Review timing and estimated costs', '確認秒數與預估費用')}</dt><dd>01</dd></div>
               <div><dt>${t('Review the still before ordering video', '先審圖，再決定是否生成影片')}</dt><dd>02</dd></div>
               <div><dt>${t('Edit the clip, voiceover and music together', '組合影片、旁白和配樂')}</dt><dd>03</dd></div>
             </dl>
-            <p class="fine">${t('Studio Pro is a one-time $11.99 purchase ($14.99 list). Agensi charges separately for tool use. These four files cost about $0.83 in total. The image and clip were generated separately, so details vary. Add captions and export the final MP4 in your editor.', 'Studio Pro 首發價 $11.99，一次買斷（原價 $14.99）。Agensi 工具費另計，本次四個素材共約 $0.83。圖片與影片分開生成，產品細節會有差異。最後請在剪輯軟體加上字幕並輸出 MP4。')}</p>
+            <p class="fine">${t('Studio Pro is a one-time US$11.99 purchase (US$14.99 list). Agensi charges separately for tool use. These four files cost about US$0.83 in total. The image and clip were generated separately, so details vary. Add captions and export the final MP4 in your video editor.', 'Studio Pro 首發價 US$11.99，一次買斷（原價 US$14.99）。Agensi 工具費另計，本次四個素材共約 US$0.83。圖片與影片分開生成，產品細節會有差異。最後請在剪輯軟體加上字幕並輸出 MP4。')}</p>
             <div class="pro-showcase-actions">
-              <a class="primary" href="https://www.agensi.io/skills/samebutwow-studio-pro">${t('Get Studio Pro — $11.99 launch','取得 Studio Pro — 首發 $11.99')} ↗</a>
-              <a class="pro-free-link" href="https://agensi.io/skills/samebutwow-director">${t('Or try Director Free first (storyboard only)','或先試 Director Free（僅規劃分鏡）')} ↗</a>
+              <a class="primary" href="https://www.agensi.io/skills/samebutwow-studio-pro">${t('Get Studio Pro — US$11.99 launch','購買 Studio Pro — 首發 US$11.99')} ↗</a>
+              <a class="pro-free-link" href="https://www.agensi.io/skills/samebutwow-director">${t('Or try Director Free first (storyboard only)','或先試 Director Free（僅規劃分鏡）')}&nbsp;↗</a>
             </div>
           </div>
         </div>
+        ${cloudBeta ? renderCloudWaitlist(cloudLanguage) : ''}
       </section>
     </div>
   </main>
   <nav id="chapter-nav" class="chapter-nav" aria-label="${t('Page chapters','頁面章節')}">
-    ${chapters.map(([id,label])=>`<a href="#${id}"><span class="chapter-track" aria-hidden="true"></span>${label}</a>`).join('')}
+    ${chapters.map(([id,label])=>`<a href="#${id}"><span class="chapter-track" aria-hidden="true"></span><span class="chapter-label">${label}</span></a>`).join('')}
   </nav>
-  <footer class="shell">${brand}<a href="${repo}">GitHub ↗</a></footer>
+  <footer class="shell">
+    ${brand}
+    <p class="colophon" id="about">${t(
+      `SameButWow is made by <a href="https://github.com/lalakiwe">lalakiwe</a> and is open source under the <a href="${repo}/blob/main/LICENSE">Apache-2.0 license</a>. Contact: <a href="mailto:lalakiwe@gmail.com">lalakiwe@gmail.com</a> or <a href="https://www.linkedin.com/in/vince-lee-ab84338a">LinkedIn</a>. For bugs and requests, <a href="${repo}/issues">open an issue on GitHub</a>.`,
+      `SameButWow 由 <a href="https://github.com/lalakiwe">lalakiwe</a> 開發，以 <a href="${repo}/blob/main/LICENSE">Apache-2.0 授權</a>開源。聯絡方式：<a href="mailto:lalakiwe@gmail.com">lalakiwe@gmail.com</a> 或 <a href="https://www.linkedin.com/in/vince-lee-ab84338a">LinkedIn</a>。回報問題或提出需求，請到 <a href="${repo}/issues">GitHub 開 issue</a>。`
+    )}</p>
+    <div class="footer-links">
+      <a hreflang="${t('zh-Hant','en')}" lang="${t('zh-Hant','en')}" href="${languageLink}" data-language="footer">${t('繁體中文','English')}</a>
+      <a href="${repo}">GitHub&nbsp;↗</a>
+    </div>
+  </footer>
   <dialog aria-label="${demos.moon.name}"><button id="close">${t('Close','關閉')} ×</button><video playsinline controls preload="none" poster="demos/moon/poster.jpg" src="demos/moon/final.mp4" aria-label="${demos.moon.name}">
     <track kind="subtitles" srclang="zh-Hant" label="繁體中文" src="demos/moon/zh.vtt" ${zh?'default':''}>
     <track kind="captions" srclang="en" label="English" src="demos/moon/en.vtt">
@@ -404,15 +433,26 @@ document.addEventListener('keydown',e=>{
     $('#menu').focus();
   }
 });
-$('#menu').onclick = () => $('#menu').setAttribute('aria-expanded', String(siteNav.classList.toggle('open')));
+$('#menu').onclick = () => {
+  const open = siteNav.classList.toggle('open');
+  $('#menu').setAttribute('aria-expanded', String(open));
+  // The links come before the button in the page, so Tab would leave the menu.
+  if (open) siteNav.querySelector('a').focus();
+};
+document.addEventListener('pointerdown', event => {
+  if (siteNav.classList.contains('open') && !event.target.closest('#site-nav, #menu')) $('#menu').click();
+});
 siteNav.onclick = () => { siteNav.classList.remove('open'); $('#menu').setAttribute('aria-expanded','false'); };
 function updateEstimate() {
   const count = $('#variants').valueAsNumber, rate = $('#rate');
   $('#count').textContent = count;
   const valid = rate.validity.valid && Number.isFinite(rate.valueAsNumber);
-  $('#estimate').value = valid ? 'US$' + (count * rate.valueAsNumber).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
+  const money = value => value.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  rate.setAttribute('aria-invalid', String(!valid));
+  $('#math').classList.toggle('invalid', !valid);
+  $('#estimate').value = valid ? 'US$' + money(count * rate.valueAsNumber) : '—';
   $('#estimate').classList.toggle('large-number', $('#estimate').value.length>9);
-  $('#math').textContent = valid ? t(`Example · ${count} × US$${rate.valueAsNumber.toFixed(2)} = ${$('#estimate').value} in generation fees avoided.`, `試算範例 · ${count} 次 × US$${rate.valueAsNumber.toFixed(2)}，省下 ${$('#estimate').value} 生成費。`) : t('Enter US$0–100,000, up to two decimals.', '請輸入 0 到 100,000 美元，最多兩位小數。');
+  $('#math').textContent = valid ? t(`Example · ${count} × US$${money(rate.valueAsNumber)} = ${$('#estimate').value} in generation fees avoided.`, `試算範例 · ${count} 次 × US$${money(rate.valueAsNumber)}，省下 ${$('#estimate').value} 生成費。`) : t('Enter US$0–100,000, up to two decimals.', '請輸入 0 到 100,000 美元，最多兩位小數。');
 }
 $('#variants').oninput = $('#rate').oninput = updateEstimate;
 updateEstimate();
@@ -507,7 +547,7 @@ let active, playing = false, ready = false;
 const group = (name,key,choices) => `<fieldset><legend>${name}</legend>${choices.map(([value,label])=>`<button data-setting="${key}" value="${value}">${label}</button>`).join('')}</fieldset>`;
 function syncControls() {
   const d = demos[active];
-  const look = styles[d.style];
+  const look = t(styles[d.style]?.toLowerCase(), styles[d.style]);
   if (active === 'moon') {
     $('#moon-preview-format').textContent = t(
       `${d.aspect} · Silent browser preview`,
@@ -540,7 +580,8 @@ function markChoices() {
   const d = demos[active];
   for(const btn of document.querySelectorAll('[data-setting]')) {
     const key = btn.dataset.setting;
-    const beat = [0,12.033,23.667,35.9,50.8].filter(v=> v <= d.start).length-1;
+    // A scene can report a position a hair below zero.
+    const beat = Math.max(0, [0,12.033,23.667,35.9,50.8].filter(v=> v <= d.start).length-1);
     btn.setAttribute('aria-pressed',String(key==='time'? Number(btn.value) === beats[beat][0] : btn.value === d[key]));
   }
 }
@@ -597,6 +638,8 @@ const standaloneVideos = [launchVideo, $('#blender-codex'), studioProVideo];
 const proDemoJump = $('.pro-demo-jump');
 proDemoJump.addEventListener('click', event => {
   if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    // A jump link should not make the page speak. The captions carry the voiceover until the visitor unmutes.
+    studioProVideo.muted = true;
     studioProVideo.play().catch(() => {});
   }
 });
@@ -648,6 +691,11 @@ $('#choices').onclick = e => {
 $('#play').onclick = () => {
   stopMovies();
   playing = !playing;
+  // Play at the end starts over, as the paired players do.
+  if (playing && demos[active].start >= Number(seek.max) - .05) {
+    demos[active].start = 0;
+    if(ready) send({time:0});
+  }
   if(ready) send({play:playing});
   showTime();
 };
@@ -754,12 +802,17 @@ bothSeek.oninput = () => {
 };
 new IntersectionObserver(([entry])=>{if (!entry.isIntersecting && paired) pausePair();}).observe($('.cuts'));
 
-// Keep the scene, playhead, calculator and viewport when changing languages.
+if (cloudBeta) initCloudWaitlist(cloudLanguage);
+
+// Keep the scene, playhead, calculator, waitlist draft and viewport when changing languages.
 let saved;
 try {
   const key = 'switch:'+location.href;
   saved = JSON.parse(sessionStorage.getItem(key));
-  sessionStorage.removeItem(key);
+} catch {}
+try {
+  // The saved state can hold a waitlist email, so none is kept, even one saved for a URL that never loaded.
+  for (const name of Object.keys(sessionStorage)) if (name.startsWith('switch:')) sessionStorage.removeItem(name);
 } catch {}
 if(saved) {
   for (const key of Object.keys(demos)) {
@@ -775,16 +828,25 @@ if(saved) {
   const savedFrame = Number(saved.phase);
   moonFrameInput.value = Number.isInteger(savedFrame) && moonFrames[savedFrame] ? savedFrame : defaultMoonFrame;
   updateMoonFrame();
-  requestAnimationFrame(()=>scrollTo({top:saved.y,behavior:'instant'}));
+  setCloudWaitlistDraft(saved.cloud);
+  requestAnimationFrame(()=>{
+    // The two languages differ in height, so return to the link that was used, at the height it had on screen.
+    const used = ['header','film','demo','footer'].includes(saved.anchor?.id) && document.querySelector(`[data-language="${saved.anchor.id}"]`);
+    const top = used && Number.isFinite(saved.anchor.top) ? scrollY + used.getBoundingClientRect().top - saved.anchor.top : saved.y;
+    scrollTo({top,behavior:'instant'});
+  });
 }
-$('#language').onclick=e=>{
+const switchLanguage = e => {
   if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
-  const link = e.currentTarget.href + location.hash;
-  const state = {demos,active,count:$('#variants').value,rate:$('#rate').value,phase:moonFrameInput.value,reveal:$('#reveal').value,y:scrollY};
+  // No hash: the browser would scroll to it after the reload and undo the restored position.
+  const link = e.currentTarget.href.split('#')[0];
+  const anchor = {id: e.currentTarget.dataset.language, top: e.currentTarget.getBoundingClientRect().top};
+  const state = {anchor,demos,active,count:$('#variants').value,rate:$('#rate').value,phase:moonFrameInput.value,reveal:$('#reveal').value,cloud:getCloudWaitlistDraft(),y:scrollY};
   try {sessionStorage.setItem('switch:'+link, JSON.stringify(state));} catch {}
   location.assign(link);
 };
+for (const link of document.querySelectorAll('[data-language]')) link.addEventListener('click', switchLanguage);
 
 const chapterLinks = [...chapterNav.querySelectorAll('a')];
 const chapterSections = chapters.map(([id]) => document.getElementById(id));
@@ -815,6 +877,23 @@ function queueChapterProgress() {
   if (!chapterFrame) chapterFrame = requestAnimationFrame(updateChapterProgress);
 }
 
+// The bar would cover the last lines on screen, and a jump lands with its content there.
+// So it steps aside while the visitor moves down the page and returns when they move up.
+let lastScrollY = window.scrollY, turnScrollY = lastScrollY, scrollDirection = 0;
+function tuckChapterNav() {
+  const y = Math.max(0, window.scrollY);
+  const direction = Math.sign(y - lastScrollY);
+  if (direction && direction !== scrollDirection) {
+    scrollDirection = direction;
+    turnScrollY = lastScrollY;
+  }
+  lastScrollY = y;
+  const nearEnd = y + window.innerHeight >= document.documentElement.scrollHeight - 80;
+  if (y < 80 || nearEnd || (scrollDirection < 0 && turnScrollY - y >= 16)) chapterNav.classList.remove('tucked');
+  else if (scrollDirection > 0 && y - turnScrollY >= 24) chapterNav.classList.add('tucked');
+}
+window.addEventListener('scroll', tuckChapterNav, {passive: true});
+
 window.addEventListener('scroll', queueChapterProgress, {passive: true});
 window.addEventListener('resize', queueChapterProgress);
 new ResizeObserver(queueChapterProgress).observe(document.body);
@@ -822,5 +901,7 @@ chapterNav.addEventListener('click', event => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   const link = event.target.closest('a');
   if (link && link !== filmChapterLink) pauseStandaloneVideos();
+  // A click moves focus to the chapter in every browser, so a tucked bar is not held open by a focused link.
+  if (link && event.detail) document.getElementById(link.hash.slice(1))?.focus({preventScroll: true});
 });
 queueChapterProgress();
