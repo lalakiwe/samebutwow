@@ -694,9 +694,10 @@ $('#play').onclick = () => {
   // Play at the end starts over, as the paired players do.
   if (playing && demos[active].start >= Number(seek.max) - .05) {
     demos[active].start = 0;
-    if(ready) send({time:0});
+    if (ready) send({time:0, play:true});
+  } else if (ready) {
+    send({play:playing});
   }
-  if(ready) send({play:playing});
   showTime();
 };
 seek.oninput = () => {
