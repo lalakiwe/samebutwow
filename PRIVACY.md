@@ -19,14 +19,14 @@ The table below lists every external network interaction implemented in this rep
 
 | Command / Feature | External Service / Destination | Data Sent | Opt-Out / Local Alternative |
 |---|---|---|---|
-| `render`, `tts`, `style-gallery --render`, `blender init` (default voice) | `edge-tts` (Microsoft online speech service, unofficial endpoint) | Narration text, voice ID, and speaking rate | Pass `--offline`, `--voice <piper-model>`, or `--no-tts` |
+| `render`, `tts`, `narrate`, `style-gallery --render`, `blender init` (default voice) | `edge-tts` (Microsoft online speech service, unofficial endpoint) | Narration text, voice ID, and speaking rate | Pass `--offline`, `--voice <piper-model>`, or `--no-tts` |
 | `render` with `"googleFonts"` in `video.json` | Google Fonts (`fonts.googleapis.com` / `fonts.gstatic.com`) | Standard HTTPS font stylesheet and font-file requests from headless Chrome | Pass `--offline` or place `.woff2`/`.ttf` files in `~/.samebutwow-cache/fonts` |
 | `samebutwow capture <url>` | Requested `<url>` | Standard HTTPS request from headless Chrome (viewport `1440×900`, `deviceScaleFactor: 2`) | Only pass URLs you intend to load |
 | `samebutwow record <url>` | Requested `<url>` | Standard HTTPS request plus any configured `steps` (`click`, `fill`, `scroll`) | Only pass URLs and steps you intend to run |
 | `scripts/analyze_ref_video.py <url>` | Requested `<url>` via `yt-dlp` | Standard media/caption download request for the source URL | Pass a local video file path instead of a URL |
 | `samebutwow voices install <name>`, `scripts/setup.sh` | Hugging Face (`piper.download_voices`) | Model download request (~110 MB) | Place `<name>.onnx` and `<name>.onnx.json` in `~/.samebutwow-cache/piper` manually |
-| `scripts/setup.sh`, `npm install` | Homebrew (`brew.sh`), PyPI (`pip`), npm, Playwright browser/FFmpeg CDN | Package and binary installation requests | Install dependencies manually or offline |
-| Website Cloud Beta waitlist (`website/public/cloud-waitlist.js`) | Google Sheets Apps Script Web App (`script.google.com`) | Optional waitlist form fields (`email`, `use_case`, optional `billing_pref`, `lang`, `source`, `trial_exports_offered`); `GET` fetches aggregate count only | Separate from the local CLI; only sent when you submit or view the hosted website |
+| `scripts/setup.sh`, `npm install` | Homebrew (`brew.sh`), Linux `apt-get`, PyPI (`pip`), npm, Playwright browser/FFmpeg CDN | Package and binary installation requests | Install dependencies manually or offline |
+| Website Cloud Beta waitlist (`website/public/cloud-waitlist.js`) | Google Sheets Apps Script Web App (`script.google.com`) | Optional waitlist form fields (`email`, `use_case`, optional `use_case_other`, optional `billing_pref`, `lang`, `source`, `trial_exports_offered`); `GET` fetches aggregate count only | Separate from the local CLI; only sent when you submit or view the hosted website |
 
 > **AI agent hosts**: If you invoke SameButWow through an external AI agent platform (Claude Code, Codex, Cursor, Gemini/Antigravity, Agensi), that platform handles your prompts, attached files, and any hosted media-generation tools under its own privacy policy.
 
