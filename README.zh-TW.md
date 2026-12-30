@@ -76,7 +76,16 @@
 
 **從舊套件 v1.1.0 移轉？** SameButWow 從 v1.0.0 重新編號。 請先更新 Git 遠端網址，執行 `npm ci` 並重新安裝 Agent 技能。舊腳本請改用 `node bin/samebutwow.mjs` 和 `SAMEBUTWOW_` 環境變數前綴。自訂動畫請把繪圖物件指定給 `SAMEBUTWOW_SCENE`。以下指令適用於新版原始碼。[完整升級說明](CHANGELOG.md#samebutwow-migration)
 
-### macOS 與 Linux
+### 一鍵安裝（推薦）
+
+只要有 Node.js 20 以上版本，就能自動偵測已安裝的 Agent（`claude`、`codex`、`cursor`、`windsurf`、`gemini`），先預覽安裝路徑、複製技能與 CLI，最後執行 `doctor` 檢查環境（支援 macOS、Linux、Windows；不會靜默覆蓋，更新請加 `--force`）：
+
+```bash
+npx --yes github:lalakiwe/samebutwow setup --dry-run
+npx --yes github:lalakiwe/samebutwow setup
+```
+
+### 手動 clone 安裝（macOS 與 Linux）
 
 先安裝 Git、Node.js 20 以上版本（含 npm）、FFmpeg（含 ffprobe 與 libx264）和 Google Chrome。這個範例不需要 API 金鑰、語音服務或自備素材。
 

@@ -18,6 +18,7 @@ import { exportRemotionProject, exportHyperFramesManifest } from "../engine/back
 import { assembleSemanticLayers, prepareLayersProject, renderParallaxProject } from "../engine/layers.mjs";
 import { initBlenderProject, renderBlenderProject } from "../engine/blender.mjs";
 import { collectDoctorChecks, doctorExitCode, formatDoctorReport } from "../engine/doctor.mjs";
+import { applySetupPlan, formatSetupReport, planSetup } from "../engine/setup.mjs";
 import { narrateMode1a, writeMode1aSubtitles } from "../engine/mode1a.mjs";
 import { PIPER_DEFAULT_VOICES, findPiperBinary, installPiperVoice, listPiperVoices, narrateToFile, piperVoiceDir } from "../engine/tts.mjs";
 
@@ -51,6 +52,7 @@ Usage:
   samebutwow master <audio-or-video> [--out <file>]
   samebutwow blender render <dir> [--draft|--final] [--eevee] [--stills <sec,sec,...>] [--samples <n>] [--scale <10-100>] [--no-captions] [--export-glb] [--timeout <seconds>]
   samebutwow check <video.mp4> [--lufs] [--strict-lufs] [--silent-ok] [--json] [--contact-sheet <out.jpg>] [--triplets <out.jpg>] [--ai-people] [--ai-disclosed] [--beats <beats.json>] [--cuts <t1,t2,...>]
+  samebutwow setup [--agents auto|all|claude,codex,cursor,windsurf,gemini] [--link] [--dry-run] [--force] [--no-deps] [--home <dir>] [--json]
   samebutwow doctor [--json]
   samebutwow --version
   samebutwow --help
@@ -100,6 +102,37 @@ async function main() {
 
   if (command === "doctor") {
     await runDoctor(rest.includes("--json"));
+    return;
+  }
+
+  if (command === "setup") {
+    const { values } = parseArgs({
+      args: rest,
+      allowPositionals: false,
+      options: {
+        agents: { type: "string", default: "auto" },
+        link: { type: "boolean", default: false },
+        "dry-run": { type: "boolean", default: false },
+        force: { type: "boolean", default: false },
+        "no-deps": { type: "boolean", default: false },
+        home: { type: "string" },
+        json: { type: "boolean", default: false },
+      },
+    });
+    const dryRun = values["dry-run"];
+    const plan = planSetup({
+      agents: values.agents,
+      home: values.home || undefined,
+      link: values.link,
+      force: values.force,
+    });
+    const results = applySetupPlan(plan, { dryRun, installDeps: !values["no-deps"] });
+    const checks = dryRun ? null : await collectDoctorChecks();
+    if (values.json) {
+      console.log(JSON.stringify({ dryRun, mode: plan.mode, results, doctorOk: checks ? doctorExitCode(checks) === 0 : null, checks }, null, 2));
+    } else {
+      console.log(formatSetupReport({ plan, results, dryRun, checks }));
+    }
     return;
   }
 

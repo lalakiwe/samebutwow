@@ -76,7 +76,16 @@ For example, “Read this repo and use the pacing of my attached reel to make a 
 
 **Migrating from the previous package (v1.1.0)?** SameButWow starts at v1.0.0. [Update your CLI, agent installation and custom scenes](CHANGELOG.md#samebutwow-migration) before rendering. The commands below target the current source tree.
 
-### macOS and Linux
+### Quick start (one command)
+
+With Node.js 20+, detect installed agents (`claude`, `codex`, `cursor`, `windsurf`, `gemini`), preview destinations first, install the skill + CLI, and run `doctor` across macOS, Linux, and Windows (no silent overwrites; pass `--force` to update):
+
+```bash
+npx --yes github:lalakiwe/samebutwow setup --dry-run
+npx --yes github:lalakiwe/samebutwow setup
+```
+
+### Manual clone (macOS and Linux)
 
 Install Git, Node.js 20+ with npm, FFmpeg (including ffprobe and libx264) and Google Chrome. This example needs no API key, voice service or source footage.
 
