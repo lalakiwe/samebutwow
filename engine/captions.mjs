@@ -45,6 +45,19 @@ function captionPage(text, { width, height, mode }) {
   </style></head><body>${text ? `<div class="sf-caption"><span>${escapeHtml(text)}</span></div>` : ""}</body></html>`;
 }
 
+async function captureCaptionFrame(page) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    // Wait for the compositor to commit a frame (especially for empty transparent caption pages on macOS Intel).
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    try {
+      return await page.screenshot({ type: "png", omitBackground: true });
+    } catch (err) {
+      if (attempt === 3 || !/Unable to capture screenshot/i.test(String(err?.message))) throw err;
+      await page.waitForTimeout(150 * attempt);
+    }
+  }
+}
+
 /** One transparent full-frame PNG per distinct text ("" gives an empty frame). Returns a Map text -> Buffer. */
 export async function renderCaptionImages(texts, { width, height, mode = "bold", chromePath } = {}) {
   const { chromium } = await loadPlaywright();
@@ -54,7 +67,7 @@ export async function renderCaptionImages(texts, { width, height, mode = "bold",
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
     for (const text of new Set(["", ...texts])) {
       await page.setContent(captionPage(text, { width, height, mode }), { waitUntil: "load" });
-      images.set(text, await page.screenshot({ type: "png", omitBackground: true }));
+      images.set(text, await captureCaptionFrame(page));
     }
   } finally {
     await browser.close();
