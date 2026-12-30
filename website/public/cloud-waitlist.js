@@ -2,7 +2,7 @@
 const CLOUD_WAITLIST_CONFIG = {
   enabled: true,         // true shows the block to every visitor.
   adapter: 'apps-script', // 'json-cors' | 'apps-script' | 'google-forms'
-  endpoint: 'https://script.google.com/macros/s/AKfycbxJcXozX9yCve1_bQRvnoejvLp8k4jN_NrUdoRshJQN8l9jBb1mhtDdf-Myhfwlg_rqzw/exec',
+  endpoint: 'https://script.google.com/macros/s/AKfycbww4T5bW929xft9yeiGh8IclN1aUGZBCVFX8xosKHTCRmKHMTm9-l5d2HpEEH2P7xEJRg/exec',
   fieldMap: {},          // 'google-forms' only, e.g. {email: 'entry.123', use_case: 'entry.456'}
   extraFields: {},       // Sent with every sign-up, e.g. {access_key: '…'} for Web3Forms.
   freeTrialExports: 3,
