@@ -266,12 +266,12 @@ node bin/samebutwow.mjs blender render mug --final --eevee --samples 32 --no-cap
 
 本機渲染預設使用 `edge-tts`，會把旁白文字送到 Microsoft。專案若指定 Google Fonts，也可能下載字型。需要離線渲染時，請 Agent 使用 `samebutwow render --offline`，搭配本機語音或加上 `--no-tts` 製作無聲版。
 
-安裝環境和語音時會下載套件與模型。`capture` 和 `record` 會開啟指定網站。提供參考影片網址時，`yt-dlp` 會下載影片與字幕，改用本機檔案即可省去這一步。[詳細連網說明](docs/advanced.zh-TW.md#network-use)
+安裝環境和語音時會下載套件與模型。`capture` 和 `record` 會開啟指定網站。提供參考影片網址時，`yt-dlp` 會下載影片與字幕，改用本機檔案即可省去這一步。[詳細連網說明](docs/advanced.zh-TW.md#network-use) · [隱私權說明](PRIVACY.md) · [安全政策](SECURITY.md)
 
 [進階安裝、平台需求、CLI 用法與舊版名稱對照](docs/advanced.zh-TW.md) · [SKILL.md](SKILL.md)
 
 ## 專案資源
 
-[版本紀錄](CHANGELOG.md) · [貢獻指南](CONTRIBUTING.md) · [所有示範檔](demo_modes/) · [專案結構與 CLI](docs/advanced.zh-TW.md#專案結構)
+[隱私權說明](PRIVACY.md) · [安全政策](SECURITY.md) · [版本紀錄](CHANGELOG.md) · [貢獻指南](CONTRIBUTING.md) · [所有示範檔](demo_modes/) · [專案結構與 CLI](docs/advanced.zh-TW.md#專案結構)
 
 [SKILL.md](SKILL.md) 會依需求選用[工作流程指南](references/)。例如，改計時器的按鈕文字只需讀取[動態圖文](references/motion-graphics.md)，把照片做成短片只需讀取[照片短片](references/slideshow.md)。
