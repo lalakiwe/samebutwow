@@ -1,0 +1,54 @@
+// Ensures PRIVACY.md and SECURITY.md exist, are linked from both READMEs, and match actual external service usage.
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
+
+test("DT-1: PRIVACY.md and SECURITY.md exist and are linked from README.md and README.zh-TW.md", () => {
+  for (const doc of ["PRIVACY.md", "SECURITY.md"]) {
+    assert.ok(fs.existsSync(path.join(ROOT, doc)), `${doc} should exist at repo root`);
+  }
+  for (const readme of ["README.md", "README.zh-TW.md"]) {
+    const content = read(readme);
+    assert.match(content, /\(PRIVACY\.md\)/, `${readme} should link PRIVACY.md`);
+    assert.match(content, /\(SECURITY\.md\)/, `${readme} should link SECURITY.md`);
+  }
+});
+
+test("DT-2: PRIVACY.md declared external services match actual source code references", () => {
+  const privacy = read("PRIVACY.md");
+  const sectionMatch = privacy.match(/## Declared external services[\s\S]*?(?=\n## )/);
+  assert.ok(sectionMatch, "PRIVACY.md should contain a '## Declared external services' section");
+  const table = sectionMatch[0];
+
+  const expectations = [
+    { file: "engine/tts.mjs", sourcePattern: /edge-tts/, docToken: "edge-tts" },
+    { file: "engine/tts.mjs", sourcePattern: /piper\.download_voices/, docToken: "piper.download_voices" },
+    { file: "engine/assets.mjs", sourcePattern: /fonts\.googleapis\.com/, docToken: "fonts.googleapis.com" },
+    { file: "engine/capture.mjs", sourcePattern: /page\.goto\(url/, docToken: "samebutwow capture <url>" },
+    { file: "engine/record.mjs", sourcePattern: /page\.goto\(url/, docToken: "samebutwow record <url>" },
+    { file: "scripts/analyze_ref_video.py", sourcePattern: /yt-dlp/, docToken: "yt-dlp" },
+    { file: "scripts/setup.sh", sourcePattern: /brew\.sh/, docToken: "brew.sh" },
+    { file: "website/public/cloud-waitlist.js", sourcePattern: /script\.google\.com/, docToken: "script.google.com" },
+  ];
+
+  for (const { file, sourcePattern, docToken } of expectations) {
+    const src = read(file);
+    assert.match(src, sourcePattern, `${file} should still match ${sourcePattern}`);
+    assert.ok(table.includes(docToken), `PRIVACY.md declared-services table must document '${docToken}' (from ${file})`);
+  }
+});
+
+test("DT-3: SECURITY.md documents reporting path, supported versions, and input safety helpers", () => {
+  const security = read("SECURITY.md");
+  assert.match(security, /## Supported versions/i);
+  assert.match(security, /## Reporting a vulnerability/i);
+  assert.match(security, /lalakiwe@gmail\.com/);
+  assert.match(security, /toSafeId\(\)/);
+  assert.match(security, /safeJson\(\)/);
+  assert.match(security, /PRIVACY\.md#declared-external-services/);
+});

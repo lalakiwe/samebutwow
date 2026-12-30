@@ -266,12 +266,12 @@ Attach the [grid](demo_modes/cloud_assets/storyboard_grid.jpg). Review `Shot_01`
 
 Local rendering can still use online services. By default, `edge-tts` sends narration text to Microsoft. Projects that specify Google Fonts can download them during rendering. Ask your agent to use `samebutwow render --offline` to skip both, with a local voice or `--no-tts` for silence.
 
-Setup and voice installation download packages and models. The `capture` and `record` commands visit the requested website. Reference URLs use `yt-dlp` to download video and captions. Use a local reference file to avoid that download. [Full network details](docs/advanced.md#network-use)
+Setup and voice installation download packages and models. The `capture` and `record` commands visit the requested website. Reference URLs use `yt-dlp` to download video and captions. Use a local reference file to avoid that download. [Full network details](docs/advanced.md#network-use) · [Privacy](PRIVACY.md) · [Security](SECURITY.md)
 
 [Advanced setup, platform requirements, CLI recipes and legacy names](docs/advanced.md) · [SKILL.md](SKILL.md)
 
 ## Project resources
 
-[Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [All demo files](demo_modes/) · [Repository structure and CLI](docs/advanced.md#repository-structure)
+[Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [All demo files](demo_modes/) · [Repository structure and CLI](docs/advanced.md#repository-structure)
 
 [SKILL.md](SKILL.md) routes your request to a [workflow guide](references/). A Focus timer copy edit adds only [Motion Graphics](references/motion-graphics.md) to the shared instructions. A photo slideshow adds only [Slideshow](references/slideshow.md).
