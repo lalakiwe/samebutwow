@@ -30,6 +30,9 @@ test("PAGE-E2E: the product page", RENDER, async (t) => {
   // Reduced motion turns off smooth scrolling, so a jump has landed by the time the click returns.
   async function open({ query = "", width = 1440, height = 900, touch = false } = {}) {
     const context = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce", hasTouch: touch, isMobile: touch });
+    // Keep page layout tests independent of the live waitlist count; waitlist-e2e tests the count UI explicitly.
+    await context.route("https://script.google.com/**", (route) => route.abort());
+    await context.route("https://script.googleusercontent.com/**", (route) => route.abort());
     const page = await context.newPage();
     const failures = [];
     page.on("pageerror", (error) => failures.push(error.message));
