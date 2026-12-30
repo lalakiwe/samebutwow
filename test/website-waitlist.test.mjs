@@ -60,6 +60,7 @@ test("CW-1: the shipped configuration is wired to Apps Script and offers three f
   assert.equal(config.adapter, "apps-script");
   assert.match(config.endpoint, /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/);
   assert.equal(config.freeTrialExports, 3);
+  assert.equal(config.minCountToShow, 10);
   assert.equal(config.decisionDate, "2027-01-31");
   assert.equal(config.source, "samebutwow-site#cloud-beta");
 });
@@ -298,6 +299,29 @@ test("CW-12: nothing is sent for a filled honeypot or an unusable configuration"
       assert.equal(await outcome(site.submitCloudWaitlist(SIGN_UP)), "not-configured", JSON.stringify(settings));
     }
     assert.equal(backend.requests.length, 0);
+  } finally {
+    await backend.close();
+  }
+});
+
+test("CW-13: fetchCloudWaitlistCount reads {ok:true, count} only from enabled apps-script and ignores bad replies", async () => {
+  const replies = [
+    (res) => json(res, 200, { ok: true, count: 24 }),
+    (res) => json(res, 200, { ok: false, count: 24 }),
+    (res) => res.writeHead(200, { "Content-Type": "text/html" }).end("<html>doGet missing</html>"),
+    (res) => json(res, 200, { ok: true, count: -3 }),
+    (res) => json(res, 200, { ok: true, count: "12" }),
+    (res) => json(res, 500, { ok: true, count: 12 }),
+  ];
+  const backend = await mockBackend((request, res, count) => replies[count - 1](res));
+  try {
+    const { site, config } = load();
+    Object.assign(config, { enabled: true, adapter: "apps-script", endpoint: backend.url });
+    assert.equal(await site.fetchCloudWaitlistCount(), 24);
+    assert.equal(backend.requests[0].method, "GET");
+    for (let i = 0; i < 5; i++) assert.equal(await site.fetchCloudWaitlistCount(), null);
+    assert.equal(await site.fetchCloudWaitlistCount({ ...config, enabled: false }), null);
+    assert.equal(await site.fetchCloudWaitlistCount({ ...config, adapter: "json-cors" }), null);
   } finally {
     await backend.close();
   }
