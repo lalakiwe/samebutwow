@@ -6,6 +6,7 @@ const CLOUD_WAITLIST_CONFIG = {
   fieldMap: {},          // 'google-forms' only, e.g. {email: 'entry.123', use_case: 'entry.456'}
   extraFields: {},       // Sent with every sign-up, e.g. {access_key: '…'} for Web3Forms.
   freeTrialExports: 3,
+  minCountToShow: 10,    // Hide low cold-start counts (<10) until demand picks up.
   decisionDate: '2027-01-31', // Shown as the date the build decision is promised by. Update it or switch the block off once it passes.
   source: 'samebutwow-site#cloud-beta',
   timeoutMs: 15000,
@@ -71,6 +72,7 @@ function cloudWaitlistCopy(lang, config = CLOUD_WAITLIST_CONFIG) {
     submit: '加入候補名單',
     sending: '送出中…',
     retry: '再試一次',
+    count: count => `已有 ${count.toLocaleString('zh-Hant')} 人加入候補`,
     note: `現在不需付費。我們會在 ${by}前決定，不管做不做都會寄信告訴你。想退出名單，回覆任何一封信，或來信 lalakiwe@gmail.com。`,
     doneTitle: '已加入候補名單。',
     doneText: `謝謝你投下這一票。我們會在 ${by}前決定，不管做不做都會寄信告訴你。若決定開發，邀請會附 ${n} 次免費雲端輸出。`,
@@ -123,6 +125,7 @@ function cloudWaitlistCopy(lang, config = CLOUD_WAITLIST_CONFIG) {
     submit: 'Join the waitlist',
     sending: 'Joining…',
     retry: 'Try again',
+    count: count => `${count.toLocaleString('en-US')} people joined so far`,
     note: `No payment now. We’ll decide by ${by} and email you either way. To leave the list, reply to any of our emails or write to lalakiwe@gmail.com.`,
     doneTitle: 'You’re on the list.',
     doneText: `Thanks for the vote. We’ll decide by ${by} and email you either way. If we build it, your invite includes ${n} free cloud exports.`,
@@ -213,11 +216,32 @@ async function submitCloudWaitlist(payload, config = CLOUD_WAITLIST_CONFIG) {
     try { reply = await response.json(); } catch {}
     const refused = config.adapter === 'apps-script' ? reply?.ok !== true : reply?.ok === false || reply?.success === false;
     if (refused) throw cloudWaitlistError('rejected');
-    return {ok: true};
+    return {ok: true, duplicate: reply?.duplicate === true};
   } catch (error) {
     // An aborted fetch also carries a numeric `code`, so recognise our own errors by name.
     if (error?.name === 'CloudWaitlistError') throw error;
     throw cloudWaitlistError(controller.signal.aborted ? 'timeout' : 'network');
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Reads the aggregate sign-up count (no personal data) from Apps Script doGet().
+// Returns a non-negative integer, or null if unavailable / not yet deployed.
+async function fetchCloudWaitlistCount(config = CLOUD_WAITLIST_CONFIG) {
+  if (!config.enabled || config.adapter !== 'apps-script') return null;
+  const endpoint = cloudWaitlistReady(config);
+  if (!endpoint) return null;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), Math.min(config.timeoutMs || 15000, 8000));
+  try {
+    const response = await fetch(endpoint, {method: 'GET', signal: controller.signal});
+    if (!response.ok) return null;
+    const reply = await response.json();
+    if (reply?.ok !== true || !Number.isInteger(reply.count) || reply.count < 0) return null;
+    return reply.count;
+  } catch {
+    return null;
   } finally {
     clearTimeout(timer);
   }
@@ -289,6 +313,7 @@ function renderCloudWaitlist(lang, config = CLOUD_WAITLIST_CONFIG) {
         <label>${c.honeypot} <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label>
       </div>
       <p class="cloud-alert" role="alert"></p>
+      <p class="cloud-count" id="cloud-waitlist-count" aria-live="polite" hidden></p>
       <button type="submit" class="primary cloud-submit">${c.submit}</button>
       <p class="cloud-note">${c.note}</p>
       <p class="cloud-status" role="status"></p>
@@ -370,8 +395,30 @@ function initCloudWaitlist(lang, config = CLOUD_WAITLIST_CONFIG) {
   const button = form.querySelector('.cloud-submit');
   const alert = form.querySelector('.cloud-alert');
   const status = form.querySelector('.cloud-status');
+  const countNode = document.getElementById('cloud-waitlist-count');
   const doneTitle = document.getElementById('cloud-waitlist-done-title');
   const required = {email: form.elements.email, use_case: form.elements.use_case};
+  const minCount = Math.max(0, Math.round(Number(config.minCountToShow) || 0));
+  let liveCount = null;
+
+  function renderCount(value) {
+    if (!countNode) return;
+    if (Number.isInteger(value) && value >= minCount) {
+      countNode.textContent = copy.count(value);
+      countNode.hidden = false;
+    } else {
+      countNode.textContent = '';
+      countNode.hidden = true;
+    }
+  }
+
+  // Non-blocking social proof count: silently stays hidden if doGet() isn't deployed or count < minCountToShow.
+  fetchCloudWaitlistCount(config).then(value => {
+    if (value !== null) {
+      liveCount = value;
+      renderCount(liveCount);
+    }
+  });
 
   // The address in the request, which the confirmation repeats. The fields stay editable while it is in flight.
   let sentEmail = '';
@@ -476,7 +523,11 @@ function initCloudWaitlist(lang, config = CLOUD_WAITLIST_CONFIG) {
     setState('submitting');
     sentEmail = payload.email;
     try {
-      await submitCloudWaitlist(payload, config);
+      const result = await submitCloudWaitlist(payload, config);
+      if (liveCount !== null && !result?.duplicate && !result?.dropped) {
+        liveCount += 1;
+        renderCount(liveCount);
+      }
     } catch (error) {
       // An unwired preview has nothing to retry, so it gets a notice, not a failure.
       if (error.code === 'not-configured') setState('idle', copy.failures['not-configured'], 'notice');

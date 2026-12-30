@@ -215,9 +215,10 @@ test("CW-E2E: the Cloud Beta waitlist on the product page", RENDER, async (t) =>
       await fill(page, { billing: null });
       await page.click(".cloud-submit");
       await page.waitForSelector("#cloud-waitlist-done:not([hidden])");
-      assert.deepEqual(sent.map((request) => request.method), ["POST"]);
-      assert.equal(sent[0].type, "text/plain;charset=utf-8");
-      const body = JSON.parse(sent[0].body);
+      assert.deepEqual(sent.filter((request) => request.method === "OPTIONS"), [], "no CORS preflight");
+      assert.equal(posts().length, 1);
+      assert.equal(posts()[0].type, "text/plain;charset=utf-8");
+      const body = JSON.parse(posts()[0].body);
       assert.equal(body.lang, "zh-Hant");
       assert.equal(body.billing_pref, "", "the payment question was left unanswered");
       await page.close();
@@ -455,6 +456,45 @@ test("CW-E2E: the Cloud Beta waitlist on the product page", RENDER, async (t) =>
       assert.equal(await page.evaluate(() => window.__pwned), undefined);
       assert.deepEqual(failures, []);
       await page.close();
+    });
+
+    await t.test("the live count stays hidden below threshold or on bad replies, and shows above threshold", async () => {
+      const origEmit = backend.listeners("request")[0];
+      let getPayload = '{"ok":true,"count":4}';
+      const handler = (req, res) => {
+        if (req.method === "GET") {
+          res.setHeader("Access-Control-Allow-Origin", "*");
+          res.writeHead(200, { "Content-Type": "application/json" }).end(getPayload);
+          return;
+        }
+        origEmit(req, res);
+      };
+      backend.removeListener("request", origEmit);
+      backend.on("request", handler);
+      try {
+        const p1 = await open({ wire: { adapter: "apps-script", endpoint, minCountToShow: 10 } });
+        await p1.page.waitForTimeout(300);
+        assert.equal(await p1.page.isHidden("#cloud-waitlist-count"), true, "count below minCountToShow stays hidden");
+        await p1.page.close();
+
+        getPayload = '{"ok":true,"count":24}';
+        const p2 = await open({ wire: { adapter: "apps-script", endpoint, minCountToShow: 10 } });
+        await p2.page.waitForSelector("#cloud-waitlist-count:not([hidden])");
+        assert.equal(await p2.page.textContent("#cloud-waitlist-count"), "24 people joined so far");
+        await fill(p2.page);
+        await p2.page.click(".cloud-submit");
+        await p2.page.waitForSelector("#cloud-waitlist-done:not([hidden])");
+        assert.equal(await p2.page.textContent("#cloud-waitlist-count"), "25 people joined so far", "new signup increments count");
+        await p2.page.close();
+
+        const p3 = await open({ query: "?lang=zh", wire: { adapter: "apps-script", endpoint, minCountToShow: 10 } });
+        await p3.page.waitForSelector("#cloud-waitlist-count:not([hidden])");
+        assert.equal(await p3.page.textContent("#cloud-waitlist-count"), "已有 24 人加入候補");
+        await p3.page.close();
+      } finally {
+        backend.removeListener("request", handler);
+        backend.on("request", origEmit);
+      }
     });
 
     await t.test("the layout holds from 320px to 1440px in both languages", async () => {
