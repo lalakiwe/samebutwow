@@ -247,8 +247,25 @@ test("PAGE-E2E: the product page", RENDER, async (t) => {
       const { page, failures, close } = await open();
       await page.locator("#demo-frame").scrollIntoViewIfNeeded();
       await page.waitForFunction(() => ready);
-      // Seek to the end, then press Play once.
-      await page.evaluate(() => { seek.value = seek.max; seek.dispatchEvent(new Event("input")); });
+      // Seek to the end and wait for the iframe to echo the target position, ignoring any earlier in-flight position echo.
+      await page.evaluate(() => new Promise((resolve, reject) => {
+        const frame = document.getElementById("demo-frame");
+        const target = Number(seek.max) - 0.1;
+        const timer = setTimeout(() => {
+          window.removeEventListener("message", onMessage);
+          reject(new Error(`Timed out waiting for seek echo >= ${target}`));
+        }, 5000);
+        const onMessage = ({ source, data }) => {
+          if (source === frame.contentWindow && data?.scene && Number.isFinite(data.position) && data.position >= target) {
+            clearTimeout(timer);
+            window.removeEventListener("message", onMessage);
+            resolve(data.position);
+          }
+        };
+        window.addEventListener("message", onMessage);
+        seek.value = seek.max;
+        seek.dispatchEvent(new Event("input"));
+      }));
       assert.match(await page.textContent("#clock"), /^0:41 \/ 0:41$/);
       await page.click("#play");
       await page.waitForFunction(() => playing && demos.moon.start < 5);
