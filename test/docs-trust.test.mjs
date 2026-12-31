@@ -52,3 +52,24 @@ test("DT-3: SECURITY.md documents reporting path, supported versions, and input 
   assert.match(security, /safeJson\(\)/);
   assert.match(security, /PRIVACY\.md#declared-external-services/);
 });
+
+test("DT-4: prompt gallery links resolve to real references/demos and both READMEs carry the capability ladder and versioning story", () => {
+  const galleryPath = path.join(ROOT, "docs", "prompt-gallery.md");
+  assert.ok(fs.existsSync(galleryPath), "docs/prompt-gallery.md should exist");
+  const gallery = fs.readFileSync(galleryPath, "utf8");
+  assert.match(gallery, /## Keep-Original Versioning/);
+
+  const links = [...gallery.matchAll(/\]\((\.\.\/(?:references|demo_modes)\/[^)#]+)\)/g)].map((m) => m[1]);
+  assert.ok(links.length >= 10, `expected at least 10 reference/demo links in prompt gallery, got ${links.length}`);
+  for (const rel of links) {
+    assert.ok(fs.existsSync(path.resolve(path.dirname(galleryPath), rel)), `broken gallery link: ${rel}`);
+  }
+
+  for (const readme of ["README.md", "README.zh-TW.md"]) {
+    const content = read(readme);
+    assert.match(content, /\(docs\/prompt-gallery\.md\)/, `${readme} should link docs/prompt-gallery.md`);
+    assert.match(content, /Keep-Original Versioning/, `${readme} should name Keep-Original Versioning`);
+  }
+  assert.match(read("README.md"), /## Zero-key capability ladder/);
+  assert.match(read("README.zh-TW.md"), /## 零金鑰能力階梯/);
+});
