@@ -1,9 +1,0 @@
-{
-  "title": "THE LAST LIGHTHOUSE",
-  "beats": [
-    { "id": "hook", "title": "今晚，星星全熄了", "narration": "One night, every constellation forgot how to shine.", "durationSec": 12.0 },
-    { "id": "fox", "title": "小狐狸搭上紙船出發", "narration": "A little fox set sail in a folded paper boat.", "durationSec": 16.0 },
-    { "id": "beacon", "title": "穿越霧海看見暖黃燈塔", "narration": "Through the fog glowed a single amber beacon.", "durationSec": 16.0 },
-    { "id": "dawn", "title": "第一盞星光重新點亮", "narration": "And the sky remembered how to glow again.", "durationSec": 16.0 }
-  ]
-}

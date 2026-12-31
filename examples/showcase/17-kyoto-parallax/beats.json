@@ -1,8 +1,0 @@
-{
-  "title": "KYOTO RAINY ALLEY",
-  "beats": [
-    { "id": "hook", "title": "0 秒錄影，全靠分層插畫", "narration": "Zero camera footage. Pure layered parallax.", "durationSec": 6.5 },
-    { "id": "lantern", "title": "燈籠微光與雨絲景深", "narration": "Warm paper lanterns drift above falling rain.", "durationSec": 7.0 },
-    { "id": "end", "title": "換個色票就是清晨陽光", "narration": "One palette swap turns rain into sunrise.", "durationSec": 6.5 }
-  ]
-}

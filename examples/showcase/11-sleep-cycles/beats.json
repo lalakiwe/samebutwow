@@ -1,9 +1,0 @@
-{
-  "title": "90-MIN SLEEP CYCLES",
-  "beats": [
-    { "id": "hook", "title": "不是沒睡飽，是醒錯時間", "narration": "Eight hours of sleep, yet twelve percent battery.", "durationSec": 10.0 },
-    { "id": "wave", "title": "每 90 分鐘一次深淺循環", "narration": "Your brain cycles through light, deep, and REM sleep.", "durationSec": 14.0 },
-    { "id": "deep", "title": "深眠被吵醒，整天腦霧", "narration": "An alarm during deep sleep triggers grogginess.", "durationSec": 11.0 },
-    { "id": "fix", "title": "6 hr · 7.5 hr · 9 hr 更好醒", "narration": "Wake up at the end of a cycle.", "durationSec": 10.0 }
-  ]
-}
