@@ -1,0 +1,29 @@
+{
+  "title": "85 dB → SILENCE",
+  "beats": [
+    {
+      "id": "hook",
+      "title": "1 秒關掉整節車廂",
+      "narration": "Cut 85 dB subway noise in one second.",
+      "durationSec": 4.0
+    },
+    {
+      "id": "battery",
+      "title": "40 hr Battery · ANC On",
+      "narration": "Forty hours of quiet on one charge.",
+      "durationSec": 4.0
+    },
+    {
+      "id": "sound",
+      "title": "40mm Titanium Drivers",
+      "narration": "Crisp lows, zero ear pressure.",
+      "durationSec": 3.5
+    },
+    {
+      "id": "offer",
+      "title": "Launch Offer · 15% Off",
+      "narration": "Save 15 percent this week.",
+      "durationSec": 3.5
+    }
+  ]
+}

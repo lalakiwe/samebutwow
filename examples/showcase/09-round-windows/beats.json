@@ -1,0 +1,29 @@
+{
+  "title": "WHY ROUND WINDOWS?",
+  "beats": [
+    {
+      "id": "hook",
+      "title": "方窗曾撕裂飛機",
+      "narration": "Square windows tore jets apart in mid-air.",
+      "durationSec": 7.0
+    },
+    {
+      "id": "stress",
+      "title": "尖角讓壓力暴增 3 倍",
+      "narration": "Sharp corners trap cabin pressure like a chisel.",
+      "durationSec": 10.0
+    },
+    {
+      "id": "round",
+      "title": "圓角把應力平均導開",
+      "narration": "Curves let force flow smoothly around the frame.",
+      "durationSec": 10.0
+    },
+    {
+      "id": "takeaway",
+      "title": "一個弧度，拯救無數航班",
+      "narration": "One curve made high-altitude flight safe.",
+      "durationSec": 8.0
+    }
+  ]
+}
