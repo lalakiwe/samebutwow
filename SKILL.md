@@ -55,7 +55,7 @@ For an edit, identify the existing project format and open only its workflow. Pr
 | Turnaround or file list only | [Turnaround and naming](references/turnaround-and-naming.md) |
 | Layers or camera moves from a plate | [Parallax](references/parallax.md) |
 
-Open extra guides only for the requested tasks. Start with [series planning](references/series.md) for multiple videos, [product research](references/repo-ingestion.md) for a repo or brief (Track B), or [reference analysis](references/reference-analysis.md) for a reference clip (Track C). For a recurring character use [Turnaround and naming](references/turnaround-and-naming.md). Consult [tools and setup](references/tools.md) for dependency issues, standalone scripts or additional commands.
+Open extra guides only for the requested tasks. Start with [series planning](references/series.md) for multiple videos, [product research](references/repo-ingestion.md) for a repo or brief (Track B), or [reference analysis](references/reference-analysis.md) for a reference clip (Track C). For a recurring character use [Turnaround and naming](references/turnaround-and-naming.md). For new full productions needing title ideas, cover/outro prompts and BGM specs, open [packaging](references/packaging.md). Consult [tools and setup](references/tools.md) for dependency issues, standalone scripts or additional commands.
 
 Before local work, run `node bin/samebutwow.mjs doctor` from the skill folder. For a missing prerequisite, consult the setup guide.
 
@@ -109,27 +109,15 @@ Always prefix each prompt or file block with its exact designated filename.
 
 Follow the selected workflow above. For a partial deliverable or a revision, skip unrelated packaging.
 
-### 3. Packaging, Cover, Outro & BGM Setup (Mandatory for All Modes)
+### 3. Packaging, Cover, Outro & BGM Setup
 
-Always output **all four items below** even when generating a Mode 1A/1B/1C/1D/3/4/5 prompt pack (for Modes 1B, 1C and 1D, which make their own cover and music, the cover and outro image prompts are optional extras: say so instead of inventing them):
-- **Catchy Title Ideas**: 3–5 engaging title suggestions in the target language.
-- **Cover (`cover`)**: A 100+ word image prompt matching the visual bible with **clean negative space for post-production title overlay** and **strictly zero AI-generated text** *(or native `out/cover.png` in Mode 1B/1C)*.
-- **Outro (`outro`)**: A 100+ word thematic closing-frame prompt with **clean negative space and zero AI-generated text**, plus 1–2 closing taglines/CTAs for post-production overlay.
-- **BGM Prompt**: A complete music-generation prompt specifying exact total duration, genre, BPM, musical key, instrumentation, and emotional arc *(for Mode 1A/1B/1C, place the generated file at `bgm.mp3` / `assets/bgm.mp3` for automatic ducking)*, plus **Assembly / QC Summary**.
-- **Generated `cover` / `outro` Image Rule**: When generating `cover` and `outro` images directly for the user, inspect `p01`–`p[N]` first so linework, facial proportions, and palette match identically, then run a follow-up edit pass (`image_references`) to place crisp, legible title/brand typography in the reserved negative space.
+For a partial deliverable or a revision-only edit, skip packaging. For new full productions and prompt packs, follow [packaging](references/packaging.md) (title ideas, cover/outro prompts with clean negative space, BGM prompt, and Assembly/QC summary).
 
 ## Gotchas
 
-- **Zero Hallucination, Fact Verification & `[PENDING]` Tags**: Never invent features, benchmarks, CLI flags (Track B), or unverified statistics/dates in explainers (Mode 1C)—verify first or mark `[PENDING]`.
-
-- **Narration Voice (Modes 1A–1D)**: the `edge-tts` neural voice by default (online), the piper high voice for `--offline` or when the user asks for local narration, always through `samebutwow render` / `samebutwow tts` (see **Narration Voice Policy**). Check the render log: every scene should read `edge-tts (<voice>)` unless the user chose otherwise; `piper` there without `--offline` means the fallback spoke, which you must tell the user.
-
-- **Audio-First Sync, Safe-Area & `-14 LUFS` Loudness (Modes 1A–1D)**: Let measured TTS duration set segment length so speech never clips; export `OfflineAudioContext` Web Audio SFX to WAV in Mode 1C so procedural chimes mix into `final.mp4`; verify text bounding boxes across `16:9`, `9:16`, and `1:1` social safe zones; normalize output loudness to `-14 LUFS`.
-
-- **Language Default**: Use the language the request is written in; ask only when the request mixes languages.
-- **Model selection**: Use supplied stills and prepare prompts without model confirmation. Confirm before initiating external generation or spending credits.
-- **Zero-Text Rule (AI Diffusion Prompts)**: Forbid AI-rendered text in Mode 1A and Modes 2–5 image prompts *(Mode 1B & 1C render crisp typography natively via HTML/CSS/Canvas)*.
-
-- **Interactive HTML Preview-First Gate (Modes 1B & 1C)**: Always deliver interactive HTML previews (`index.html` / `preview-look` + `storyboard.html`) first and wait for user confirmation before running Playwright + FFmpeg to render `final.mp4`, unless the user requests direct rendering.
-
-- **Local Setup & QC Loop (Modes 1A, 1B, 1C, 1D & Track C)**: Always run `./scripts/setup.sh --check` (or `samebutwow doctor`) before local commands, and run `samebutwow check` after rendering MP4s.
+- **Fact Verification & `[PENDING]`**: Never invent features, benchmarks, CLI flags, or unverified statistics/dates—verify first or mark `[PENDING]`.
+- **Voice Fallback Transparency**: Check the render log (`edge-tts (<voice>)` by default; `piper` without `--offline` means the fallback spoke, which you must tell the user).
+- **Audio & Safe-Area Craft (Modes 1A–1D)**: Let measured TTS duration set segment length; export Mode 1C Web Audio SFX to WAV; verify safe zones across `16:9`/`9:16`/`1:1`; normalize to `-14 LUFS`.
+- **Zero-Text Rule (AI Diffusion)**: Forbid AI-rendered text in Mode 1A and Modes 2–5 image prompts *(Mode 1B/1C render crisp typography natively)*.
+- **Confirmation Gates**: Confirm before external generation or spending credits. For Modes 1B & 1C, deliver interactive HTML previews first unless the user requested direct rendering.
+- **Preflight & QC**: Run `samebutwow doctor` (or `./scripts/setup.sh --check`) before local commands, and `samebutwow check` after rendering MP4s.

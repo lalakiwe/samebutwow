@@ -27,13 +27,24 @@ test("The skill routes to every bundled guide without loading unrelated workflow
   const links = [...core.matchAll(/\(references\/([a-z0-9-]+\.md)\)/g)].map((match) => match[1]);
   assert.deepEqual([...new Set(links)].sort(), [...guideFiles].sort());
   for (const name of ["slideshow", "motion-graphics", "creative-animation", "blender-3d", "flow-prompts",
-    "repo-ingestion", "reference-analysis", "turnaround-and-naming", "series", "parallax", "tools"]) {
+    "repo-ingestion", "reference-analysis", "turnaround-and-naming", "series", "parallax", "packaging", "tools"]) {
     assert.ok(links.includes(name + ".md"), name);
   }
   assert.doesNotMatch(core, /## Mode 1B Project Reference|def configure_render|## Built-In CLI/);
   const flow = readGuide("flow-prompts");
   for (const mode of [2, 3, 4, 5]) assert.ok(flow.includes(`**Mode ${mode} (`));
   assert.match(readGuide("turnaround-and-naming"), /p02-2\.png/);
+  assert.match(readGuide("packaging"), /Catchy Title Ideas[\s\S]*Cover \(`cover`\)[\s\S]*Outro \(`outro`\)[\s\S]*BGM Prompt/);
+
+  // Modularization budget (#15): core SKILL.md stays slim (< 26% of total skill+references),
+  // and single-workflow requests (revision-only or slideshow) load core + exactly one guide.
+  const coreBytes = Buffer.byteLength(core, "utf8");
+  const refBytes = guideFiles.reduce((sum, f) => sum + fs.statSync(path.join(guides, f)).size, 0);
+  assert.ok(coreBytes < 17_000, `SKILL.md core should stay slim (<17 KB), got ${coreBytes} bytes`);
+  assert.ok(coreBytes / (coreBytes + refBytes) < 0.26, `SKILL.md should be <26% of total skill corpus (${coreBytes}/${coreBytes + refBytes})`);
+  assert.match(core, /Focus timer headline edit needs only this file and the Motion Graphics guide/);
+  assert.match(core, /three-photo slideshow needs only this file and the Slideshow guide/);
+  assert.match(core, /For a partial deliverable or a revision-only edit, skip packaging/);
 });
 
 test("DX-1: lint script exists, passes, and CI runs lint + split tests covering every file", () => {
