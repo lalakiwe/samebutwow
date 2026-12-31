@@ -42,8 +42,19 @@
 | 製作時的需求 | SameButWow 提供的做法 |
 |---|---|
 | 產品功能要有依據 | 讓助理從程式碼、README 或規格文件核對賣點，再從參考片分析剪接節奏。 |
-| 保留已確認的內容 | 請 Agent 沿用原本的節奏與風格，只改指定場景，另存新版。 |
+| 保留原檔版本化（Keep-Original Versioning） | 專案資料夾（`video.json`、`scenes.json`、`beats.json`、`scene.js`）就是可編輯的時間軸；改版另存新檔，已確認的 MP4 原封不動。[版本化與 Prompt 圖庫](docs/prompt-gallery.md) |
 | 上架前知道哪裡要檢查 | `samebutwow check` 檢測黑畫面、畫面凍結和影音長度差異，並可輸出總覽圖供人工檢查排版。 |
+
+## 零金鑰能力階梯
+
+不用任何 API 金鑰能做到什麼？哪些功能才需要連網或付費？
+
+| 層級 | 需要什麼 | 能做什麼 | 費用 |
+|---|---|---|---|
+| **0 · 完全離線** | 本機 Node.js 20+、FFmpeg、Chrome（`--offline` 或 `--no-tts`） | 照片短片、動態圖文、程式繪圖、靜音／本機輸出、QC 檢查、讀 repo、分析本機參考片 | **US$0**（免金鑰、免連網） |
+| **1 · 零金鑰線上配音** | 預設 `render` / `tts`（免金鑰） | 多加 `edge-tts` 神經語音旁白（會送文字給 Microsoft）與選用 Google Fonts | **US$0**（免金鑰，會連網） |
+| **2 · 選用本機擴充** | 一次性安裝模型或軟體 | 本機 `piper` 語音（約 110 MB）、Blender 3D（`Mode 1D`）、macOS Vision 去背 | **US$0**（本機執行） |
+| **3 · 選用付費／雲端生成** | 自備 Flow 點數或 Agensi 帳號 | 第三方影片、生圖、旁白、配樂生成（[Studio Pro](https://www.agensi.io/skills/samebutwow-studio-pro) 串接 4 種工具） | **付費**（依平台計費） |
 
 ## 第一次用，先試這一句
 

@@ -42,8 +42,19 @@ This compares video generation fees only. Local compute, AI agent use, voice ser
 | Production need | What SameButWow provides |
 |---|---|
 | Ground product claims | The agent checks features against source code, a README or a spec. It can take cut timing from a separate reference clip. |
-| Reuse approved work | Ask your agent to keep the timing and style, change one scene and save the revision separately. |
+| Keep-Original Versioning | Your project folder (`video.json`, `scenes.json`, `beats.json`, `scene.js`) acts as an editable timeline. Save revisions separately so approved MP4s stay untouched. [Versioning & prompt gallery](docs/prompt-gallery.md) |
 | Check the export | `samebutwow check` flags black frames, freezes and audio/video duration mismatches. A contact sheet helps you review framing and text. |
+
+## Zero-key capability ladder
+
+What works immediately with **zero API keys** vs. optional online or paid services:
+
+| Tier | What you need | What works | Cost |
+|---|---|---|---|
+| **0 · Fully offline** | Local Node.js 20+, FFmpeg, Chrome (`--offline` or `--no-tts`) | Slideshow, Motion Graphics, Creative Animation, silent/local renders, QC checks, repo reading, local reference analysis | **US$0** (no API keys, no network) |
+| **1 · Zero-key online voice** | Default `render` / `tts` (no key needed) | Adds `edge-tts` neural narration (sends narration text to Microsoft's online endpoint) and optional Google Fonts | **US$0** (no API key; online) |
+| **2 · Optional local extras** | One-time model/app install | Local `piper` voices (~110 MB), Blender 3D (`Mode 1D`), macOS Vision segmentation | **US$0** (runs locally) |
+| **3 · Optional paid / hosted** | Your own Flow credits or Agensi account | Third-party video/image/voice/music generation ([Studio Pro](https://www.agensi.io/skills/samebutwow-studio-pro) orchestrates 4 hosted tools) | **Paid** (billed by the provider) |
 
 ## Start with one sentence
 
