@@ -1,8 +1,0 @@
-{
-  "title": "FIX SQUAT KNEE CAVE",
-  "beats": [
-    { "id": "hook", "title": "膝蓋痛？90% 是這 1 個角度", "narration": "Stop your knees from caving inward.", "durationSec": 8.0 },
-    { "id": "bad", "title": "✗ 內扣會拉傷內側韌帶", "narration": "Inward collapse loads the knee joint unevenly.", "durationSec": 8.5 },
-    { "id": "good", "title": "✓ 膝蓋對齊腳尖，穩穩發力", "narration": "Track knees directly over your toes.", "durationSec": 8.5 }
-  ]
-}

@@ -1,9 +1,0 @@
-{
-  "title": "10-MIN TOMATO EGG NOODLES",
-  "beats": [
-    { "id": "hook", "title": "比外送快：10 分鐘一鍋到底", "narration": "Faster than delivery. Ready in ten minutes.", "durationSec": 7.0 },
-    { "id": "step1", "title": "01 / 番茄炒出紅油 (3m)", "narration": "Simmer tomatoes until glossy and rich.", "durationSec": 8.0 },
-    { "id": "step2", "title": "02 / 滑嫩蛋液收汁 (3m)", "narration": "Fold soft scrambled eggs into the broth.", "durationSec": 8.0 },
-    { "id": "step3", "title": "03 / 拌麵撒蔥花開吃 (4m)", "narration": "Toss noodles and finish with scallions.", "durationSec": 7.0 }
-  ]
-}

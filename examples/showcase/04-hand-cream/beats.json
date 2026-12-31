@@ -1,9 +1,0 @@
-{
-  "title": "3 CLEAN INGREDIENTS",
-  "beats": [
-    { "id": "hook", "title": "你擦的，看得懂幾項？", "narration": "Cut the 12 unpronounceable chemicals.", "durationSec": 6.0 },
-    { "id": "shea", "title": "01 / 有機乳木果油", "narration": "Raw shea butter seals moisture overnight.", "durationSec": 6.5 },
-    { "id": "oat", "title": "02 / 燕麥舒緩精華", "narration": "Colloidal oat calms dry, tight hands.", "durationSec": 6.5 },
-    { "id": "cta", "title": "03 / 植物角鯊烷 · 無香精", "narration": "Three honest ingredients. Zero fragrance.", "durationSec": 6.0 }
-  ]
-}
