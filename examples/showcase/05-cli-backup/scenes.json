@@ -1,0 +1,46 @@
+[
+  {
+    "id": "alert",
+    "layout": "hero",
+    "badge": "ERROR · backup.sql (0 bytes)",
+    "icon": "triangle-alert",
+    "headline": "別等掛站，才發現備份是空的",
+    "subheadline": "Silent cron failures cost teams real production data.",
+    "durationSec": 4.0,
+    "transition": "diagonal"
+  },
+  {
+    "id": "cli",
+    "layout": "code",
+    "headline": "One command. Verified & encrypted.",
+    "windowTitle": "vaultdb — zsh",
+    "codeLines": [
+      "$ vaultdb backup prod --verify --encrypt",
+      "✓ snapshot 4.2 GB → AES-256-GCM (11.4s)",
+      "✓ checksum restored in sandbox (PASS)",
+      "✓ uploaded to s3://backups/2026-12-31"
+    ],
+    "durationSec": 10.0,
+    "transition": "wipe"
+  },
+  {
+    "id": "proof",
+    "layout": "bento",
+    "headline": "Built for zero-surprise recovery.",
+    "cards": [
+      { "icon": "shield-check", "title": "Auto-Verify", "body": "Restores into a temp container every night" },
+      { "icon": "lock", "title": "Zero-Knowledge", "body": "Client-side AES-256 before bytes leave" },
+      { "icon": "zap", "title": "Single Binary", "body": "No Docker daemon or cloud agent needed" }
+    ],
+    "durationSec": 10.0,
+    "transition": "iris"
+  },
+  {
+    "id": "cta",
+    "layout": "cta",
+    "headline": "Ship tonight. Sleep soundly.",
+    "subheadline": "Apache-2.0 open source · macOS, Linux & Windows",
+    "ctaPill": "brew install vaultdb",
+    "durationSec": 6.0
+  }
+]

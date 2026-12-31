@@ -280,6 +280,30 @@ const nightMailExample = `<section class="block shell" id="night-mail" aria-labe
     </div>
   </div>
 </section>`;
+const showcaseReleaseBase = 'https://github.com/lalakiwe/samebutwow/releases/download/showcase-batch1-media';
+const batch1Cards = [
+  ['01', '01-anc-headphones', '9:16 · 15s', t('ANC Headphones', '降噪無線耳機'), t('85 dB → silence in 1.2s', '1.2 秒紅波切靜音')],
+  ['03', '03-sourdough-bakery', '4:5 · 20s', t('Sourdough Drop', '酸種麵包坊'), t('Golden crust cracks open', '金黃脆殼冒熱氣')],
+  ['05', '05-cli-backup', '16:9 · 30s', t('CLI DB Backup', 'CLI 資料庫備份'), t('0-byte error → 1-line fix', '0 byte 痛點切指令')],
+  ['09', '09-round-windows', '9:16 · 35s', t('Why Round Windows?', '為何機窗是圓角？'), t('Square corners crack red', '方窗四角裂應力紋')],
+  ['10', '10-compound-interest', '4:5 · 40s', t('Compound Interest', '複利 25 vs 35 歲'), t('+$380K gap curve race', '+$380K 曲線賽跑')],
+  ['20', '20-four-styles', '16:9 · 50s', t('1 Script × 4 Styles', '同腳本 × 4 種畫風'), t('0.5s×4 rapid style flash', '0.5s×4 快閃四畫風')],
+];
+const showcaseStrip = `<section class="block shell showcase-strip" id="social-gallery" aria-labelledby="social-gallery-title">
+  <div class="section-heading">
+    <div><p class="kicker">${t('20-video library · Batch 1 live','20 支跨平台圖庫 · 首發 6 支')}</p>
+    <h3 id="social-gallery-title">${t('Scroll-stopping social examples','社群停滑範例與互動預覽')}</h3></div>
+    <p>${t('15–60s demos across TikTok/Reels, IG Feed, LinkedIn, and YouTube/X — with 0–2s hooks, copyable prompts, and interactive HTML previews.','涵蓋 TikTok/Reels、IG、LinkedIn 與 YouTube/X 的 15–60 秒範例，每支附 0–2 秒 Hook、可複製 Prompt 與互動 HTML 預覽。')}</p>
+  </div>
+  <div class="showcase-strip-grid">
+    ${batch1Cards.map(([id, slug, meta, title, hook]) => `<a class="strip-card" href="gallery/${zh ? '?lang=zh&' : '?'}filter=batch1">
+      <img src="${showcaseReleaseBase}/${slug}.jpg" width="640" height="360" loading="lazy" alt="${title}">
+      <strong>#${id} ${title}</strong>
+      <span>${meta} · ${hook}</span>
+    </a>`).join('')}
+  </div>
+  <p class="handoff" style="margin-top:16px"><a class="secondary" href="gallery/${zh ? '?lang=zh' : ''}">${t('Browse all 20 prompts & 5 interactive HTML demos →','瀏覽全部 20 組 Prompt 與 5 個互動 HTML →')}</a></p>
+</section>`;
 const example = `<section id="demo" class="block shell" aria-labelledby="demo-title" tabindex="-1">
   <div class="section-heading">
     <div><p class="kicker">${t('A real revision · Focus timer','實際改版 · 專注計時器')}</p>
@@ -371,6 +395,7 @@ document.body.innerHTML = `
       ${gallery}
       ${blenderExample}
       ${nightMailExample}
+      ${showcaseStrip}
     </section>
     <div class="chapter savings-chapter">
       ${savings}
