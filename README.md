@@ -42,7 +42,7 @@ This compares video generation fees only. Local compute, AI agent use, voice ser
 | Production need | What SameButWow provides |
 |---|---|
 | Ground product claims | The agent checks features against source code, a README or a spec. It can take cut timing from a separate reference clip. |
-| Keep-Original Versioning | Your project folder (`video.json`, `beats.json`, `scene.js`) acts as an editable timeline. Save revisions separately so approved MP4s stay untouched. [Versioning & prompt gallery](docs/prompt-gallery.md) |
+| Keep-Original Versioning | Your project folder (`video.json`, `scenes.json`, `beats.json`, `scene.js`) acts as an editable timeline. Save revisions separately so approved MP4s stay untouched. [Versioning & prompt gallery](docs/prompt-gallery.md) |
 | Check the export | `samebutwow check` flags black frames, freezes and audio/video duration mismatches. A contact sheet helps you review framing and text. |
 
 ## Zero-key capability ladder

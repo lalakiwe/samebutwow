@@ -25,9 +25,9 @@ Copy-ready requests mapped to the exact workflow guides in [references/](../refe
 Approved work should stay intact while you iterate. SameButWow treats the **project folder as an editable timeline** (*editable-project-as-timeline*):
 
 1. **Keep the approved MP4 untouched** — never overwrite a version you already signed off on (for example, keep `focus.mp4` alongside `focus-short.mp4`).
-2. **Edit the project spec, not the flattened video** — change one headline, button label, aspect ratio (`16:9` → `9:16`), or narration line in `video.json` / `beats.json` / `scene.js`.
+2. **Edit the project spec, not the flattened video** — change one headline, button label, aspect ratio (`16:9` → `9:16`), or narration line in `video.json` / `scenes.json` / `beats.json` / `scene.js`.
 3. **Reuse unchanged assets and caches** — local media and `<project>/.samebutwow_cache/tts` are reused when text, voice, and pace are unchanged.
-4. **Re-render to a new output path and verify** — run `samebutwow render` and `samebutwow check` on the revision so both the original and the new cut are verifiable side by side.
+4. **Re-render in a copied project folder and verify** — `samebutwow render <dir>` writes to `<dir>/out/final.mp4`, so copy the project folder for each revision (or keep the approved export elsewhere) and run `samebutwow check` so both cuts stay verifiable side by side.
 
 ### Example revision prompt
 
