@@ -248,7 +248,7 @@ const nightMailPrompt = t(
 const nightMailExample = `<section class="block shell" id="night-mail" aria-labelledby="night-mail-title">
   <div class="section-heading">
     <div><p class="kicker">${t('Optional gallery · Asset reuse revision','延伸範例 · 沿用素材改節奏')}</p>
-    <h3 id="night-mail-title">${t('Night Mail — 8-second pacing revision','Night Mail — 8 秒節奏改版')}</h3></div>
+    <h3 id="night-mail-title">${t('Night Mail — 8&#8209;second pacing revision','Night Mail — 8 秒節奏改版')}</h3></div>
     <p>${t('Both cuts reuse the exact same three SVG illustrations. Only the timing in scenes.json changed: tunnel 2.0s → 1.0s, sunrise 2.5s → 3.5s.', '兩版完全沿用同一組三張 SVG 插畫，只修改 scenes.json 的秒數：隧道 2.0s → 1.0s，日出 2.5s → 3.5s。')}</p>
   </div>
   <div class="night-mail-demo">

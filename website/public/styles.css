@@ -321,11 +321,11 @@ body:has(dialog[open],.monitor.enlarged) .chapter-nav{visibility:hidden}
 @media(max-width:560px), (max-height:500px) and (orientation:landscape){
   :root{--chapter-clearance:calc(66px + env(safe-area-inset-bottom))}
   .chapter-nav{
-    inset:auto 0 0;width:100%;gap:2px;padding:5px 6px calc(5px + env(safe-area-inset-bottom));
-    padding-left:max(6px,env(safe-area-inset-left));padding-right:max(6px,env(safe-area-inset-right));
+    inset:auto 0 0;width:100%;gap:2px;padding:5px 8px calc(5px + env(safe-area-inset-bottom));
+    padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right));
     border-width:1px 0 0;border-radius:0
   }
-  .chapter-nav a{font-size:11px;padding-inline:3px}
+  .chapter-nav a{font-size:clamp(10px,2.75vw,11px);padding-inline:2px;white-space:nowrap}
 }
 :lang(zh-Hant) :is(h1,h1 em,h2,h3){letter-spacing:-.035em;font-style:normal;line-height:1.18}
 :lang(zh-Hant) .lead{line-height:1.8;max-width:28em}
@@ -572,7 +572,10 @@ body:has(.enlarged){overflow:hidden}
 .night-mail-cuts figcaption{margin-top:10px;color:var(--muted);font-size:14px}
 .night-mail-copy .prompt{margin:0}
 .night-mail-copy .fine{margin:14px 0 8px}
-@media(max-width:680px){.night-mail-cuts{grid-template-columns:1fr}}
+@media(max-width:680px){
+  .night-mail-cuts{grid-template-columns:1fr}
+  #night-mail-title{font-size:clamp(24px,6.4vw,30px);text-wrap:balance}
+}
 
 .moon-preview-nav{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 22px;margin-bottom:16px;scroll-margin-top:16px}
 .moon-preview-nav[hidden]{display:none}
