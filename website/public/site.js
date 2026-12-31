@@ -285,20 +285,23 @@ const flagshipItems = [
   {
     id: '09',
     slug: '09-round-windows',
-    tag: t('Editorial Explainer · 17s', '工程科普短片 · 17 秒'),
+    ver: '?v=2',
+    tag: t('2.5D Live Morph · 10s', '2.5D 應力模擬動畫 · 10 秒'),
     title: t('Why Airplane Windows Are Round', '為什麼飛機窗戶是圓角的？'),
-    note: t('4 Nano Banana plates + HUD + FX + −14 LUFS VO', '4 張滿版插畫＋工程 HUD＋動態特效＋旁白'),
+    note: t('Real corner-radius morph + shockwave + comet streamlines + −14 LUFS audio', '即時窗角變形＋衝擊波光環＋彗星流線＋即時波形 HUD＋−14 LUFS 音效'),
   },
   {
     id: '01',
     slug: '01-anc-headphones',
-    tag: t('Product Ad · 13s', '商品廣告 · 13 秒'),
-    title: t('ANC Headphones — Silence in 1s', '降噪無線耳機・1 秒切靜音'),
-    note: t('Exploded titanium driver + live waveform + VO', '鈦金屬爆炸圖＋動態聲波＋旁白'),
+    ver: '?v=2',
+    tag: t('Blender 3D Exploded · 8s', 'Blender 3D 爆炸動畫 · 8 秒'),
+    title: t('ANC Headphones — Titanium Driver', '降噪耳機・鈦金屬單體爆炸圖'),
+    note: t('Real Blender 5.3 Eevee · 8-turn copper coil + particle nebula + −14 LUFS audio', '真實 Blender 5.3 渲染＋8 圈銅音圈＋微粒星雲＋光學 bloom＋−14 LUFS 音效'),
   },
   {
     id: '02',
     slug: '02-blender-desk-lamp',
+    ver: '',
     tag: t('Blender 3D · 8s', 'Blender 3D · 8 秒'),
     title: t('Magnetic Aluminum Desk Lamp', '磁吸鋁合金極簡桌燈'),
     note: t('Real Blender 5.3 Eevee · 2700K→5000K sweep', '真實 Blender 5.3 Eevee 渲染＋色溫掃光'),
@@ -306,6 +309,7 @@ const flagshipItems = [
   {
     id: '17',
     slug: '17-kyoto-rainy-alley',
+    ver: '',
     tag: t('Visual Story · 15s', '視覺短片 · 15 秒'),
     title: t('Kyoto Rainy Alley to Golden Dawn', '京都雨夜巷弄到金色破曉'),
     note: t('4 cinema stills + animated rain + piano BGM', '4 張電影靜圖＋動態雨絲＋鋼琴配樂'),
@@ -315,11 +319,11 @@ const flagshipSection = `<section class="block shell flagship-section" id="flags
   <div class="section-heading">
     <div><p class="kicker">${t('Curated 9:16 shorts · Quality over quantity','精選 9:16 代表作・寧缺勿濫')}</p>
     <h3 id="flagship-title">${t('Four vertical flagship demos','4 支高質感直式代表作')}</h3></div>
-    <p>${t('Built from high-craft Nano Banana plates, real Blender 3D rendering, kinetic HUD overlays, and SameButWow audio normalization. Press play on any card.','結合 Nano Banana 滿版主視覺、真實 Blender 3D 渲染、動態 HUD 字幕與 SameButWow −14 LUFS 音訊正規化。點開即可播放。')}</p>
+    <p>${t('Real Blender 3D animation, 2.5D live geometric morphing, cinema stills, and SameButWow −14 LUFS audio normalization. Press play on any card.','結合真實 Blender 3D 動畫、2.5D 即時幾何變形模擬、電影感主視覺與 SameButWow −14 LUFS 音訊正規化。點開即可播放。')}</p>
   </div>
   <div class="flagship-grid">
     ${flagshipItems.map((item) => `<figure class="flagship-card">
-      <video controls playsinline preload="none" poster="${flagshipBase}/${item.slug}.jpg" src="${flagshipBase}/${item.slug}.mp4" aria-label="${item.title}"></video>
+      <video controls playsinline preload="none" poster="${flagshipBase}/${item.slug}.jpg${item.ver}" src="${flagshipBase}/${item.slug}.mp4${item.ver}" aria-label="${item.title}"></video>
       <figcaption>
         <span class="flagship-tag">${item.tag}</span>
         <strong>#${item.id} ${item.title}</strong>
