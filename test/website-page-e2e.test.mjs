@@ -329,6 +329,31 @@ test("PAGE-E2E: the product page", RENDER, async (t) => {
       }
     });
 
+    await t.test("the Night Mail optional gallery shows both 8-second cuts with bilingual captions and revision prompt (#46)", async () => {
+      for (const [query, shown, promptPattern] of [
+        ["", "en", /Keep the train and illustrations\./],
+        ["?lang=zh", "zh-Hant", /保留火車和插畫。/],
+      ]) {
+        const { page, failures, close } = await open({ query });
+        assert.match(await page.textContent("#night-mail-prompt"), promptPattern);
+        for (const videoId of ["#night-mail-original", "#night-mail-revised"]) {
+          const tracks = await page.evaluate((sel) => [...document.querySelectorAll(`${sel} track`)].map((track) => ({ lang: track.srclang, kind: track.kind, on: track.default, src: track.getAttribute("src") })), videoId);
+          assert.deepEqual(tracks.map((track) => track.lang), ["en", "zh-Hant"]);
+          assert.deepEqual(tracks.filter((track) => track.on).map((track) => track.lang), [shown]);
+          for (const track of tracks) {
+            const text = fs.readFileSync(path.join(PUBLIC_DIR, track.src), "utf8");
+            assert.match(text, /^WEBVTT\r?\n/);
+            assert.equal(text.match(/-->/g).length, 3);
+          }
+        }
+        assert.deepEqual(failures, []);
+        await close();
+      }
+      for (const media of ["night-mail-original.mp4", "night-mail-original.jpg", "night-mail-revised.mp4", "night-mail-revised.jpg"]) {
+        assert.ok(fs.existsSync(path.join(PUBLIC_DIR, "media", media)), `${media} exists`);
+      }
+    });
+
     await t.test("the footer says who makes the page and how to reach them", async () => {
       for (const [query, width] of [["?lang=zh", 320], ["", 320]]) {
         const narrow = await open({ query, width, height: 640 });

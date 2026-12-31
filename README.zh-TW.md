@@ -70,7 +70,20 @@
 
 <a id="examples"></a>
 
-## 八種範例
+## 依使用情境找範例
+
+先依想完成的影片類型挑選，或直接瀏覽下方的八種工作流程：
+
+| 想做的影片類型 | 範例與原始檔 | 對應流程 |
+|---|---|---|
+| **產品發表與品牌宣傳** | [Brand Kit 品牌套版範例](examples/brand-kit/) · [專注計時器](#motion-graphics) | 動態圖文 + `brand.json` |
+| **換比例與節奏改版** | [Focus 橫式 → 直式](#motion-graphics) · [Night Mail 8 秒節奏改版](examples/night-mail/) | 保留原檔版本化 |
+| **知識解說與視覺短文** | [日出手沖咖啡](#creative-animation) · [月相變化](website/public/demos/moon/) | 創意動畫 |
+| **3D 商品展示** | [Solstice 橘釉咖啡杯](#blender-3d) | Blender 3D |
+| **多風格反模板實證** | [同一份輸入 × 3 種截然不同風格](examples/anti-template/)（`riso`、`cyanotype-blueprint`、`pencil-watercolour`） | 創意動畫（`style-gallery`） |
+| **照片短片與角色故事** | [柴犬逛夜市](#slideshow) · [Google Flow 提示詞包](#text-to-video) | 照片短片與 Flow 提示詞 |
+
+### 八種工作流程
 
 | 本機渲染 MP4 | 準備 Google Flow 提示詞 |
 |---|---|
@@ -171,18 +184,18 @@ bash scripts/render_ffmpeg.sh walk 9:16 2
 
 [![專注計時器](demo_modes/focus.jpg)](demo_modes/focus.mp4?raw=true)
 
-**先請 Agent 做第一版**
+**1 · 開新專案** *（全新執行的畫面可能與範例成片略有不同）*
 
-> 用 SameButWow 的專注計時器範例做一支 8 秒橫式無聲 MP4，保留原本三幕和「Pick one task」按鈕。另存一份專案，等一下我要改版。
+> 幫我做一支 8 秒橫式無聲的專注計時器 App 宣傳影片，保留英文按鈕文案「Pick one task」。
 
-**看完後，接著說**
+**2 · 改版現有專案** *（在同一個對話中接著第 1 步送出）*
 
-> 原版留著，把按鈕改成「Start 25 minutes」，再輸出一支直式 Shorts。保留原本的節奏，幫我檢查新版。
+> 保留原版，另做一支節奏相同的直式版本。只把按鈕改成「Start 25 minutes」，其他英文文案維持不變。
 
-[原版 MP4](demo_modes/focus.mp4?raw=true) · [改版 MP4](demo_modes/focus-short.mp4?raw=true) · [用終端機重現改版](docs/advanced.zh-TW.md#focus-revision)
+[原版 MP4](demo_modes/focus.mp4?raw=true) · [改版 MP4](demo_modes/focus-short.mp4?raw=true) · [重現隨附原版專案](examples/focus/) · [終端機改版步驟](docs/advanced.zh-TW.md#focus-revision)
 
 <details>
-<summary>選用：本機渲染指令</summary>
+<summary>在本機重現與範例完全相同的 Focus 原片</summary>
 
 ```bash
 node bin/samebutwow.mjs render examples/focus --no-tts
@@ -215,10 +228,12 @@ node bin/samebutwow.mjs style-gallery --render --from-spec examples/coffee.json 
 
 [![Solstice 橘釉咖啡杯](demo_modes/mug.jpg)](demo_modes/mug.mp4?raw=true)
 
-> 用 SameButWow 和 Blender 建立帶象牙色杯緣的Solstice 橘釉咖啡杯，在攝影棚燈光下緩慢橫移推近，讓杯把留在右側。先檢查橫式草稿，再用 Eevee 輸出正式版 MP4。
+**開新專案** *（全新執行的畫面可能與範例成片略有不同）*
+
+> 幫我做一支 8 秒的橘色陶瓷咖啡杯商品影片。先特寫金色杯緣，再從上方拍拉花，最後拉遠，帶出整組杯盤。做成橫式。
 
 <details>
-<summary>選用：本機渲染指令</summary>
+<summary>重現與範例完全相同的 Solstice 專案（需安裝 Blender 與 Python 3）</summary>
 
 ```bash
 node bin/samebutwow.mjs blender init mug --from-spec examples/mug/beats.json --size 16:9 --fps 24 --no-tts
@@ -229,7 +244,7 @@ node bin/samebutwow.mjs blender render mug --final --eevee --samples 32 --no-cap
 
 </details>
 
-[下載 MP4](demo_modes/mug.mp4?raw=true) · 需安裝 Blender 與 Python 3。[模型腳本](examples/mug/solstice.py)會把預設球體換成陶杯。查看 `mug/out/final.mp4` 和 `mug/out/final_qc.json`。
+[下載 MP4](demo_modes/mug.mp4?raw=true) · [獨立 Solstice 範例專案](examples/mug/) · 需安裝 Blender 與 Python 3。[模型腳本](examples/mug/solstice.py)會把預設球體換成陶杯。查看 `mug/out/final.mp4` 和 `mug/out/final_qc.json`。
 
 ## Google Flow 提示詞包
 

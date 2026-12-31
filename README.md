@@ -70,7 +70,20 @@ For example, “Read this repo and use the pacing of my attached reel to make a 
 
 <a id="examples"></a>
 
-## Eight examples
+## Examples by use case
+
+Pick the job you need done, or browse the eight underlying workflows below:
+
+| What you want to make | Example & source | Workflow |
+|---|---|---|
+| **Product launch & brand promo** | [Brand kit promo](examples/brand-kit/) · [Focus timer](#motion-graphics) | Motion Graphics + `brand.json` |
+| **Format recut & timing revision** | [Focus 16:9 → 9:16](#motion-graphics) · [Night Mail 8s revision](examples/night-mail/) | Keep-Original Versioning |
+| **Explainer & visual essay** | [Sunrise pour-over](#creative-animation) · [Moon phases](website/public/demos/moon/) | Creative Animation |
+| **3D product showcase** | [Solstice coffee set](#blender-3d) | Blender 3D |
+| **Style range (anti-template proof)** | [One brief in 3 styles](examples/anti-template/) (`riso`, `cyanotype-blueprint`, `pencil-watercolour`) | Creative Animation (`style-gallery`) |
+| **Photo reel & character story** | [Night-market walk](#slideshow) · [Flow prompt packs](#text-to-video) | Slideshow & Flow Prompts |
+
+### Eight workflows
 
 | Make an MP4 locally | Prepare prompts for Google Flow |
 |---|---|
@@ -171,18 +184,18 @@ bash scripts/render_ffmpeg.sh walk 9:16 2
 
 [![Focus timer](demo_modes/focus.jpg)](demo_modes/focus.mp4?raw=true)
 
-**Ask for the first cut**
+**1 · Starts a new project** *(a fresh run can differ visually from the published clip)*
 
-> Use SameButWow’s Focus timer example to render an eight-second silent landscape MP4. Keep the three scenes and the “Pick one task” button. Save a working copy for my next edit.
+> Make an 8-second silent widescreen video for a focus timer app. Keep the English button text “Pick one task”.
 
-**Then ask for a revision**
+**2 · Revises an existing project** *(send in the same chat after step 1)*
 
-> Now keep the original, change the button to “Start 25 minutes” and export a vertical Shorts version. Keep the timing and check the new video.
+> Keep the original and make a vertical cut with the same timing. Change the button to “Start 25 minutes” and leave the other English text the same.
 
-[Original MP4](demo_modes/focus.mp4?raw=true) · [Revised MP4](demo_modes/focus-short.mp4?raw=true) · [Reproduce the edit from the terminal](docs/advanced.md#focus-revision)
+[Original MP4](demo_modes/focus.mp4?raw=true) · [Revised MP4](demo_modes/focus-short.mp4?raw=true) · [Reproduce the exact bundled project](examples/focus/) · [Terminal revision guide](docs/advanced.md#focus-revision)
 
 <details>
-<summary>Optional local render command</summary>
+<summary>Reproduce the exact published Focus clip locally</summary>
 
 ```bash
 node bin/samebutwow.mjs render examples/focus --no-tts
@@ -215,10 +228,12 @@ node bin/samebutwow.mjs style-gallery --render --from-spec examples/coffee.json 
 
 [![Solstice coffee set](demo_modes/mug.jpg)](demo_modes/mug.mp4?raw=true)
 
-> Make an eight-second Blender product film with SameButWow. Glide across fluted orange glaze and gold trim, rotate above a latte rosetta, then pull back to reveal the cup and saucer against a sunrise arch. Check the draft, then render a widescreen MP4 with Eevee.
+**Starts a new project** *(a fresh run can differ visually from the published clip)*
+
+> Make an eight-second product video for an orange ceramic coffee cup. Start close on the gold rim, show the latte art from above, then pull back to reveal the whole cup and saucer. Make it widescreen.
 
 <details>
-<summary>Optional local render command</summary>
+<summary>Reproduce the exact Solstice sample project (requires Blender and Python 3)</summary>
 
 ```bash
 node bin/samebutwow.mjs blender init mug --from-spec examples/mug/beats.json --size 16:9 --fps 24 --no-tts
@@ -229,7 +244,7 @@ node bin/samebutwow.mjs blender render mug --final --eevee --samples 32 --no-cap
 
 </details>
 
-[Download MP4](demo_modes/mug.mp4?raw=true) · Requires Blender and Python 3. The [model script](examples/mug/solstice.py) replaces the starter sphere. Inspect `mug/out/final.mp4` and `mug/out/final_qc.json`.
+[Download MP4](demo_modes/mug.mp4?raw=true) · [Separate Solstice sample project](examples/mug/) · Prerequisites: Blender and Python 3. The [model script](examples/mug/solstice.py) replaces the starter sphere. Inspect `mug/out/final.mp4` and `mug/out/final_qc.json`.
 
 ## Google Flow prompt packs
 

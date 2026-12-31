@@ -241,6 +241,45 @@ const blenderExample = `<section class="block shell" id="blender" aria-labelledb
     </div>
   </div>
 </section>`;
+const nightMailPrompt = t(
+  'Keep the train and illustrations. Make the tunnel moment quicker and hold on the sunrise a little longer.',
+  '保留火車和插畫。過隧道那一幕縮短一點，日出多停留一下。'
+);
+const nightMailExample = `<section class="block shell" id="night-mail" aria-labelledby="night-mail-title">
+  <div class="section-heading">
+    <div><p class="kicker">${t('Optional gallery · Asset reuse revision','延伸範例 · 沿用素材改節奏')}</p>
+    <h3 id="night-mail-title">${t('Night Mail — 8-second pacing revision','Night Mail — 8 秒節奏改版')}</h3></div>
+    <p>${t('Both cuts reuse the exact same three SVG illustrations. Only the timing in scenes.json changed: tunnel 2.0s → 1.0s, sunrise 2.5s → 3.5s.', '兩版完全沿用同一組三張 SVG 插畫，只修改 scenes.json 的秒數：隧道 2.0s → 1.0s，日出 2.5s → 3.5s。')}</p>
+  </div>
+  <div class="night-mail-demo">
+    <div class="night-mail-cuts">
+      <figure>
+        <video id="night-mail-original" controls playsinline preload="none" poster="media/night-mail-original.jpg" src="media/night-mail-original.mp4" aria-label="${t('Night Mail original 8-second cut','Night Mail 8 秒原版')}">
+          <track kind="captions" srclang="en" label="English" src="media/night-mail-original-en.vtt" ${zh?'':'default'}>
+          <track kind="subtitles" srclang="zh-Hant" label="繁體中文" src="media/night-mail-original-zh.vtt" ${zh?'default':''}>
+        </video>
+        <figcaption>${t('Original · 3.5s platform · 2.0s tunnel · 2.5s sunrise','原版 · 月台 3.5s · 隧道 2.0s · 日出 2.5s')}</figcaption>
+      </figure>
+      <figure>
+        <video id="night-mail-revised" controls playsinline preload="none" poster="media/night-mail-revised.jpg" src="media/night-mail-revised.mp4" aria-label="${t('Night Mail revised 8-second cut','Night Mail 8 秒改版')}">
+          <track kind="captions" srclang="en" label="English" src="media/night-mail-revised-en.vtt" ${zh?'':'default'}>
+          <track kind="subtitles" srclang="zh-Hant" label="繁體中文" src="media/night-mail-revised-zh.vtt" ${zh?'default':''}>
+        </video>
+        <figcaption>${t('Revision · 3.5s platform · 1.0s tunnel · 3.5s sunrise','改版 · 月台 3.5s · 隧道 1.0s · 日出 3.5s')}</figcaption>
+      </figure>
+    </div>
+    <div class="night-mail-copy">
+      ${promptBox(
+        'night-mail-prompt',
+        t('Revises an existing project · Everyday prompt','改版現有專案 · 日常口語提示詞'),
+        nightMailPrompt,
+        t('Copy Night Mail revision prompt','複製 Night Mail 改版提示詞')
+      )}
+      <p class="fine">${t('Reused: all 3 SVG illustrations and the 8-second total length. Changed: tunnel cut in half (1.0s) and sunrise extended (+1.0s). Local export using prepared artwork has 0 video-generation calls and 0 LLM tokens. AI agent use and creating new assets are accounted for separately.', '沿用：全部 3 張 SVG 插畫與 8 秒總長。修改：過隧道縮短一半（1.0s）、日出延長（+1.0s）。使用已備妥素材在本機輸出時，影片生成 API 呼叫為 0、LLM token 為 0；AI 助理用量與建立新素材另計。')}</p>
+      <p class="handoff"><a href="${repo}/tree/main/examples/night-mail">${t('Open the reproducible Night Mail SVG project','查看可重現的 Night Mail SVG 範例專案')} ↗</a></p>
+    </div>
+  </div>
+</section>`;
 const example = `<section id="demo" class="block shell" aria-labelledby="demo-title" tabindex="-1">
   <div class="section-heading">
     <div><p class="kicker">${t('A real revision · Focus timer','實際改版 · 專注計時器')}</p>
@@ -325,11 +364,13 @@ document.body.innerHTML = `
           <a href="#moon">${t('Compare Moon layouts','比較月相版型')}</a>
           <a href="#interactive">${t('Customize a demo','調整範例')}</a>
           <a href="#blender">${t('See a 3D product film','看 3D 商品影片')}</a>
+          <a href="#night-mail">${t('Night Mail timing revision','Night Mail 節奏改版')}</a>
         </nav>
       </div>
       ${moonFeature}
       ${gallery}
       ${blenderExample}
+      ${nightMailExample}
     </section>
     <div class="chapter savings-chapter">
       ${savings}
@@ -634,7 +675,7 @@ shortLandscape.addEventListener('change', updateFilmLinks);
 updateFilmLinks();
 
 const studioProVideo = $('#studio-pro-video');
-const standaloneVideos = [launchVideo, $('#blender-codex'), studioProVideo];
+const standaloneVideos = [launchVideo, $('#blender-codex'), $('#night-mail-original'), $('#night-mail-revised'), studioProVideo];
 const proDemoJump = $('.pro-demo-jump');
 proDemoJump.addEventListener('click', event => {
   if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {

@@ -1,0 +1,20 @@
+{
+  "name": "Second Coffee",
+  "look": "editorial",
+  "logo": "assets/logo.svg",
+  "voice": "en-US-AndrewNeural",
+  "colors": {
+    "bg": "#18120e",
+    "surface": "#251c16",
+    "surfaceBorder": "rgba(244, 180, 108, 0.28)",
+    "text": "#fbf6ef",
+    "muted": "#d5c4b0",
+    "accent": "#e07a3f",
+    "accent2": "#f2b866",
+    "codeBg": "#120d0a"
+  },
+  "fonts": {
+    "sans": "'Georgia', 'Noto Serif TC', serif",
+    "mono": "'SF Mono', Menlo, Consolas, monospace"
+  }
+}

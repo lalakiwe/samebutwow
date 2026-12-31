@@ -1,0 +1,37 @@
+[
+  {
+    "id": "station",
+    "layout": "feature",
+    "headline": "01 · Midnight platform",
+    "bullets": [
+      { "icon": "clock", "text": "3.5s · Unchanged opening" },
+      { "icon": "train-front", "text": "Reuses same SVG artwork" }
+    ],
+    "imagePath": "../assets/station.svg",
+    "durationSec": 3.5,
+    "transition": "wipe"
+  },
+  {
+    "id": "tunnel",
+    "layout": "feature",
+    "headline": "02 · Quicker tunnel beat",
+    "bullets": [
+      { "icon": "zap", "text": "1.0s · Shortened from 2.0s" },
+      { "icon": "layers", "text": "Zero regenerated art" }
+    ],
+    "imagePath": "../assets/tunnel.svg",
+    "durationSec": 1.0,
+    "transition": "iris"
+  },
+  {
+    "id": "sunrise",
+    "layout": "feature",
+    "headline": "03 · Longer sunrise hold",
+    "bullets": [
+      { "icon": "sun", "text": "3.5s · Extended from 2.5s" },
+      { "icon": "check-circle", "text": "8.0s total · Local MP4" }
+    ],
+    "imagePath": "../assets/sunrise.svg",
+    "durationSec": 3.5
+  }
+]

@@ -9,7 +9,7 @@ import { lucideIconExists } from "./assets.mjs";
 
 export const LAYOUTS = ["hero", "code", "bento", "feature", "cta"];
 const VIDEO_KEYS = new Set([
-  "title", "format", "look", "size", "fps", "lang", "voice", "pace", "captions", "bgm", "bgmVolume", "charsPerSec", "googleFonts",
+  "title", "format", "look", "brandKit", "size", "fps", "lang", "voice", "pace", "captions", "bgm", "bgmVolume", "charsPerSec", "googleFonts",
 ]);
 
 /** Every key a scene in scenes.json may carry (documented in SKILL.md and the README). */
@@ -165,6 +165,80 @@ export function parseFps(input) {
 export function resolveFps(cliFps, configFps) {
   const chosen = cliFps !== undefined && cliFps !== null && cliFps !== "" ? cliFps : configFps ?? 30;
   return parseFps(chosen);
+}
+
+const BRAND_COLOR_KEYS = ["bg", "surface", "surfaceBorder", "text", "muted", "accent", "accent2", "codeBg"];
+const LOGO_MIMES = { ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp" };
+
+function resolveInside(baseDir, relPath, label) {
+  if (typeof relPath !== "string" || !relPath.trim()) {
+    throw new Error(`${label} must be a non-empty relative path.`);
+  }
+  if (path.isAbsolute(relPath)) {
+    throw new Error(`${label} '${relPath}' must stay inside the project folder.`);
+  }
+  const root = path.resolve(baseDir);
+  const full = path.resolve(root, relPath);
+  if (full === root || !full.startsWith(root + path.sep)) {
+    throw new Error(`${label} '${relPath}' escapes the project folder.`);
+  }
+  if (fs.existsSync(full)) {
+    const realRoot = fs.realpathSync(root);
+    const realFull = fs.realpathSync(full);
+    if (realFull === realRoot || !realFull.startsWith(realRoot + path.sep)) {
+      throw new Error(`${label} '${relPath}' escapes the project folder.`);
+    }
+  }
+  return full;
+}
+
+/**
+ * Loads an optional brand kit JSON (`video.json` "brandKit": "brand.json") and merges its
+ * colors, fonts, logo, and default voice on top of the selected base look.
+ */
+export function resolveBrandKit(config, projectDir) {
+  const baseLook = LOOKS[config.look] || LOOKS.midnight;
+  if (!config.brandKit) {
+    return { look: { ...baseLook }, voice: config.voice, brand: null };
+  }
+  const kitPath = resolveInside(projectDir, config.brandKit, "video.json brandKit");
+  if (!fs.existsSync(kitPath)) {
+    throw new Error(`video.json: brandKit '${config.brandKit}' does not exist in ${projectDir}.`);
+  }
+  const brand = JSON.parse(fs.readFileSync(kitPath, "utf8"));
+  if (!brand || typeof brand !== "object" || Array.isArray(brand)) {
+    throw new Error(`brandKit '${config.brandKit}' must be a JSON object.`);
+  }
+  const fallbackLook = brand.look && LOOKS[brand.look] ? LOOKS[brand.look] : baseLook;
+  const merged = { ...(config.look ? baseLook : fallbackLook) };
+  if (brand.colors && typeof brand.colors === "object") {
+    for (const key of BRAND_COLOR_KEYS) {
+      if (typeof brand.colors[key] === "string" && brand.colors[key].trim()) {
+        merged[key] = brand.colors[key].trim();
+      }
+    }
+  }
+  if (brand.fonts && typeof brand.fonts === "object") {
+    if (typeof brand.fonts.sans === "string" && brand.fonts.sans.trim()) merged.fontSans = brand.fonts.sans.trim();
+    if (typeof brand.fonts.mono === "string" && brand.fonts.mono.trim()) merged.fontMono = brand.fonts.mono.trim();
+  }
+  if (typeof brand.name === "string" && brand.name.trim()) {
+    merged.brandName = brand.name.trim();
+  }
+  if (brand.logo) {
+    const logoPath = resolveInside(path.dirname(kitPath), brand.logo, "brandKit logo");
+    if (!fs.existsSync(logoPath)) {
+      throw new Error(`brandKit logo '${brand.logo}' does not exist.`);
+    }
+    const ext = path.extname(logoPath).toLowerCase();
+    const mime = LOGO_MIMES[ext];
+    if (!mime) {
+      throw new Error(`brandKit logo '${brand.logo}' has unsupported type '${ext}'. Use SVG, PNG, JPG, or WebP.`);
+    }
+    merged.brandLogoDataUri = `data:${mime};base64,${fs.readFileSync(logoPath).toString("base64")}`;
+  }
+  const voice = config.voice || (typeof brand.voice === "string" && brand.voice.trim() ? brand.voice.trim() : undefined);
+  return { look: merged, voice, brand };
 }
 
 /** Throws on values the renderer cannot honor; returns warnings for keys it does not know. */
