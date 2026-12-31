@@ -291,9 +291,9 @@ const batch1Cards = [
 ];
 const showcaseStrip = `<section class="block shell showcase-strip" id="social-gallery" aria-labelledby="social-gallery-title">
   <div class="section-heading">
-    <div><p class="kicker">${t('20-video library · Batch 1 live','20 支跨平台圖庫 · 首發 6 支')}</p>
+    <div><p class="kicker">${t('20-video library · All 20 live','20 支跨平台圖庫 · 全部 20 支已上線')}</p>
     <h3 id="social-gallery-title">${t('Scroll-stopping social examples','社群停滑範例與互動預覽')}</h3></div>
-    <p>${t('15–60s demos across TikTok/Reels, IG Feed, LinkedIn, and YouTube/X — with 0–2s hooks, copyable prompts, and interactive HTML previews.','涵蓋 TikTok/Reels、IG、LinkedIn 與 YouTube/X 的 15–60 秒範例，每支附 0–2 秒 Hook、可複製 Prompt 與互動 HTML 預覽。')}</p>
+    <p>${t('15–60s demos across TikTok/Reels, IG Feed, LinkedIn, and YouTube/X — with 0–2s hooks, copyable prompts, and 17 interactive HTML previews.','涵蓋 TikTok/Reels、IG、LinkedIn 與 YouTube/X 的 15–60 秒範例，每支附 0–2 秒 Hook、可複製 Prompt 與 17 個互動 HTML 預覽。')}</p>
   </div>
   <div class="showcase-strip-grid">
     ${batch1Cards.map(([id, slug, meta, title, hook]) => `<a class="strip-card" href="gallery/${zh ? '?lang=zh&' : '?'}filter=batch1">
@@ -302,7 +302,7 @@ const showcaseStrip = `<section class="block shell showcase-strip" id="social-ga
       <span>${meta} · ${hook}</span>
     </a>`).join('')}
   </div>
-  <p class="handoff" style="margin-top:16px"><a class="secondary" href="gallery/${zh ? '?lang=zh' : ''}">${t('Browse all 20 prompts & 5 interactive HTML demos →','瀏覽全部 20 組 Prompt 與 5 個互動 HTML →')}</a></p>
+  <p class="handoff" style="margin-top:16px"><a class="secondary" href="gallery/${zh ? '?lang=zh' : ''}">${t('Browse all 20 videos & 17 interactive HTML demos →','瀏覽全部 20 支影片與 17 個互動 HTML →')}</a></p>
 </section>`;
 const example = `<section id="demo" class="block shell" aria-labelledby="demo-title" tabindex="-1">
   <div class="section-heading">
