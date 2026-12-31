@@ -280,6 +280,54 @@ const nightMailExample = `<section class="block shell" id="night-mail" aria-labe
     </div>
   </div>
 </section>`;
+const flagshipBase = 'https://github.com/lalakiwe/samebutwow/releases/download/flagship-demos';
+const flagshipItems = [
+  {
+    id: '09',
+    slug: '09-round-windows',
+    tag: t('Editorial Explainer · 17s', '工程科普短片 · 17 秒'),
+    title: t('Why Airplane Windows Are Round', '為什麼飛機窗戶是圓角的？'),
+    note: t('4 Nano Banana plates + HUD + FX + −14 LUFS VO', '4 張滿版插畫＋工程 HUD＋動態特效＋旁白'),
+  },
+  {
+    id: '01',
+    slug: '01-anc-headphones',
+    tag: t('Product Ad · 13s', '商品廣告 · 13 秒'),
+    title: t('ANC Headphones — Silence in 1s', '降噪無線耳機・1 秒切靜音'),
+    note: t('Exploded titanium driver + live waveform + VO', '鈦金屬爆炸圖＋動態聲波＋旁白'),
+  },
+  {
+    id: '02',
+    slug: '02-blender-desk-lamp',
+    tag: t('Blender 3D · 8s', 'Blender 3D · 8 秒'),
+    title: t('Magnetic Aluminum Desk Lamp', '磁吸鋁合金極簡桌燈'),
+    note: t('Real Blender 5.3 Eevee · 2700K→5000K sweep', '真實 Blender 5.3 Eevee 渲染＋色溫掃光'),
+  },
+  {
+    id: '17',
+    slug: '17-kyoto-rainy-alley',
+    tag: t('Visual Story · 15s', '視覺短片 · 15 秒'),
+    title: t('Kyoto Rainy Alley to Golden Dawn', '京都雨夜巷弄到金色破曉'),
+    note: t('4 cinema stills + animated rain + piano BGM', '4 張電影靜圖＋動態雨絲＋鋼琴配樂'),
+  },
+];
+const flagshipSection = `<section class="block shell flagship-section" id="flagship-shorts" aria-labelledby="flagship-title">
+  <div class="section-heading">
+    <div><p class="kicker">${t('Curated 9:16 shorts · Quality over quantity','精選 9:16 代表作・寧缺勿濫')}</p>
+    <h3 id="flagship-title">${t('Four vertical flagship demos','4 支高質感直式代表作')}</h3></div>
+    <p>${t('Built from high-craft Nano Banana plates, real Blender 3D rendering, kinetic HUD overlays, and SameButWow audio normalization. Press play on any card.','結合 Nano Banana 滿版主視覺、真實 Blender 3D 渲染、動態 HUD 字幕與 SameButWow −14 LUFS 音訊正規化。點開即可播放。')}</p>
+  </div>
+  <div class="flagship-grid">
+    ${flagshipItems.map((item) => `<figure class="flagship-card">
+      <video controls playsinline preload="none" poster="${flagshipBase}/${item.slug}.jpg" src="${flagshipBase}/${item.slug}.mp4" aria-label="${item.title}"></video>
+      <figcaption>
+        <span class="flagship-tag">${item.tag}</span>
+        <strong>#${item.id} ${item.title}</strong>
+        <small>${item.note}</small>
+      </figcaption>
+    </figure>`).join('')}
+  </div>
+</section>`;
 const example = `<section id="demo" class="block shell" aria-labelledby="demo-title" tabindex="-1">
   <div class="section-heading">
     <div><p class="kicker">${t('A real revision · Focus timer','實際改版 · 專注計時器')}</p>
@@ -371,6 +419,7 @@ document.body.innerHTML = `
       ${gallery}
       ${blenderExample}
       ${nightMailExample}
+      ${flagshipSection}
     </section>
     <div class="chapter savings-chapter">
       ${savings}
