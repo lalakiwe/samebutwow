@@ -1,0 +1,31 @@
+[
+  {
+    "id": "hook",
+    "layout": "hero",
+    "badge": "BRAND KIT DEMO",
+    "icon": "coffee",
+    "headline": "Roasted to order.",
+    "subheadline": "Logo, palette, fonts and voice loaded from one brand.json.",
+    "durationSec": 2.5,
+    "transition": "iris"
+  },
+  {
+    "id": "pillars",
+    "layout": "feature",
+    "headline": "One brand kit, every cut.",
+    "bullets": [
+      { "icon": "palette", "text": "Locked colors from brand.json" },
+      { "icon": "type", "text": "Brand typography & top-left logo" },
+      { "icon": "mic", "text": "Default voice ready for narration" }
+    ],
+    "durationSec": 3.5,
+    "transition": "diagonal"
+  },
+  {
+    "id": "cta",
+    "layout": "cta",
+    "headline": "Swap brand.json, keep the timeline.",
+    "ctaPill": "Brew fresh",
+    "durationSec": 2
+  }
+]

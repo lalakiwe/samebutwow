@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <defs>
+    <linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="42%" stop-color="#b45309"/>
+      <stop offset="75%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#fde68a"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#dawn)"/>
+  <!-- Rising sun -->
+  <circle cx="480" cy="310" r="108" fill="#fffbeb" opacity="0.92"/>
+  <circle cx="480" cy="310" r="148" fill="#fde68a" opacity="0.28"/>
+  <!-- Distant hills -->
+  <path d="M0 365 Q210 295 430 350 T960 335 L960 540 L0 540 Z" fill="#451a03" opacity="0.65"/>
+  <!-- Coastal viaduct -->
+  <rect x="0" y="378" width="960" height="22" fill="#1c1917"/>
+  <g fill="#1c1917">
+    <path d="M40 400 h130 v140 h-30 v-75 a35 35 0 0 0 -70 0 v75 h-30 Z"/>
+    <path d="M210 400 h130 v140 h-30 v-75 a35 35 0 0 0 -70 0 v75 h-30 Z"/>
+    <path d="M380 400 h130 v140 h-30 v-75 a35 35 0 0 0 -70 0 v75 h-30 Z"/>
+    <path d="M550 400 h130 v140 h-30 v-75 a35 35 0 0 0 -70 0 v75 h-30 Z"/>
+    <path d="M720 400 h130 v140 h-30 v-75 a35 35 0 0 0 -70 0 v75 h-30 Z"/>
+  </g>
+  <!-- Mail train crossing into sunrise -->
+  <rect x="190" y="328" width="560" height="50" rx="10" fill="#1e293b"/>
+  <rect x="190" y="362" width="560" height="8" fill="#e07a3f"/>
+  <g fill="#fef3c7">
+    <rect x="220" y="340" width="44" height="16" rx="3"/>
+    <rect x="282" y="340" width="44" height="16" rx="3"/>
+    <rect x="344" y="340" width="44" height="16" rx="3"/>
+    <rect x="406" y="340" width="44" height="16" rx="3"/>
+    <rect x="468" y="340" width="44" height="16" rx="3"/>
+    <rect x="530" y="340" width="44" height="16" rx="3"/>
+    <rect x="592" y="340" width="44" height="16" rx="3"/>
+    <rect x="654" y="340" width="44" height="16" rx="3"/>
+  </g>
+  <text x="64" y="492" fill="#fef3c7" font-family="system-ui, sans-serif" font-size="22" font-weight="700" letter-spacing="2">NIGHT MAIL · SUNRISE ARRIVAL</text>
+</svg>

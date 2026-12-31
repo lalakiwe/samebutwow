@@ -566,6 +566,14 @@ body:has(.enlarged){overflow:hidden}
 .blender-instructions .fine{margin:14px 0 8px}
 @media(max-width:680px){.blender-demo{grid-template-columns:1fr}}
 
+.night-mail-demo{display:grid;gap:22px}
+.night-mail-cuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2.4vw,26px)}
+.night-mail-cuts video{width:100%;aspect-ratio:16/9;border-radius:var(--radius)}
+.night-mail-cuts figcaption{margin-top:10px;color:var(--muted);font-size:14px}
+.night-mail-copy .prompt{margin:0}
+.night-mail-copy .fine{margin:14px 0 8px}
+@media(max-width:680px){.night-mail-cuts{grid-template-columns:1fr}}
+
 .moon-preview-nav{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 22px;margin-bottom:16px;scroll-margin-top:16px}
 .moon-preview-nav[hidden]{display:none}
 .moon-preview-nav p{color:var(--muted);font-size:14px;margin-top:5px}

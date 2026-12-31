@@ -73,3 +73,17 @@ test("DT-4: prompt gallery links resolve to real references/demos and both READM
   assert.match(read("README.md"), /## Zero-key capability ladder/);
   assert.match(read("README.zh-TW.md"), /## 零金鑰能力階梯/);
 });
+
+test("DT-5: READMEs group examples by use case (#21) and use customer-voice Solstice prompts (#40)", () => {
+  const en = read("README.md");
+  const zh = read("README.zh-TW.md");
+  assert.match(en, /## Examples by use case/);
+  assert.match(zh, /## 依使用情境找範例/);
+  for (const rel of ["examples/brand-kit/", "examples/anti-template/", "examples/night-mail/"]) {
+    assert.ok(en.includes(rel), `README.md should link ${rel}`);
+    assert.ok(zh.includes(rel), `README.zh-TW.md should link ${rel}`);
+    assert.ok(fs.existsSync(path.join(ROOT, rel)), `${rel} should exist`);
+  }
+  assert.match(en, /Make an eight-second product video for an orange ceramic coffee cup\./);
+  assert.match(zh, /幫我做一支 8 秒的橘色陶瓷咖啡杯商品影片。/);
+});

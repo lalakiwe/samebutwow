@@ -4,7 +4,7 @@ import os from "node:os";
 import { execFileSync } from "node:child_process";
 import { ENV_WITH_PATH, loadPlaywright, launchChrome } from "./env.mjs";
 import { LOOKS, SIZES } from "./presets.mjs";
-import { loadProject, resolveFps } from "./project.mjs";
+import { loadProject, resolveBrandKit, resolveFps } from "./project.mjs";
 import { COLOR_VF, FASTSTART, h264Args, movieTimescaleArgs, muxDuration } from "./encode.mjs";
 import { buildAudioMaster, findBgm, loudnessFilter, measureLoudness, mixWithBgm } from "./audio.mjs";
 import { pickTextColor } from "./color.mjs";
@@ -361,6 +361,10 @@ export async function buildSceneHtml(scene, look, sizeCfg, currentSec, durationS
     }
   }
 
+  const brandHtml = look.brandLogoDataUri
+    ? `<div class="sf-brand"><img src="${look.brandLogoDataUri}" alt="${esc(look.brandName || "Brand")}">${look.brandName ? `<span>${esc(look.brandName)}</span>` : ""}</div>`
+    : "";
+
   // On-screen captions (video.json "captions": "bold" | "subtle"): the narration line being spoken,
   // placed at the bottom edge of the safe area.
   const captionMode = Object.hasOwn(CAPTION_FONT_SHARE, renderOpts.captions || "") && !transparent ? renderOpts.captions : null;
@@ -462,6 +466,8 @@ ${fontAssets.headLinks}
   .sf-caption.bold span, .sf-caption.large span { font-weight: 800; }
   .sf-caption.subtle span { font-weight: 600; background: rgba(8, 10, 16, 0.5); }
   .sf-hud { position: fixed; top: ${Math.max(24, safePadding.top - 48)}px; right: ${Math.max(28, safePadding.right)}px; white-space: nowrap; font-family: ${look.fontMono}; font-size: 16px; color: ${look.muted}; background: ${look.surface}; border: 1px solid ${look.surfaceBorder}; padding: 6px 14px; border-radius: 999px; z-index: 15; display: flex; align-items: center; gap: 10px; }
+  .sf-brand { position: fixed; top: ${Math.max(24, safePadding.top - 48)}px; left: ${Math.max(28, safePadding.left)}px; display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 10px; border-radius: 999px; background: ${look.surface}; border: 1px solid ${look.surfaceBorder}; font-size: 16px; font-weight: 700; color: ${look.text}; z-index: 15; }
+  .sf-brand img { width: 24px; height: 24px; object-fit: contain; display: block; }
   .sf-stitch span, .sf-tape span { display: inline-block; height: 4px; background: ${look.accent}; border-radius: 4px; min-width: 12px; max-width: 120px; }
   .center-stack { text-align: center; max-width: 92%; display: flex; flex-direction: column; align-items: center; gap: ${u(28)}; }
   .icon-badge { display: inline-flex; padding: ${u(18)}; border-radius: ${u(22)}; background: ${look.accent}1a; border: 1px solid ${look.accent}44; }
@@ -521,6 +527,7 @@ ${fontAssets.headLinks}
 </head>
 <body>
   <div class="stage">${bodyHtml}</div>
+  ${brandHtml}
   ${hudHtml}
   ${captionHtml}
   ${morphHtml}
@@ -546,7 +553,7 @@ export async function renderProject(projectDir, opts = {}) {
   if (transparent && outFormat !== "mov") {
     throw new Error("--transparent needs an alpha-capable file: use --format mov (ProRes 4444). MP4/H.264 and this GIF export cannot carry transparency.");
   }
-  const look = LOOKS[config.look] || LOOKS.midnight;
+  const { look, voice: brandVoice } = resolveBrandKit(config, projectDir);
   const fpsInfo = resolveFps(opts.fps, config.fps);
   const fps = fpsInfo.value;
   const { browsers: browserCount } = captureLayout(opts.workers); // validated before any work starts
@@ -613,7 +620,7 @@ export async function renderProject(projectDir, opts = {}) {
         if (b.truncated) budgetWarnings.push(`${scene.id}: narration ${b.originalLength} chars exceeds budget (${b.maxChars} chars)`);
       }
       const tts = synthesizeSceneAudio(scene, tmpDir, {
-        voice: opts.voice || config.voice,
+        voice: opts.voice || brandVoice,
         pace: config.pace || 1.0,
         noTts: opts.noTts || outFormat === "gif",
         offline,

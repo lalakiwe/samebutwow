@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b132b"/>
+      <stop offset="65%" stop-color="#1c2541"/>
+      <stop offset="100%" stop-color="#3a506b"/>
+    </linearGradient>
+    <radialGradient id="lamp" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffd166" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#ffd166" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#sky)"/>
+  <circle cx="770" cy="110" r="46" fill="#fef3c7" opacity="0.92"/>
+  <circle cx="786" cy="100" r="42" fill="#141d38"/>
+  <g fill="#f8fafc" opacity="0.7">
+    <circle cx="140" cy="90" r="2.2"/><circle cx="290" cy="65" r="1.8"/><circle cx="460" cy="110" r="2.4"/>
+    <circle cx="610" cy="72" r="1.6"/><circle cx="880" cy="150" r="2"/><circle cx="210" cy="145" r="1.5"/>
+  </g>
+  <path d="M0 350 Q240 280 480 330 T960 310 L960 540 L0 540 Z" fill="#111827"/>
+  <!-- Platform & canopy -->
+  <rect x="0" y="385" width="960" height="155" fill="#1f2937"/>
+  <rect x="0" y="385" width="960" height="10" fill="#f59e0b" opacity="0.8"/>
+  <!-- Brass station lamp -->
+  <circle cx="180" cy="245" r="95" fill="url(#lamp)"/>
+  <rect x="176" y="245" width="8" height="145" fill="#475569"/>
+  <circle cx="180" cy="242" r="14" fill="#fde68a"/>
+  <!-- Mail train -->
+  <rect x="270" y="295" width="520" height="90" rx="14" fill="#2b3a55" stroke="#94a3b8" stroke-width="3"/>
+  <rect x="270" y="355" width="520" height="14" fill="#e07a3f"/>
+  <g fill="#fde68a">
+    <rect x="310" y="315" width="54" height="28" rx="5"/>
+    <rect x="382" y="315" width="54" height="28" rx="5"/>
+    <rect x="454" y="315" width="54" height="28" rx="5"/>
+    <rect x="526" y="315" width="54" height="28" rx="5"/>
+    <rect x="598" y="315" width="54" height="28" rx="5"/>
+    <rect x="670" y="315" width="54" height="28" rx="5"/>
+  </g>
+  <polygon points="790,322 930,290 930,378 790,348" fill="#fef08a" opacity="0.32"/>
+  <text x="64" y="476" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="22" font-weight="700" letter-spacing="2">NIGHT MAIL · DEPARTURE</text>
+</svg>

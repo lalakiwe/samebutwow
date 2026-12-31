@@ -1,0 +1,37 @@
+[
+  {
+    "id": "station",
+    "layout": "feature",
+    "headline": "01 · Midnight platform",
+    "bullets": [
+      { "icon": "clock", "text": "3.5s · Letters aboard" },
+      { "icon": "train-front", "text": "Same SVG artwork" }
+    ],
+    "imagePath": "../assets/station.svg",
+    "durationSec": 3.5,
+    "transition": "wipe"
+  },
+  {
+    "id": "tunnel",
+    "layout": "feature",
+    "headline": "02 · Through the tunnel",
+    "bullets": [
+      { "icon": "zap", "text": "2.0s · Original tunnel hold" },
+      { "icon": "layers", "text": "Zero regenerated art" }
+    ],
+    "imagePath": "../assets/tunnel.svg",
+    "durationSec": 2.0,
+    "transition": "iris"
+  },
+  {
+    "id": "sunrise",
+    "layout": "feature",
+    "headline": "03 · Coastal sunrise",
+    "bullets": [
+      { "icon": "sun", "text": "2.5s · Original sunrise hold" },
+      { "icon": "check-circle", "text": "8.0s total · Local MP4" }
+    ],
+    "imagePath": "../assets/sunrise.svg",
+    "durationSec": 2.5
+  }
+]

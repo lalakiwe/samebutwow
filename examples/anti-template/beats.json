@@ -1,0 +1,23 @@
+{
+  "title": "ONE INPUT, THREE STYLES",
+  "beats": [
+    {
+      "id": "signal",
+      "title": "01 / Signal",
+      "narration": "Start with one shared brief.",
+      "durationSec": 2.5
+    },
+    {
+      "id": "craft",
+      "title": "02 / Craft",
+      "narration": "Swap the visual kit, keep the timing.",
+      "durationSec": 3.0
+    },
+    {
+      "id": "ship",
+      "title": "03 / Ship",
+      "narration": "Render locally in three distinct looks.",
+      "durationSec": 2.5
+    }
+  ]
+}
