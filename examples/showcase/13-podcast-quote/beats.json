@@ -1,0 +1,8 @@
+{
+  "title": "EP.42 · HOT TAKE",
+  "beats": [
+    { "id": "quote", "title": "90% 的 MVP 死在太早寫碼", "narration": "Ninety percent of MVPs die from coding too early.", "durationSec": 11.0 },
+    { "id": "proof", "title": "先驗證需求，再寫第一行", "narration": "Validate the demand before your first commit.", "durationSec": 11.0 },
+    { "id": "cta", "title": "完整收聽 EP.42", "narration": "Listen to the full episode wherever you get podcasts.", "durationSec": 8.0 }
+  ]
+}

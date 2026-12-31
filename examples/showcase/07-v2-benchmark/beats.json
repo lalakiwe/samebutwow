@@ -1,0 +1,9 @@
+{
+  "title": "V2.0 · 17× FASTER",
+  "beats": [
+    { "id": "hook", "title": "3.20s → 0.18s 冷啟動", "narration": "Cold start dropped from 3.2 seconds to 180 milliseconds.", "durationSec": 8.0 },
+    { "id": "mem", "title": "記憶體用量下降 62%", "narration": "Memory footprint fell sixty-two percent.", "durationSec": 10.0 },
+    { "id": "upgrade", "title": "零痛點升級 · 3 項重點", "narration": "Drop-in upgrade with zero breaking changes.", "durationSec": 10.0 },
+    { "id": "cta", "title": "npm install pkg@2", "narration": "Upgrade today in one command.", "durationSec": 7.0 }
+  ]
+}

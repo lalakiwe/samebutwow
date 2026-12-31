@@ -1,0 +1,9 @@
+{
+  "title": "DNS IN 50 MS",
+  "beats": [
+    { "id": "hook", "title": "50ms 繞地球半圈", "narration": "Fifty milliseconds from Enter to IP address.", "durationSec": 12.0 },
+    { "id": "cache", "title": "01 / 本機與瀏覽器快取", "narration": "First check your local cache.", "durationSec": 14.0 },
+    { "id": "root", "title": "02 / 遞迴 → 根 → TLD 伺服器", "narration": "Ask recursive, root, and TLD servers.", "durationSec": 18.0 },
+    { "id": "auth", "title": "03 / 權威伺服器回傳 IP", "narration": "The authoritative server returns the IP.", "durationSec": 16.0 }
+  ]
+}

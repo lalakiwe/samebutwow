@@ -1,0 +1,9 @@
+{
+  "title": "MAGNETIC DESK LAMP",
+  "beats": [
+    { "id": "snap", "title": "一吸就亮，色溫隨手轉", "narration": "Snap the magnetic arm on in one motion.", "durationSec": 4.5 },
+    { "id": "temp", "title": "2700K → 5000K 無段調光", "narration": "Slide smoothly from warm amber to crisp daylight.", "durationSec": 5.0 },
+    { "id": "build", "title": "航太級陽極鋁合金", "narration": "Machined aluminum built for quiet desks.", "durationSec": 4.5 },
+    { "id": "cta", "title": "限時早鳥 · 免運直送", "narration": "Order now with free shipping.", "durationSec": 4.0 }
+  ]
+}

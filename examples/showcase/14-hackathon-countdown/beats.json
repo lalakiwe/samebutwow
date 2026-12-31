@@ -1,0 +1,8 @@
+{
+  "title": "AI HACKATHON · 12 LEFT",
+  "beats": [
+    { "id": "count", "title": "AI 創作黑客松・剩 12 席", "narration": "Only twelve seats left for our weekend AI hackathon.", "durationSec": 6.5 },
+    { "id": "speakers", "title": "3 位實戰講者・現場 Demo", "narration": "Three hands-on builders shipping live on stage.", "durationSec": 7.5 },
+    { "id": "cta", "title": "立即卡位・週六見", "narration": "Claim your seat before it sells out.", "durationSec": 6.0 }
+  ]
+}

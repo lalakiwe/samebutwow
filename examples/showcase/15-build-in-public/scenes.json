@@ -1,0 +1,31 @@
+[
+  {
+    "id": "hook",
+    "layout": "hero",
+    "badge": "BUILD IN PUBLIC · WEEK 4",
+    "icon": "trending-up",
+    "headline": "廣告費 $0，第 4 週真實數據",
+    "subheadline": "0 → 420 GitHub stars · 2 live marketplace skills · 11 waitlist signups",
+    "durationSec": 8.0,
+    "transition": "iris"
+  },
+  {
+    "id": "shipped",
+    "layout": "bento",
+    "headline": "Three things shipped this week.",
+    "cards": [
+      { "icon": "rocket", "title": "One-Command Setup", "body": "npx setup across macOS, Linux & Windows" },
+      { "icon": "palette", "title": "Brand Kit Support", "body": "Logo, colors, fonts & voice in brand.json" },
+      { "icon": "layout-grid", "title": "20-Video Gallery", "body": "Copyable prompts & interactive HTML previews" }
+    ],
+    "durationSec": 14.0,
+    "transition": "diagonal"
+  },
+  {
+    "id": "cta",
+    "layout": "cta",
+    "headline": "Next week: Cloud Beta MVP.",
+    "ctaPill": "Follow the build",
+    "durationSec": 8.0
+  }
+]

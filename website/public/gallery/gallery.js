@@ -10,9 +10,9 @@
   const repoBase = window.SHOWCASE_REPO_BASE;
 
   const filters = [
-    ["all", t("All (20)", "全部 (20)")],
-    ["batch1", t("Batch 1 Videos (6)", "首發影片 (6)")],
-    ["interactive", t("Interactive HTML (5)", "互動 HTML (5)")],
+    ["all", t("All Videos (20)", "全部影片 (20)")],
+    ["interactive", t("Interactive HTML (17)", "互動 HTML (17)")],
+    ["batch1", t("Batch 1 Featured (6)", "精選首發 (6)")],
     ["9:16", "9:16"],
     ["4:5", "4:5"],
     ["16:9", "16:9"],
@@ -96,15 +96,15 @@
       const revision = zh ? item.revision.zh : item.revision.en;
       const platform = zh ? item.platform.zh : item.platform.en;
       const engine = zh ? item.engine.zh : item.engine.en;
-      const posterHtml = item.batch1
+      const posterHtml = item.hasVideo
         ? `<img src="${releaseBase}/${item.slug}.jpg" loading="lazy" alt="${esc(title)}">`
-        : `<div class="g-poster-placeholder"><strong>#${item.id} · ${esc(item.aspect)} · ${esc(item.duration)}</strong><br>${t("Prompt-ready blueprint · Batch 2", "完整 Prompt 已就緒 · 第二批渲染")}</div>`;
+        : `<div class="g-poster-placeholder"><strong>#${item.id} · ${esc(item.aspect)} · ${esc(item.duration)}</strong><br>${t("Prompt-ready blueprint", "完整 Prompt 已就緒")}</div>`;
       return `
         <article class="g-card" data-id="${item.id}">
           <div class="g-card-top">
             <span class="g-badge">${esc(item.aspect)} · ${esc(item.duration)}</span>
             <div style="display:flex;gap:6px;flex-wrap:wrap">
-              ${item.batch1 ? `<span class="g-badge b1">${t("Batch 1 Video", "首發影片")}</span>` : ""}
+              ${item.hasVideo ? `<span class="g-badge b1">${t("MP4 Ready", "含 MP4")}</span>` : ""}
               ${item.interactive ? `<span class="g-badge html">${t("Interactive HTML", "互動 HTML")}</span>` : ""}
             </div>
           </div>
@@ -129,9 +129,9 @@
             <p class="g-prompt-text">${esc(revision)}</p>
           </div>
           <div class="g-actions">
-            ${item.batch1 ? `<button type="button" class="btn primary" data-video="${releaseBase}/${item.slug}.mp4" data-title="${esc(title)}">${t("▶ Play MP4", "▶ 播放影片")}</button>` : ""}
+            ${item.hasVideo ? `<button type="button" class="btn primary" data-video="${releaseBase}/${item.slug}.mp4" data-title="${esc(title)}">${t("▶ Play MP4", "▶ 播放影片")}</button>` : ""}
             ${item.interactive ? `<button type="button" class="btn secondary" data-html="interactive/${item.slug}.html" data-title="${esc(title)}">${t("Interactive HTML", "互動 HTML")}</button>` : ""}
-            ${item.batch1 ? `<a class="btn" href="${repoBase}/examples/showcase/${item.slug}">${t("OSS Source", "開源原始碼")} ↗</a>` : ""}
+            <a class="btn" href="${repoBase}/examples/showcase/${item.slug}">${t("OSS Source", "開源原始碼")} ↗</a>
           </div>
         </article>`;
     }).join("");

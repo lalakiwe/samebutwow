@@ -1,0 +1,8 @@
+{
+  "title": "PRICING SIMPLIFIED",
+  "beats": [
+    { "id": "hook", "title": "刪掉 15 格，付費率 +38%", "narration": "Removing fifteen table cells lifted conversion 38 percent.", "durationSec": 6.0 },
+    { "id": "tiers", "title": "3 張清爽方案卡片", "narration": "Free, Pro, and Team at a single glance.", "durationSec": 10.0 },
+    { "id": "cta", "title": "簡單定價，更高轉換", "narration": "Less friction means faster upgrades.", "durationSec": 9.0 }
+  ]
+}

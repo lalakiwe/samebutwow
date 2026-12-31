@@ -1,0 +1,2140 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>V2.0 · 17× FASTER</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #161922;
+    --card: #1e2330;
+    --card-hover: #272d3d;
+    --border: rgba(245, 208, 123, 0.16);
+    --text: #f1ece1;
+    --muted: #9aa3b2;
+    --accent: #f5d07b;
+    --accent-2: #38bdf8;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    width: 100%; height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "PingFang TC", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    overflow: hidden;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    width: 100%;
+    height: 100%;
+  }
+  body.headless .layout {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: 1fr !important;
+  }
+  body.headless .sidebar,
+  body.headless .hud,
+  body.headless .topbar,
+  body.headless .safe-zone-overlay {
+    display: none !important;
+  }
+  body.headless .stage-wrap {
+    padding: 0;
+    background: #000;
+  }
+  body.headless canvas#stage {
+    border-radius: 0;
+    box-shadow: none;
+    width: 100vw;
+    height: 100vh;
+    max-width: 100vw;
+    max-height: 100vh;
+    object-fit: contain;
+  }
+  .main-col {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at center, #1b2232 0%, #0b0e14 100%);
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    background: rgba(15, 17, 23, 0.72);
+    backdrop-filter: blur(8px);
+    gap: 12px;
+    z-index: 4;
+  }
+  .topbar-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pill-btn {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .pill-btn:hover { background: var(--card-hover); }
+  .pill-btn.active {
+    background: rgba(245, 208, 123, 0.18);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .stage-wrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 20px 84px;
+    overflow: hidden;
+  }
+  .canvas-frame {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    max-height: 100%;
+  }
+  canvas#stage {
+    max-width: 100%;
+    max-height: calc(100vh - 140px);
+    border-radius: 14px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(245, 208, 123, 0.16);
+    background: #fff;
+    display: block;
+  }
+  .safe-zone-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: 14px;
+    display: none;
+  }
+  .safe-zone-overlay.visible { display: block; }
+  .safe-zone-inner {
+    position: absolute;
+    top: 11%;
+    bottom: 18%;
+    left: 6%;
+    right: 13%;
+    border: 1.5px dashed rgba(56, 189, 248, 0.72);
+    border-radius: 8px;
+  }
+  .safe-zone-inner::after {
+    content: "9:16 SOCIAL SAFE ZONE";
+    position: absolute;
+    top: -18px;
+    left: 0;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: rgba(56, 189, 248, 0.9);
+  }
+  .hud {
+    position: absolute;
+    left: 22px;
+    right: 22px;
+    bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(22, 25, 34, 0.88);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    z-index: 4;
+  }
+  .hud button {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .hud button.primary {
+    background: var(--accent);
+    color: #1c160c;
+    border-color: transparent;
+  }
+  .hud input[type="range"] {
+    flex: 1;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .hud .beat-lbl {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent-2);
+    min-width: 72px;
+  }
+  .hud .time-lbl {
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    color: var(--muted);
+    min-width: 88px;
+    text-align: right;
+  }
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    height: 100%;
+    overflow: hidden;
+  }
+  .sidebar-head {
+    padding: 14px 14px 10px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  }
+  .sidebar-title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .sidebar-title-row h1 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .sidebar-title-row span {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: monospace;
+  }
+  .search-box {
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(245, 208, 123, 0.22);
+    background: #0d1017;
+    color: var(--text);
+    font-size: 12.5px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .style-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .cat-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .cat-title {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .style-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .style-card {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 6px;
+    border-radius: 10px;
+    border: 1px solid rgba(245, 208, 123, 0.14);
+    background: var(--card);
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.14s, background 0.14s, transform 0.1s;
+  }
+  .style-card:hover {
+    background: var(--card-hover);
+    border-color: rgba(245, 208, 123, 0.45);
+  }
+  .style-card.active {
+    background: rgba(245, 208, 123, 0.14);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(245, 208, 123, 0.3);
+  }
+  .style-swatch {
+    width: 100%;
+    height: 30px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    position: relative;
+    overflow: hidden;
+  }
+  .style-swatch-dot {
+    position: absolute;
+    right: 6px;
+    bottom: 5px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.35);
+  }
+  .style-card-name {
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .style-card-id {
+    font-size: 9.5px;
+    color: var(--muted);
+    font-family: monospace;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @media (max-width: 860px) {
+    .layout {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr 290px;
+    }
+    .sidebar {
+      border-left: none;
+      border-top: 1px solid var(--border);
+    }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="main-col">
+    <div class="topbar">
+      <div class="topbar-title">V2.0 · 17× FASTER</div>
+      <div class="topbar-actions">
+        <button class="pill-btn" data-aspect="9:16">9:16</button>
+        <button class="pill-btn" data-aspect="4:5">4:5</button>
+        <button class="pill-btn" data-aspect="1:1">1:1</button>
+        <button class="pill-btn" data-aspect="16:9">16:9</button>
+        <button class="pill-btn" id="safeZoneBtn">Safe Zone</button>
+      </div>
+    </div>
+    <div class="stage-wrap">
+      <div class="canvas-frame">
+        <canvas id="stage"></canvas>
+        <div id="safeZoneOverlay" class="safe-zone-overlay">
+          <div class="safe-zone-inner"></div>
+        </div>
+      </div>
+    </div>
+    <div class="hud">
+      <button id="playBtn" class="primary">Pause</button>
+      <button id="restartBtn">Restart</button>
+      <span id="beatLbl" class="beat-lbl">Beat 1 / 4</span>
+      <input id="scrubber" type="range" min="0" max="35" step="0.02" value="0" />
+      <span id="timeLbl" class="time-lbl">0.00s / 35.00s</span>
+    </div>
+  </div>
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <div class="sidebar-title-row">
+        <h1>35 種視覺風格</h1>
+        <span id="styleCountLbl">35 / 35</span>
+      </div>
+      <input id="searchBox" class="search-box" type="search" placeholder="搜尋風格 (例: riso, sumi-e, embroidery)..." />
+    </div>
+    <div id="styleList" class="style-list"></div>
+  </aside>
+</div>
+
+<script>
+/**
+ * SameButWow Mode 1C Reusable Procedural Style Kits (All 35 Styles)
+ * Every kit uses deterministic seeded math (no Math.random()) and supports
+ * progressive reveal (0..1) so marks draw in authentic medium order.
+ */
+
+function createRNG(seed) {
+  let s = seed >>> 0;
+  return function nextRand() {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+function clamp(v, lo, hi) {
+  return Math.max(lo, Math.min(hi, v));
+}
+
+function easeOutExpo(x) {
+  const t = clamp(x, 0, 1);
+  return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
+}
+
+function easeInOutCos(x) {
+  return 0.5 - 0.5 * Math.cos(Math.PI * clamp(x, 0, 1));
+}
+
+function springOut(x) {
+  const t = clamp(x, 0, 1);
+  if (t >= 1) return 1;
+  return 1 - Math.exp(-6.5 * t) * Math.cos(t * Math.PI * 3.2);
+}
+
+function hash2(a, b, seed = 0) {
+  const n = Math.sin(a * 12.9898 + b * 78.233 + seed * 37.719) * 43758.5453;
+  return n - Math.floor(n);
+}
+
+function progressivePolyline(ctx, points, color, progress = 1, lineWidth = 2, jitterAmp = 0, boil = 0) {
+  const p = clamp(progress, 0, 1);
+  if (points.length < 2 || p <= 0) return;
+  const totalSegs = points.length - 1;
+  const maxSeg = totalSegs * p;
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lineWidth;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(points[0][0], points[0][1]);
+  for (let i = 0; i < totalSegs; i++) {
+    if (i >= maxSeg) break;
+    const localP = clamp(maxSeg - i, 0, 1);
+    const [x1, y1] = points[i];
+    const [x2, y2] = points[i + 1];
+    const ex = x1 + (x2 - x1) * localP + (jitterAmp ? (hash2(x2, y2, boil + i) - 0.5) * jitterAmp : 0);
+    const ey = y1 + (y2 - y1) * localP + (jitterAmp ? (hash2(y2, x2, boil + i) - 0.5) * jitterAmp : 0);
+    ctx.lineTo(ex, ey);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function fillGradientRect(ctx, width, height, topColor, botColor) {
+  const bg = ctx.createLinearGradient(0, 0, 0, height);
+  bg.addColorStop(0, topColor);
+  bg.addColorStop(1, botColor);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, width, height);
+}
+
+const STYLE_KITS = {
+  // =========================================================================
+  // 1. INK, PENCIL & WASH (15 Styles)
+  // =========================================================================
+  crosshatch: {
+    id: "crosshatch",
+    label: "斜線排線素描 (Crosshatch)",
+    mediumOrder: ["paper-base", "hatch-shadow", "ink-contour"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F6ECD9", "#E8D7BC");
+    },
+    sketchLine(ctx, x1, y1, x2, y2, boil = 0, amp = 1.1, progress = 1) {
+      const p = clamp(progress, 0, 1);
+      if (p <= 0) return;
+      const ex = x1 + (x2 - x1) * p;
+      const ey = y1 + (y2 - y1) * p;
+      const mx = (x1 + ex) * 0.5 + (hash2(x1, y1, boil) - 0.5) * 2.0 * amp;
+      const my = (y1 + ey) * 0.5 + (hash2(x2, y2, boil) - 0.5) * 2.0 * amp;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.quadraticCurveTo(mx, my, ex, ey);
+      ctx.stroke();
+    },
+    hatchBox(ctx, x, y, w, h, spacing = 8, boil = 0, color = "rgba(56, 38, 28, 0.24)") {
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+      ctx.strokeStyle = color; ctx.lineWidth = 0.85;
+      for (let d = -h; d < w + h; d += spacing) {
+        this.sketchLine(ctx, x + d, y, x + d - h * 0.7, y + h, boil + d * 0.1, 0.6, 1);
+      }
+      ctx.restore();
+    }
+  },
+
+  sketchbook: {
+    id: "sketchbook",
+    label: "筆記本手繪 (Sketchbook)",
+    mediumOrder: ["spiral-paper", "graphite-line", "highlighter-sweep"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#FAF6EE", "#EFE8D8");
+      ctx.strokeStyle = "rgba(120, 150, 190, 0.16)";
+      ctx.lineWidth = 1;
+      for (let y = 36; y < height; y += 22) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+      }
+      ctx.fillStyle = "#C8BFB0";
+      for (let y = 18; y < height; y += 24) {
+        ctx.beginPath(); ctx.arc(10, y, 3.5, 0, Math.PI * 2); ctx.fill();
+      }
+    },
+    highlighterSweep(ctx, x, y, w, h, color = "rgba(255, 224, 92, 0.55)", progress = 1) {
+      const p = easeOutExpo(progress);
+      if (p <= 0) return;
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, w * p, h);
+      ctx.restore();
+    },
+    graphiteLine(ctx, pts, progress = 1, boil = 0) {
+      progressivePolyline(ctx, pts, "#333338", progress, 1.8, 0.9, boil);
+    }
+  },
+
+  "pencil-watercolour": {
+    id: "pencil-watercolour",
+    label: "鉛筆與水彩 (Pencil & Watercolour)",
+    mediumOrder: ["graphite-underdrawing", "light-wash", "dark-glaze"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#FBF7EF", "#F0E6D2");
+    },
+    pencilSketch(ctx, pts, progress = 1, boil = 0) {
+      progressivePolyline(ctx, pts, "rgba(74, 68, 62, 0.75)", progress, 1.4, 1.1, boil);
+    },
+    washBlob(ctx, cx, cy, rx, ry, color, progress = 1) {
+      const p = easeOutExpo(progress);
+      if (p <= 0) return;
+      ctx.save();
+      ctx.globalAlpha = 0.34 * p;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx * p, ry * p, 0.04, 0, Math.PI * 2);
+      ctx.fill();
+      // Pigment gathers where the wet patch ends.
+      ctx.globalAlpha = 0.2 * p;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = Math.max(1.5, Math.min(rx, ry) * 0.05);
+      ctx.stroke();
+      ctx.restore();
+    },
+    // A filled outline as a watercolour wash: thin pigment over the paper, uneven (darker pools, lighter
+    // blooms), darker where it dried at the edge, and a little off the pencil line. The pattern depends on
+    // the seed and the shape's own box only, so it travels with the shape and does not flicker.
+    washFill(ctx, points, color, alpha = 0.85, seed = 1) {
+      if (points.length < 3) return;
+      const xs = points.map((q) => q[0]);
+      const ys = points.map((q) => q[1]);
+      const x0 = Math.min(...xs), y0 = Math.min(...ys);
+      const w = Math.max(...xs) - x0, h = Math.max(...ys) - y0;
+      const size = Math.max(8, Math.min(w, h));
+      const rng = createRNG(1009 + Math.round(seed * 97) + points.length * 31);
+      // The brush does not follow the outline exactly: long edges get a slow wobble.
+      const edge = [];
+      for (let i = 0; i < points.length; i++) {
+        const [ax, ay] = points[i];
+        const [bx, by] = points[(i + 1) % points.length];
+        const len = Math.hypot(bx - ax, by - ay);
+        const parts = Math.max(1, Math.min(14, Math.round(len / (size * 0.3))));
+        for (let k = 0; k < parts; k++) {
+          const u = k / parts;
+          const push = k === 0 ? 0 : (rng() - 0.5) * size * 0.03;
+          edge.push([ax + (bx - ax) * u - ((by - ay) / (len || 1)) * push, ay + (by - ay) * u + ((bx - ax) / (len || 1)) * push]);
+        }
+      }
+      const trace = () => {
+        ctx.beginPath();
+        ctx.moveTo(edge[0][0], edge[0][1]);
+        for (let i = 1; i < edge.length; i++) {
+          const [px, py] = edge[i];
+          const [nx, ny] = edge[(i + 1) % edge.length];
+          ctx.quadraticCurveTo(px, py, (px + nx) / 2, (py + ny) / 2);
+        }
+        ctx.closePath();
+      };
+      ctx.save();
+      const base = ctx.globalAlpha * alpha;
+      ctx.translate(size * 0.018, size * 0.012);
+      trace();
+      ctx.clip();
+      // The colour with another opacity (the canvas normalises any CSS colour to #rrggbb or rgba()).
+      const tone = (css, a) => {
+        ctx.fillStyle = css;
+        const c = String(ctx.fillStyle);
+        const rgb = c[0] === "#" ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) : (c.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3);
+        return "rgba(" + rgb.join(",") + "," + a + ")";
+      };
+      ctx.fillStyle = color;
+      ctx.globalAlpha = base * 0.55;
+      ctx.fillRect(x0 - 2, y0 - 2, w + 4, h + 4);
+      // Soft patches: pigment that settled thicker, and blooms where water pushed it away.
+      ctx.globalAlpha = base;
+      for (let i = 0; i < 10; i++) {
+        const cx = x0 + rng() * w;
+        const cy = y0 + rng() * h;
+        const r = size * (0.35 + rng() * 0.5);
+        const bloom = i % 3 === 2;
+        const stretch = 0.6 + rng() * 0.8;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rng() * Math.PI);
+        ctx.scale(1, stretch);
+        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+        g.addColorStop(0, bloom ? "rgba(251,247,239,0.42)" : tone(color, 0.3));
+        g.addColorStop(0.55, bloom ? "rgba(251,247,239,0.2)" : tone(color, 0.16));
+        g.addColorStop(1, bloom ? "rgba(251,247,239,0)" : tone(color, 0));
+        ctx.fillStyle = g;
+        ctx.fillRect(-r, -r, r * 2, r * 2);
+        ctx.restore();
+      }
+      // The wet edge: the wash dries darkest along its outline (the clip keeps the inner half of each line).
+      ctx.strokeStyle = color;
+      ctx.lineJoin = "round";
+      for (const [share, a] of [[0.16, 0.13], [0.1, 0.16], [0.05, 0.22], [0.02, 0.32]]) {
+        ctx.globalAlpha = base * a;
+        ctx.lineWidth = Math.max(2, size * share);
+        trace();
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  },
+
+  "ink-line-wash": {
+    id: "ink-line-wash",
+    label: "墨線淡彩 (Ink & Line-Wash)",
+    mediumOrder: ["transparent-wash", "flexible-nib-ink", "accent-highlight"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F7F1E3", "#E9DFCA");
+    },
+    washLayer(ctx, x, y, w, h, color, progress = 1) {
+      ctx.save();
+      ctx.globalAlpha = 0.42 * easeOutExpo(progress);
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, w, h);
+      ctx.restore();
+    },
+    nibContour(ctx, pts, color = "#1E1916", progress = 1, boil = 0) {
+      progressivePolyline(ctx, pts, color, progress, 2.2, 0.8, boil);
+    }
+  },
+
+  "folk-tale-storybook": {
+    id: "folk-tale-storybook",
+    label: "民俗故事繪本 (Folk-Tale Storybook)",
+    mediumOrder: ["warm-parchment", "flat-folk-shape", "decorative-flourish"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F4E8D1", "#E5D0AD");
+    },
+    folkMotif(ctx, cx, cy, r, color, progress = 1) {
+      const s = springOut(progress);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(s, s);
+      ctx.fillStyle = color;
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.ellipse(Math.cos(a) * r * 0.5, Math.sin(a) * r * 0.5, r * 0.35, r * 0.2, a, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  },
+
+  storybook: {
+    id: "storybook",
+    label: "兒童繪本 (Storybook)",
+    mediumOrder: ["soft-ground", "gouache-shape", "warm-ink-outline"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#FFF8EC", "#F3E4CC");
+    },
+    drawShape(ctx, x, y, w, h, fill, stroke = "#4B3626", progress = 1) {
+      const s = springOut(progress);
+      ctx.save();
+      ctx.translate(x + w * 0.5, y + h * 0.5);
+      ctx.scale(s, s);
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2.0;
+      ctx.fillRect(-w * 0.5, -h * 0.5, w, h);
+      ctx.strokeRect(-w * 0.5, -h * 0.5, w, h);
+      ctx.restore();
+    }
+  },
+
+  "sumi-e": {
+    id: "sumi-e",
+    label: "水墨畫 (Sumi-e)",
+    mediumOrder: ["xuan-paper", "dry-brush-wash", "calligraphic-stroke"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F4EFE6", "#E7DFD0");
+    },
+    brushStroke(ctx, pts, color = "rgba(24, 24, 26, 0.88)", progress = 1, maxW = 8) {
+      const p = clamp(progress, 0, 1);
+      if (pts.length < 2 || p <= 0) return;
+      progressivePolyline(ctx, pts, color, p, maxW * (0.4 + 0.6 * p), 1.2, 0);
+    }
+  },
+
+  ballpoint: {
+    id: "ballpoint",
+    label: "原子筆素描 (Ballpoint)",
+    mediumOrder: ["paper-sheet", "dense-cross-hatching", "deep-ink-contour"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F7F8FA", "#EBEEF4");
+    },
+    ballpointHatch(ctx, x, y, w, h, color = "rgba(26, 52, 118, 0.35)", progress = 1) {
+      const p = clamp(progress, 0, 1);
+      ctx.save();
+      ctx.strokeStyle = color; ctx.lineWidth = 0.75;
+      const limit = Math.floor((w / 4) * p);
+      for (let i = 0; i < limit; i++) {
+        ctx.beginPath(); ctx.moveTo(x + i * 4, y); ctx.lineTo(x + i * 4 - 8, y + h); ctx.stroke();
+      }
+      ctx.restore();
+    }
+  },
+
+  "coloured-pencil": {
+    id: "coloured-pencil",
+    label: "色鉛筆 (Coloured Pencil)",
+    mediumOrder: ["tooth-paper", "layered-grain-fill", "burnished-edge"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#FAF5EA", "#EFE6D5");
+    },
+    pencilFill(ctx, x, y, w, h, color, progress = 1) {
+      const p = clamp(progress, 0, 1);
+      ctx.save();
+      ctx.strokeStyle = color; ctx.lineWidth = 2.0; ctx.globalAlpha = 0.65;
+      const cols = Math.floor((w / 2.8) * p);
+      for (let i = 0; i < cols; i++) {
+        ctx.beginPath(); ctx.moveTo(x + i * 2.8, y); ctx.lineTo(x + i * 2.8 + 4, y + h); ctx.stroke();
+      }
+      ctx.restore();
+    }
+  },
+
+  crayon: {
+    id: "crayon",
+    label: "蠟筆塗鴉 (Crayon)",
+    mediumOrder: ["rough-paper", "waxy-broken-stroke", "bold-outline"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#FFF9EE", "#F4EBD9");
+    },
+    crayonLine(ctx, pts, color, progress = 1, boil = 0) {
+      progressivePolyline(ctx, pts, color, progress, 4.5, 2.2, boil);
+    }
+  },
+
+  "charcoal-erasure": {
+    id: "charcoal-erasure",
+    label: "炭筆擦白 (Charcoal Erasure)",
+    mediumOrder: ["toned-charcoal-ground", "kneaded-eraser-light", "compressed-charcoal-dark"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#4A4642", "#2D2A27");
+    },
+    eraseHighlight(ctx, cx, cy, r, progress = 1) {
+      const p = easeOutExpo(progress);
+      if (p <= 0) return;
+      ctx.save();
+      ctx.fillStyle = "rgba(240, 232, 220, 0.72)";
+      ctx.beginPath(); ctx.arc(cx, cy, r * p, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  },
+
+  chalkboard: {
+    id: "chalkboard",
+    label: "黑板粉筆 (Chalkboard)",
+    mediumOrder: ["slate-board", "dusty-chalk-stroke", "colored-chalk-accent"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#23352C", "#18261F");
+    },
+    chalkLine(ctx, pts, color = "rgba(248, 246, 238, 0.88)", progress = 1, boil = 0) {
+      progressivePolyline(ctx, pts, color, progress, 2.6, 1.4, boil);
+    }
+  },
+
+  stipple: {
+    id: "stipple",
+    label: "點畫素描 (Stipple)",
+    mediumOrder: ["ivory-card", "dot-density-shading", "fine-ink-dots"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#FAF6ED", "#EDE4D3");
+    },
+    stippleBox(ctx, x, y, w, h, count = 120, color = "#231F1D", progress = 1, seed = 7) {
+      const rng = createRNG(seed);
+      const limit = Math.floor(count * clamp(progress, 0, 1));
+      ctx.save();
+      ctx.fillStyle = color;
+      for (let i = 0; i < limit; i++) {
+        ctx.beginPath();
+        ctx.arc(x + rng() * w, y + rng() * h, 0.8 + rng() * 0.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  },
+
+  "single-line-engraving": {
+    id: "single-line-engraving",
+    label: "銅版單線雕刻 (Single-Line Engraving)",
+    mediumOrder: ["cream-plate", "parallel-burin-lines", "continuous-contour"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F5EFE2", "#E8DEC9");
+    },
+    engraveLines(ctx, x, y, w, h, spacing = 4, color = "#2A2420", progress = 1) {
+      const p = clamp(progress, 0, 1);
+      ctx.save();
+      ctx.strokeStyle = color; ctx.lineWidth = 0.9;
+      const rows = Math.floor((h / spacing) * p);
+      for (let r = 0; r < rows; r++) {
+        ctx.beginPath(); ctx.moveTo(x, y + r * spacing); ctx.lineTo(x + w, y + r * spacing); ctx.stroke();
+      }
+      ctx.restore();
+    }
+  },
+
+  scratchboard: {
+    id: "scratchboard",
+    label: "刮畫板 (Scratchboard)",
+    mediumOrder: ["india-ink-ground", "white-gouged-lines", "cross-scratch-highlights"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#141416", "#0B0B0D");
+    },
+    scratchLine(ctx, pts, color = "#F6EFE2", progress = 1) {
+      progressivePolyline(ctx, pts, color, progress, 1.5, 0.5, 0);
+    }
+  },
+
+  // =========================================================================
+  // 2. PRINT, PAPER & CRAFT (9 Styles)
+  // =========================================================================
+  riso: {
+    id: "riso",
+    label: "孔版印刷 (Risograph)",
+    mediumOrder: ["ink-drum-1", "ink-drum-2-misregister", "halftone-screen"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F6EFE2", "#EBE0CB");
+    },
+    halftoneRect(ctx, x, y, w, h, color, step = 6, angle = 0.26, offsetX = 1.5, offsetY = 1.0) {
+      ctx.save();
+      ctx.fillStyle = color;
+      for (let py = y; py < y + h; py += step) {
+        for (let px = x; px < x + w; px += step) {
+          const jitter = Math.sin(px * angle + py * angle) * 0.4;
+          ctx.beginPath();
+          ctx.arc(px + offsetX, py + offsetY, Math.max(0.9, step * 0.24 + jitter), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+  },
+
+  "woodcut-ukiyo-e": {
+    id: "woodcut-ukiyo-e",
+    label: "浮世繪木刻 (Woodcut / Ukiyo-e)",
+    mediumOrder: ["washi-ground", "color-blocks", "keyblock-ink"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F3EAD5", "#E4D4B5");
+    },
+    printBlock(ctx, x, y, w, h, color, progress = 1) {
+      const p = easeOutExpo(progress);
+      if (p <= 0) return;
+      ctx.save();
+      ctx.globalAlpha = p;
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, w, h);
+      ctx.restore();
+    },
+    keyblock(ctx, pts, progress = 1) {
+      progressivePolyline(ctx, pts, "#1D1916", progress, 3.0, 0.4, 0);
+    }
+  },
+
+  "newsprint-halftone": {
+    id: "newsprint-halftone",
+    label: "報紙網點印刷 (Newsprint Halftone)",
+    mediumOrder: ["aged-newsprint", "cmyk-dot-grid", "bold-ink-headline"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#E6DFCE", "#D7CEBA");
+    },
+    dotScreen(ctx, x, y, w, h, color = "rgba(30, 28, 26, 0.45)", step = 5) {
+      STYLE_KITS.riso.halftoneRect(ctx, x, y, w, h, color, step, 0.78, 0, 0);
+    }
+  },
+
+  "cut-paper-collage": {
+    id: "cut-paper-collage",
+    label: "剪紙拼貼 (Cut Paper Collage)",
+    mediumOrder: ["drop-shadow", "torn-paper-shape", "surface-grain"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#EFE7D6", "#DFD3BC");
+    },
+    tornRect(ctx, x, y, w, h, color, seed = 1) {
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,0.22)";
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 4;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      for (let px = x; px <= x + w; px += 8) ctx.lineTo(px, y + (hash2(px, y, seed) - 0.5) * 2.2);
+      for (let py = y; py <= y + h; py += 8) ctx.lineTo(x + w + (hash2(x + w, py, seed) - 0.5) * 2.2, py);
+      for (let px = x + w; px >= x; px -= 8) ctx.lineTo(px, y + h + (hash2(px, y + h, seed) - 0.5) * 2.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+  },
+
+  "paper-craft": {
+    id: "paper-craft",
+    label: "立體紙雕 (Paper Craft)",
+    mediumOrder: ["folded-cardstock", "layered-elevation-shadow", "scored-crease"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F2ECE1", "#E2D9C8");
+    },
+    foldedCard(ctx, x, y, w, h, color, progress = 1) {
+      const s = springOut(progress);
+      ctx.save();
+      ctx.translate(x + w * 0.5, y + h * 0.5);
+      ctx.scale(s, s);
+      ctx.shadowColor = "rgba(0,0,0,0.25)";
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 6;
+      ctx.fillStyle = color;
+      ctx.fillRect(-w * 0.5, -h * 0.5, w, h);
+      ctx.restore();
+    }
+  },
+
+  embroidery: {
+    id: "embroidery",
+    label: "手工刺繡 (Embroidery)",
+    mediumOrder: ["linen-weave", "satin-stitch", "chain-stitch", "french-knot"],
+    drawBackground(ctx, width, height, baseTop = "#F3EBDD", baseBot = "#E5D7C0") {
+      fillGradientRect(ctx, width, height, baseTop, baseBot);
+      ctx.strokeStyle = "rgba(130, 108, 82, 0.08)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < width; x += 4) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); }
+      for (let y = 0; y < height; y += 4) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
+    },
+    drawLinenBackground(ctx, width, height, baseTop, baseBot) {
+      this.drawBackground(ctx, width, height, baseTop, baseBot);
+    },
+    chainStitch(ctx, points, color, progress = 1, lineWidth = 2.6, boil = 0) {
+      progressivePolyline(ctx, points, color, progress, lineWidth, 0.6, boil);
+    },
+    satinStitchRect(ctx, x, y, w, h, color, progress = 1, angle = 0.2, spacing = 3.2) {
+      const p = clamp(progress, 0, 1);
+      if (p <= 0) return;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+      const total = Math.ceil((w + h) / spacing);
+      const limit = Math.floor(total * p);
+      ctx.lineCap = "round";
+      for (let i = 0; i < limit; i++) {
+        const px = x + i * spacing - h * Math.tan(angle) * 0.5;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = spacing * 0.82;
+        ctx.beginPath(); ctx.moveTo(px, y - 2); ctx.lineTo(px + h * Math.tan(angle), y + h + 2); ctx.stroke();
+      }
+      ctx.restore();
+    },
+    frenchKnot(ctx, x, y, r, color, progress = 1) {
+      if (progress <= 0) return;
+      const scale = springOut(progress);
+      ctx.save();
+      ctx.translate(x, y); ctx.scale(scale, scale);
+      ctx.fillStyle = color; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  },
+
+  "vintage-scrapbook": {
+    id: "vintage-scrapbook",
+    label: "復古剪貼簿 (Vintage Scrapbook)",
+    mediumOrder: ["kraft-album-page", "photo-corner-tape", "ink-stamp"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#DFCFB2", "#CBB692");
+    },
+    washiTape(ctx, x, y, w, h, color = "rgba(196, 114, 92, 0.72)", angle = -0.25) {
+      ctx.save();
+      ctx.translate(x, y); ctx.rotate(angle);
+      ctx.fillStyle = color; ctx.fillRect(-w * 0.5, -h * 0.5, w, h);
+      ctx.restore();
+    }
+  },
+
+  "cyanotype-blueprint": {
+    id: "cyanotype-blueprint",
+    label: "氰版藍圖 (Cyanotype Blueprint)",
+    mediumOrder: ["prussian-blue-wash", "technical-grid", "white-draft-line"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#163D6B", "#0E294B");
+      ctx.strokeStyle = "rgba(220, 238, 255, 0.12)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < width; x += 24) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); }
+      for (let y = 0; y < height; y += 24) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
+    },
+    draftLine(ctx, pts, progress = 1) {
+      progressivePolyline(ctx, pts, "rgba(240, 248, 255, 0.92)", progress, 1.8, 0, 0);
+    }
+  },
+
+  "toy-brick": {
+    id: "toy-brick",
+    label: "積木方塊 (Toy Brick)",
+    mediumOrder: ["baseplate", "snapped-brick-body", "cylindrical-studs"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#EDF2F7", "#DCE5EF");
+    },
+    brick(ctx, x, y, w, h, color, progress = 1) {
+      const s = springOut(progress);
+      ctx.save();
+      ctx.translate(x + w * 0.5, y + h * 0.5);
+      ctx.scale(s, s);
+      ctx.fillStyle = color;
+      ctx.fillRect(-w * 0.5, -h * 0.5, w, h);
+      for (let sx = -w * 0.5 + 8; sx < w * 0.5 - 4; sx += 14) {
+        ctx.fillRect(sx, -h * 0.5 - 5, 8, 5);
+      }
+      ctx.restore();
+    }
+  },
+
+  // =========================================================================
+  // 3. PAINT, VECTOR, RETRO & 3D (11 Styles)
+  // =========================================================================
+  "painted-oil": {
+    id: "painted-oil",
+    label: "厚塗油畫 (Painted Oil)",
+    mediumOrder: ["toned-canvas", "impasto-underpaint", "thick-brush-highlight"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#D9CEB8", "#BBAE95");
+    },
+    impastoStroke(ctx, x, y, w, h, color, progress = 1) {
+      const p = easeOutExpo(progress);
+      if (p <= 0) return;
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.shadowColor = "rgba(0,0,0,0.22)";
+      ctx.shadowOffsetY = 2;
+      ctx.fillRect(x, y, w * p, h);
+      ctx.restore();
+    }
+  },
+
+  "mid-century-gouache": {
+    id: "mid-century-gouache",
+    label: "中世紀水粉插畫 (Mid-Century Gouache)",
+    mediumOrder: ["matte-ground", "crisp-organic-block", "dry-gouache-accent"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F5ECD8", "#E6D9BE");
+    },
+    gouacheBlock(ctx, x, y, w, h, color, progress = 1) {
+      const s = springOut(progress);
+      ctx.save();
+      ctx.translate(x + w * 0.5, y + h * 0.5);
+      ctx.scale(s, s);
+      ctx.fillStyle = color;
+      ctx.fillRect(-w * 0.5, -h * 0.5, w, h);
+      ctx.restore();
+    }
+  },
+
+  "broken-colour": {
+    id: "broken-colour",
+    label: "碎筆色彩印象派 (Broken Colour)",
+    mediumOrder: ["warm-ground", "juxtaposed-dabs", "luminous-flecks"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#EAE4D5", "#D7CEBA");
+    },
+    dabCluster(ctx, x, y, w, h, palette, count = 45, progress = 1, seed = 19) {
+      const rng = createRNG(seed);
+      const limit = Math.floor(count * clamp(progress, 0, 1));
+      for (let i = 0; i < limit; i++) {
+        ctx.fillStyle = palette[i % palette.length];
+        ctx.fillRect(x + rng() * w, y + rng() * h, 7 + rng() * 6, 4 + rng() * 4);
+      }
+    }
+  },
+
+  "dream-glaze": {
+    id: "dream-glaze",
+    label: "夢幻薄塗光暈 (Dream Glaze)",
+    mediumOrder: ["pastel-mist", "translucent-glaze", "soft-bloom-glow"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#2D2340", "#513A5E");
+    },
+    glazeOrb(ctx, cx, cy, r, color, progress = 1) {
+      const p = easeOutExpo(progress);
+      if (p <= 0) return;
+      const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, r * p);
+      g.addColorStop(0, color);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(cx, cy, r * p, 0, Math.PI * 2); ctx.fill();
+    }
+  },
+
+  "marker-comic": {
+    id: "marker-comic",
+    label: "麥克筆漫畫 (Marker Comic)",
+    mediumOrder: ["bristol-board", "alcohol-marker-fill", "brush-pen-ink"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#FFFFFF", "#F2F0EC");
+    },
+    markerPanel(ctx, x, y, w, h, fill, progress = 1) {
+      const s = springOut(progress);
+      ctx.save();
+      ctx.translate(x + w * 0.5, y + h * 0.5);
+      ctx.scale(s, s);
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = "#161618";
+      ctx.lineWidth = 3.0;
+      ctx.fillRect(-w * 0.5, -h * 0.5, w, h);
+      ctx.strokeRect(-w * 0.5, -h * 0.5, w, h);
+      ctx.restore();
+    }
+  },
+
+  "rubber-hose": {
+    id: "rubber-hose",
+    label: "復古橡皮管動畫 (Rubber-Hose)",
+    mediumOrder: ["vintage-reel-grain", "pie-eye-character-fill", "bendy-limb-ink"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#ECE3CE", "#D8CCB2");
+    },
+    hoseLimb(ctx, pts, color = "#1C1A18", progress = 1) {
+      progressivePolyline(ctx, pts, color, progress, 6.0, 0, 0);
+    }
+  },
+
+  "flat-vector": {
+    id: "flat-vector",
+    label: "扁平向量幾何 (Flat Vector)",
+    mediumOrder: ["clean-backdrop", "geometric-primitives", "crisp-accent"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#F8FAFC", "#E2E8F0");
+    },
+    vectorBox(ctx, x, y, w, h, color, progress = 1) {
+      const s = springOut(progress);
+      ctx.save();
+      ctx.translate(x + w * 0.5, y + h * 0.5);
+      ctx.scale(s, s);
+      ctx.fillStyle = color;
+      ctx.fillRect(-w * 0.5, -h * 0.5, w, h);
+      ctx.restore();
+    }
+  },
+
+  math: {
+    id: "math",
+    label: "數理解說動畫 (Math / Manim)",
+    mediumOrder: ["black-stage", "coordinate-axes", "parametric-curve"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#0F111A", "#090B10");
+      ctx.strokeStyle = "rgba(92, 132, 220, 0.16)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < width; x += 30) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); }
+      for (let y = 0; y < height; y += 30) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
+    },
+    plotCurve(ctx, pts, color = "#58C4DD", progress = 1) {
+      progressivePolyline(ctx, pts, color, progress, 2.4, 0, 0);
+    }
+  },
+
+  pixel: {
+    id: "pixel",
+    label: "像素藝術 (Pixel Art)",
+    mediumOrder: ["pixel-grid", "flat-cluster-block", "pixel-shading"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#1B1E2E", "#121420");
+    },
+    pixelRect(ctx, x, y, w, h, color, grid = 4) {
+      ctx.fillStyle = color;
+      const gx = Math.round(x / grid) * grid;
+      const gy = Math.round(y / grid) * grid;
+      const gw = Math.round(w / grid) * grid;
+      const gh = Math.round(h / grid) * grid;
+      ctx.fillRect(gx, gy, gw, gh);
+    }
+  },
+
+  isometric: {
+    id: "isometric",
+    label: "等角視圖線稿 (Isometric)",
+    mediumOrder: ["clean-ground", "occluding-white-faces", "hairline-edges"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#FAFBFD", "#EDF1F7");
+    },
+    isoBox(ctx, cx, cy, rx, ry, h, topCol = "#FFFFFF", leftCol = "#E6ECF5", rightCol = "#D0DAE8", stroke = "#1E293B") {
+      ctx.save();
+      ctx.strokeStyle = stroke; ctx.lineWidth = 1.4;
+      // Top
+      ctx.fillStyle = topCol;
+      ctx.beginPath(); ctx.moveTo(cx, cy - ry); ctx.lineTo(cx + rx, cy); ctx.lineTo(cx, cy + ry); ctx.lineTo(cx - rx, cy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Left
+      ctx.fillStyle = leftCol;
+      ctx.beginPath(); ctx.moveTo(cx - rx, cy); ctx.lineTo(cx, cy + ry); ctx.lineTo(cx, cy + ry + h); ctx.lineTo(cx - rx, cy + h); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Right
+      ctx.fillStyle = rightCol;
+      ctx.beginPath(); ctx.moveTo(cx + rx, cy); ctx.lineTo(cx, cy + ry); ctx.lineTo(cx, cy + ry + h); ctx.lineTo(cx + rx, cy + h); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+  },
+
+  "low-poly-3d": {
+    id: "low-poly-3d",
+    label: "低多邊形 3D (Low-Poly 3D)",
+    mediumOrder: ["ambient-gradient", "faceted-triangles", "specular-rim"],
+    drawBackground(ctx, width, height) {
+      fillGradientRect(ctx, width, height, "#162238", "#0E1524");
+    },
+    polyTriangle(ctx, p1, p2, p3, fill, progress = 1) {
+      const p = easeOutExpo(progress);
+      if (p <= 0) return;
+      ctx.save();
+      ctx.globalAlpha = p;
+      ctx.fillStyle = fill;
+      ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+  }
+};
+
+function getStyleKit(name) {
+  return STYLE_KITS[name] || STYLE_KITS.embroidery;
+}
+
+</script>
+<script>
+(() => {
+  const URL_PARAMS = new URLSearchParams(window.location.search);
+  const IS_HEADLESS = URL_PARAMS.get("render") === "1" || navigator.webdriver;
+  if (IS_HEADLESS) {
+    document.body.classList.add("headless");
+  }
+
+  const ASPECTS = {
+    "9:16": { w: 720, h: 1280 },
+    "4:5": { w: 720, h: 900 },
+    "1:1":  { w: 1080, h: 1080 },
+    "16:9": { w: 1280, h: 720 }
+  };
+
+  // Headless export can ask for a larger backing store (?scale=1.5 renders 9:16 at 1080x1920).
+  // Everything is still drawn in the logical W x H coordinates above; only the pixel density changes.
+  const RENDER_SCALE = Math.max(1, Math.min(3, parseFloat(URL_PARAMS.get("scale")) || 1));
+
+  let activeAspect = ASPECTS[URL_PARAMS.get("aspect")] ? URL_PARAMS.get("aspect") : "16:9";
+  let W = ASPECTS[activeAspect].w;
+  let H = ASPECTS[activeAspect].h;
+
+  const BEATS = [{"id":"hook","tag":"BEAT 01","title":"3.20s → 0.18s 冷啟動","subtitle":"Cold start dropped from 3.2 seconds to 180 milliseconds.","motif":"network","shotCaptions":null,"captions":null,"words":[],"start":0,"end":8},{"id":"mem","tag":"BEAT 02","title":"記憶體用量下降 62%","subtitle":"Memory footprint fell sixty-two percent.","motif":"arch","shotCaptions":null,"captions":null,"words":[],"start":8,"end":18},{"id":"upgrade","tag":"BEAT 03","title":"零痛點升級 · 3 項重點","subtitle":"Drop-in upgrade with zero breaking changes.","motif":"blade","shotCaptions":null,"captions":null,"words":[],"start":18,"end":28},{"id":"cta","tag":"BEAT 04","title":"npm install pkg@2","subtitle":"Upgrade today in one command.","motif":"wave","shotCaptions":null,"captions":null,"words":[],"start":28,"end":35}];
+  const TOTAL_DUR = 35;
+  const MORPH_SEC = 0.45;
+  const ALLOWED_STYLES = null;
+  let SAMEBUTWOW_SCENE = null;
+  const TEXT_SWAP_SEC = 0.1; // at a beat change: old text out, then new text in, each over this time
+  const SCENE_PUSH_PER_SEC = 0.01; // a custom scene is scaled up this much per second of its beat ...
+  const SCENE_PUSH_MAX = 0.12; // ... up to this much (content inside s.area stays in the frame)
+
+  // Title of the video, shown as a small heading above every beat ("" when none was given).
+  const VIDEO_TITLE = "V2.0 · 17× FASTER";
+
+  const canvas = document.getElementById("stage");
+  const stageCtx = canvas.getContext("2d");
+  // Drawing goes through `ctx`, which points at the stage or, during a beat change, at an offscreen buffer.
+  let ctx = stageCtx;
+  const ghostCanvas = document.createElement("canvas");
+  const ghostCtx = ghostCanvas.getContext("2d");
+
+  function applyCanvasSize() {
+    W = ASPECTS[activeAspect].w;
+    H = ASPECTS[activeAspect].h;
+    canvas.width = Math.round(W * RENDER_SCALE);
+    canvas.height = Math.round(H * RENDER_SCALE);
+    canvas.style.aspectRatio = W + " / " + H;
+    document.querySelectorAll("[data-aspect]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.aspect === activeAspect);
+    });
+  }
+
+  const STYLE_META = {
+    "crosshatch": { cat: "ink", bg1: "#F6ECD9", bg2: "#E8D7BC", accent: "#3B2F2F" },
+    "sketchbook": { cat: "ink", bg1: "#FAF6EE", bg2: "#EFE8D8", accent: "#4B5563" },
+    "pencil-watercolour": { cat: "ink", bg1: "#FBF7EF", bg2: "#F0E6D2", accent: "#0F766E" },
+    "ink-line-wash": { cat: "ink", bg1: "#F7F1E3", bg2: "#E9DFCA", accent: "#1E293B" },
+    "folk-tale-storybook": { cat: "ink", bg1: "#F4E8D1", bg2: "#E5D0AD", accent: "#B45309" },
+    "storybook": { cat: "ink", bg1: "#FFF8EC", bg2: "#F3E4CC", accent: "#BE123C" },
+    "sumi-e": { cat: "ink", bg1: "#F4EFE6", bg2: "#E7DFD0", accent: "#18181B" },
+    "ballpoint": { cat: "ink", bg1: "#F7F8FA", bg2: "#EBEEF4", accent: "#1E3A8A" },
+    "coloured-pencil": { cat: "ink", bg1: "#FAF5EA", bg2: "#EFE6D5", accent: "#D97706" },
+    "crayon": { cat: "ink", bg1: "#FFF9EE", bg2: "#F4EBD9", accent: "#EA580C" },
+    "charcoal-erasure": { cat: "ink", bg1: "#44403C", bg2: "#292524", accent: "#E7E5E4", dark: true },
+    "chalkboard": { cat: "ink", bg1: "#23352C", bg2: "#18261F", accent: "#F8F6EE", dark: true },
+    "stipple": { cat: "ink", bg1: "#FAF6ED", bg2: "#EDE4D3", accent: "#27272A" },
+    "single-line-engraving": { cat: "ink", bg1: "#F5EFE2", bg2: "#E8DEC9", accent: "#2A2420" },
+    "scratchboard": { cat: "ink", bg1: "#141416", bg2: "#0B0B0D", accent: "#F6EFE2", dark: true },
+    "riso": { cat: "craft", bg1: "#F6EFE2", bg2: "#EBE0CB", accent: "#E11D48" },
+    "woodcut-ukiyo-e": { cat: "craft", bg1: "#F3EAD5", bg2: "#E4D4B5", accent: "#1D4ED8" },
+    "newsprint-halftone": { cat: "craft", bg1: "#E6DFCE", bg2: "#D7CEBA", accent: "#111827" },
+    "cut-paper-collage": { cat: "craft", bg1: "#EFE7D6", bg2: "#DFD3BC", accent: "#047857" },
+    "paper-craft": { cat: "craft", bg1: "#F2ECE1", bg2: "#E2D9C8", accent: "#D97706" },
+    "embroidery": { cat: "craft", bg1: "#F4ECDD", bg2: "#E4D4B9", accent: "#B91C1C" },
+    "vintage-scrapbook": { cat: "craft", bg1: "#DFCFB2", bg2: "#CBB692", accent: "#78350F" },
+    "cyanotype-blueprint": { cat: "craft", bg1: "#163D6B", bg2: "#0E294B", accent: "#E8F4FF", dark: true },
+    "toy-brick": { cat: "craft", bg1: "#EDF2F7", bg2: "#DCE5EF", accent: "#DC2626" },
+    "painted-oil": { cat: "paint3d", bg1: "#D9CEB8", bg2: "#BBAE95", accent: "#7C2D12" },
+    "mid-century-gouache": { cat: "paint3d", bg1: "#F5ECD8", bg2: "#E6D9BE", accent: "#0D9488" },
+    "broken-colour": { cat: "paint3d", bg1: "#EAE4D5", bg2: "#D7CEBA", accent: "#4F46E5" },
+    "dream-glaze": { cat: "paint3d", bg1: "#2D2340", bg2: "#513A5E", accent: "#FDE8FF", dark: true },
+    "marker-comic": { cat: "paint3d", bg1: "#FFFFFF", bg2: "#F2F0EC", accent: "#EF4444" },
+    "rubber-hose": { cat: "paint3d", bg1: "#ECE3CE", bg2: "#D8CCB2", accent: "#18181B" },
+    "flat-vector": { cat: "paint3d", bg1: "#F8FAFC", bg2: "#E2E8F0", accent: "#2563EB" },
+    "math": { cat: "paint3d", bg1: "#0F111A", bg2: "#090B10", accent: "#58C4DD", dark: true },
+    "pixel": { cat: "paint3d", bg1: "#1B1E2E", bg2: "#121420", accent: "#38BDF8", dark: true },
+    "isometric": { cat: "paint3d", bg1: "#FAFBFD", bg2: "#EDF1F7", accent: "#0284C7" },
+    "low-poly-3d": { cat: "paint3d", bg1: "#162238", bg2: "#0E1524", accent: "#F472B6", dark: true }
+  };
+
+  const CATEGORIES = [
+    { id: "ink", title: "INK · 筆繪與墨線" },
+    { id: "craft", title: "CRAFT · 手作與版畫" },
+    { id: "paint3d", title: "PAINT & 3D · 色彩與立體" }
+  ];
+
+  const PALETTES = {
+    light: {
+      ink: "#1e293b",
+      primary: "#0f766e",
+      secondary: "#d97706",
+      accent: "#be123c",
+      pillBg: "rgba(255, 252, 245, 0.78)"
+    },
+    dark: {
+      ink: "#f8fafc",
+      primary: "#38bdf8",
+      secondary: "#fbbf24",
+      accent: "#f472b6",
+      pillBg: "rgba(15, 23, 42, 0.74)"
+    }
+  };
+
+  const requestedStyle = URL_PARAMS.get("style");
+  let activeStyleId = STYLE_KITS[requestedStyle]
+    ? requestedStyle
+    : (STYLE_KITS["riso"] ? "riso" : Object.keys(STYLE_KITS)[0]);
+
+  function slicePolyline(points, progress) {
+    const p = clamp(progress, 0, 1);
+    if (points.length < 2 || p <= 0) return [];
+    const totalSegs = points.length - 1;
+    const maxSeg = totalSegs * p;
+    const out = [points[0]];
+    for (let i = 0; i < totalSegs; i++) {
+      if (i >= maxSeg) break;
+      const localP = clamp(maxSeg - i, 0, 1);
+      const [x1, y1] = points[i];
+      const [x2, y2] = points[i + 1];
+      out.push([x1 + (x2 - x1) * localP, y1 + (y2 - y1) * localP]);
+    }
+    return out;
+  }
+
+  function drawAdaptiveStroke(kit, pts, color, lw, boil) {
+    if (pts.length < 2) return;
+    ctx.save();
+    if (typeof kit.pencilSketch === "function") {
+      // A graphite pencil line (pencil-watercolour): the kit's own colour and width, with its hand wobble.
+      kit.pencilSketch(ctx, pts, 1, boil);
+    } else if (typeof kit.sketchLine === "function") {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw;
+      for (let i = 0; i < pts.length - 1; i++) {
+        kit.sketchLine(ctx, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], boil + i, 1.2, 1);
+      }
+    } else if (typeof kit.chalkLine === "function") {
+      kit.chalkLine(ctx, pts, color, 1, boil);
+    } else if (typeof kit.crayonLine === "function") {
+      kit.crayonLine(ctx, pts, color, 1, boil);
+    } else if (typeof kit.brushStroke === "function") {
+      kit.brushStroke(ctx, pts, color, 1, lw * 1.4);
+    } else {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawAdaptiveWash(kit, x, y, rx, ry, color, alpha) {
+    ctx.save();
+    if (typeof kit.washBlob === "function") {
+      ctx.globalAlpha = alpha;
+      kit.washBlob(ctx, x, y, rx, ry, color, 1);
+    } else if (typeof kit.halftoneRect === "function") {
+      ctx.globalAlpha = alpha;
+      kit.halftoneRect(ctx, x - rx, y - ry, rx * 2, ry * 2, color, 8, 0.26, 1.5, 1.0);
+    } else if (typeof kit.pixelRect === "function") {
+      ctx.globalAlpha = Math.min(1, alpha + 0.18);
+      kit.pixelRect(ctx, x - rx * 0.7, y - ry * 0.7, rx * 1.4, ry * 1.4, color, 10);
+    } else if (typeof kit.polyTriangle === "function") {
+      ctx.globalAlpha = Math.min(1, alpha + 0.22);
+      kit.polyTriangle(ctx, [x, y - ry], [x + rx, y + ry * 0.7], [x - rx, y + ry * 0.7], color, 1);
+    } else {
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function wrapLines(text, maxWidth, font) {
+    if (!text) return [];
+    ctx.save();
+    ctx.font = font;
+    const noLeadPunc = /^[。，！？、.!?,;:：；」』）)]/;
+    // Latin words stay whole (break on spaces); CJK characters may break anywhere.
+    const tokens = String(text).match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff00-\uffef\u3000-\u303f]|[^\s\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff00-\uffef\u3000-\u303f]+|\s+/g) || [];
+    const lines = [];
+    let cur = "";
+    const pushLine = () => {
+      const trimmed = cur.trim();
+      if (trimmed) lines.push(trimmed);
+      cur = "";
+    };
+    for (const tok of tokens) {
+      const isSpace = /^\s+$/.test(tok);
+      const next = cur + tok;
+      if (!isSpace && cur.trim().length > 0 && ctx.measureText(next.trim()).width > maxWidth && !noLeadPunc.test(tok)) {
+        pushLine();
+        // A single token wider than the line is split by character as a last resort.
+        if (ctx.measureText(tok).width > maxWidth) {
+          for (const ch of Array.from(tok)) {
+            if (cur.length > 0 && ctx.measureText(cur + ch).width > maxWidth) pushLine();
+            cur += ch;
+          }
+        } else {
+          cur = tok;
+        }
+      } else {
+        cur = isSpace && cur.length === 0 ? "" : next;
+      }
+    }
+    pushLine();
+    ctx.restore();
+    return lines;
+  }
+
+  function drawMotif(kit, motif, pal, p, t, boil, cx, cy, unit) {
+    const e = easeOutExpo(p);
+    if (e <= 0.01) return;
+
+    // Secondary micro-motion drift
+    const floatY = Math.sin(t * 2.1) * unit * 0.025;
+    const pulse = 1 + Math.sin(t * 3.0) * 0.035;
+
+    if (motif === "network") {
+      const nodes = [
+        [cx, cy - unit * 0.34 + floatY],
+        [cx - unit * 0.34, cy + unit * 0.05 - floatY],
+        [cx + unit * 0.34, cy + unit * 0.05 + floatY],
+        [cx - unit * 0.2, cy + unit * 0.36],
+        [cx + unit * 0.2, cy + unit * 0.36]
+      ];
+      drawAdaptiveWash(kit, cx, cy, unit * 0.48 * e, unit * 0.42 * e, pal.primary, 0.16 * e);
+      const edges = [[0,1],[0,2],[1,2],[1,3],[2,4],[3,4],[0,3],[0,4]];
+      for (let i = 0; i < edges.length; i++) {
+        const [a, b] = edges[i];
+        const segP = clamp((e - i * 0.05) / 0.55, 0, 1);
+        if (segP > 0) {
+          drawAdaptiveStroke(kit, slicePolyline([nodes[a], nodes[b]], segP), pal.ink, 3.5, boil + i);
+        }
+      }
+      for (let i = 0; i < nodes.length; i++) {
+        const [nx, ny] = nodes[i];
+        const r = (i === 0 ? unit * 0.1 : unit * 0.065) * springOut(e) * (i === 0 ? pulse : 1);
+        drawAdaptiveWash(kit, nx, ny, r, r, i === 0 ? pal.accent : pal.secondary, 0.34 * e);
+        const ring = [];
+        for (let k = 0; k <= 16; k++) {
+          const ang = (k / 16) * Math.PI * 2;
+          ring.push([nx + Math.cos(ang) * r, ny + Math.sin(ang) * r]);
+        }
+        drawAdaptiveStroke(kit, slicePolyline(ring, e), pal.ink, 3, boil + 20 + i);
+      }
+    } else if (motif === "blade") {
+      drawAdaptiveWash(kit, cx, cy, unit * 0.52 * e, unit * 0.46 * e, pal.accent, 0.16 * e);
+      const slash = slicePolyline([
+        [cx - unit * 0.44, cy + unit * 0.36],
+        [cx - unit * 0.08, cy - unit * 0.02 + floatY],
+        [cx + unit * 0.44, cy - unit * 0.42]
+      ], e);
+      drawAdaptiveStroke(kit, slash, pal.accent, 6, boil + 10);
+      const arc = [];
+      for (let i = 0; i <= 18; i++) {
+        const a = -0.7 + (i / 18) * 2.4;
+        arc.push([cx + Math.cos(a) * unit * 0.36 * pulse, cy + Math.sin(a) * unit * 0.36 * pulse]);
+      }
+      drawAdaptiveStroke(kit, slicePolyline(arc, e), pal.primary, 4, boil + 30);
+      const crest = slicePolyline([
+        [cx - unit * 0.25, cy - unit * 0.25],
+        [cx, cy - unit * 0.42],
+        [cx + unit * 0.25, cy - unit * 0.25],
+        [cx, cy + unit * 0.25],
+        [cx - unit * 0.25, cy - unit * 0.25]
+      ], e);
+      drawAdaptiveStroke(kit, crest, pal.ink, 3.5, boil + 50);
+    } else if (motif === "wave") {
+      drawAdaptiveWash(kit, cx, cy + unit * 0.1, unit * 0.55 * e, unit * 0.34 * e, pal.primary, 0.18 * e);
+      for (let w = 0; w < 3; w++) {
+        const pts = [];
+        const baseY = cy - unit * 0.14 + w * unit * 0.18;
+        for (let i = 0; i <= 12; i++) {
+          const px = cx - unit * 0.45 + (i / 12) * unit * 0.9;
+          const py = baseY + Math.sin(i * 0.75 + t * 2.4 + w) * unit * 0.06;
+          pts.push([px, py]);
+        }
+        drawAdaptiveStroke(kit, slicePolyline(pts, e), w === 1 ? pal.accent : pal.ink, 4, boil + w * 12);
+      }
+    } else {
+      // "arch" or "beacon"
+      drawAdaptiveWash(kit, cx, cy - unit * 0.06, unit * 0.45 * e, unit * 0.48 * e, pal.secondary, 0.18 * e);
+      const arch = slicePolyline([
+        [cx - unit * 0.28, cy + unit * 0.38],
+        [cx - unit * 0.28, cy - unit * 0.06],
+        [cx - unit * 0.16, cy - unit * 0.28],
+        [cx, cy - unit * 0.36],
+        [cx + unit * 0.16, cy - unit * 0.28],
+        [cx + unit * 0.28, cy - unit * 0.06],
+        [cx + unit * 0.28, cy + unit * 0.38]
+      ], e);
+      drawAdaptiveStroke(kit, arch, pal.ink, 5, boil + 15);
+      const sunR = unit * 0.14 * springOut(e) * pulse;
+      const sunPts = [];
+      for (let i = 0; i <= 18; i++) {
+        const a = (i / 18) * Math.PI * 2;
+        sunPts.push([cx + Math.cos(a) * sunR, cy - unit * 0.12 + floatY + Math.sin(a) * sunR]);
+      }
+      drawAdaptiveStroke(kit, slicePolyline(sunPts, e), pal.accent, 4, boil + 35);
+      if (typeof kit.hatchBox === "function") {
+        ctx.save();
+        ctx.globalAlpha = 0.42 * e;
+        kit.hatchBox(ctx, cx - unit * 0.22, cy + unit * 0.04, unit * 0.44, unit * 0.28, 14, boil, pal.primary);
+        ctx.restore();
+      }
+    }
+  }
+
+  function drawBeatFrame(kit, beat, localT, dur, t, boil, withText = true, textAlpha = 1) {
+    const meta = STYLE_META[kit.id] || {};
+    const isDark = Boolean(meta.dark);
+    const pal = isDark ? PALETTES.dark : PALETTES.light;
+    const p = clamp(localT / Math.max(0.2, dur), 0, 1);
+
+    if (withText !== "only") {
+    // Layer 1: Background + atmospheric horizon
+    if (typeof kit.drawBackground === "function") {
+      kit.drawBackground(ctx, W, H);
+    } else {
+      ctx.fillStyle = isDark ? "#0f172a" : "#f8fafc";
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    const unit = Math.min(W, H) * 0.56;
+    const cx = W * 0.5;
+    const cy = H * (W < H ? 0.43 : 0.46);
+
+    if (SAMEBUTWOW_SCENE && typeof SAMEBUTWOW_SCENE.drawBeat === "function") {
+      // A custom scene draws everything between the background and the caption card.
+      ctx.save();
+      // A slow push-in over the beat keeps a held picture alive (small back-and-forth motion alone reads as a
+      // frozen frame, to a viewer and to the freeze check). A scene turns it off with  camera: false.
+      if (SAMEBUTWOW_SCENE.camera !== false) {
+        const area = sceneArea(W < H);
+        const push = 1 + Math.min(SCENE_PUSH_MAX, SCENE_PUSH_PER_SEC * Math.max(0, localT));
+        ctx.translate(area.cx, area.cy);
+        ctx.scale(push, push);
+        ctx.translate(-area.cx, -area.cy);
+      }
+      SAMEBUTWOW_SCENE.drawBeat(ctx, createSceneApi({ kit, beat, index: BEATS.indexOf(beat), local: localT, dur, t, boil, pal, dark: isDark }));
+      ctx.restore();
+    } else {
+    const b1 = clamp(p / 0.35, 0, 1);
+    drawAdaptiveWash(kit, cx - unit * 0.35, cy - unit * 0.22, unit * 0.45 * b1, unit * 0.32 * b1, pal.primary, 0.14 * b1);
+    drawAdaptiveWash(kit, cx + unit * 0.35, cy + unit * 0.24, unit * 0.42 * b1, unit * 0.28 * b1, pal.secondary, 0.14 * b1);
+
+    const horizonY = cy + unit * 0.42;
+    const horizon = slicePolyline([
+      [W * 0.08, horizonY],
+      [W * 0.3, horizonY - unit * 0.05],
+      [W * 0.52, horizonY + unit * 0.02],
+      [W * 0.74, horizonY - unit * 0.04],
+      [W * 0.92, horizonY]
+    ], easeOutExpo(b1));
+    drawAdaptiveStroke(kit, horizon, pal.ink, 3, boil + 3);
+
+    // Layer 2: Hero Motif
+    const b2 = clamp((p - 0.12) / 0.65, 0, 1);
+    drawMotif(kit, beat.motif, pal, b2, t, boil, cx, cy, unit);
+
+    // Ambient drifting motes (secondary micro-motion)
+    ctx.save();
+    for (let i = 0; i < 10; i++) {
+      const mx = W * (0.1 + hash2(i, 1, 7) * 0.8) + Math.sin(t * 1.4 + i) * 14;
+      const my = H * (0.14 + hash2(i, 2, 13) * 0.62) + Math.cos(t * 1.1 + i * 2) * 12;
+      ctx.globalAlpha = 0.25 + 0.2 * Math.sin(t * 2 + i);
+      ctx.fillStyle = i % 2 === 0 ? pal.accent : pal.primary;
+      ctx.beginPath();
+      ctx.arc(mx, my, 2.5 + (i % 3), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+    }
+    }
+
+    // Layer 3: Typography inside safe zone. The card fades in over the first half second of the beat
+    // (by time, not by share of the beat), so it is on screen when the narration starts.
+    // After the first beat the card is there from the first frame: at a beat change the picture dissolves
+    // but the text cuts, like subtitles (two texts fading through each other are unreadable).
+    // textAlpha fades only the words that change with the beat (heading and caption line); the card and the
+    // video's title stay, so a beat change does not blink the whole lower third.
+    const b3 = BEATS.indexOf(beat) > 0 ? 1 : easeOutExpo(clamp((localT - 0.12) / 0.38, 0, 1));
+    if (withText && b3 > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = b3;
+      const padX = W * 0.09;
+      const topY = H * (W < H ? 0.11 : 0.1);
+
+      // Top heading: the video's title (tool vocabulary such as beat numbers and style names stays out of the picture)
+      if (VIDEO_TITLE) {
+        const kickerFont = "700 " + Math.round(W * 0.034) + "px -apple-system, BlinkMacSystemFont, 'PingFang TC', sans-serif";
+        const kickerLines = wrapLines(VIDEO_TITLE, W - padX * 2, kickerFont).slice(0, 2);
+        ctx.fillStyle = pal.accent;
+        ctx.font = kickerFont;
+        ctx.textAlign = "center";
+        kickerLines.forEach((line, idx) => ctx.fillText(line, W * 0.5, topY + idx * Math.round(W * 0.045)));
+      }
+
+      // Bottom narration card
+      const titleFont = "700 " + Math.round(Math.min(W, H) * 0.05) + "px 'PingFang TC', 'Noto Sans TC', sans-serif";
+      const subFont = "600 " + Math.round(Math.min(W, H) * 0.046) + "px 'PingFang TC', 'Noto Sans TC', sans-serif";
+      const maxTextW = W - padX * 2.4;
+      const capIdx = Array.isArray(beat.shotCaptions) && beat.shotCaptions.length > 0
+        ? Math.min(beat.shotCaptions.length - 1, Math.floor(p * beat.shotCaptions.length))
+        : -1;
+      // Caption lines timed to the voice when the render supplied them; the line stays until the next one.
+      let timedLine = null;
+      if (Array.isArray(beat.captions) && beat.captions.length > 0) {
+        const now = beat.start + localT;
+        timedLine = beat.captions[0].text;
+        for (const line of beat.captions) if (line.start <= now) timedLine = line.text;
+      }
+      const displaySub = timedLine !== null ? timedLine : capIdx >= 0 ? beat.shotCaptions[capIdx] : beat.subtitle;
+      const subLines = wrapLines(displaySub, maxTextW, subFont).slice(0, 3);
+      const cardH = Math.round(Math.min(W, H) * (0.105 + subLines.length * 0.062));
+      const cardY = H - cardH - H * (W < H ? 0.14 : 0.09);
+
+      ctx.fillStyle = pal.pillBg;
+      ctx.beginPath();
+      ctx.roundRect(padX, cardY, W - padX * 2, cardH, 14);
+      ctx.fill();
+      ctx.strokeStyle = isDark ? "rgba(248,250,252,0.18)" : "rgba(30,41,59,0.14)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = pal.ink;
+      ctx.font = titleFont;
+      ctx.textAlign = "center";
+      ctx.globalAlpha = b3 * textAlpha;
+      ctx.fillText(beat.title, W * 0.5, cardY + Math.round(Math.min(W, H) * 0.062));
+
+      ctx.font = subFont;
+      ctx.globalAlpha = 0.85 * b3 * textAlpha;
+      subLines.forEach((line, idx) => {
+        ctx.fillText(line, W * 0.5, cardY + Math.round(Math.min(W, H) * (0.122 + idx * 0.062)));
+      });
+      ctx.restore();
+    }
+  }
+
+  // Mode 1C scene toolkit. This file is inlined into the Mode 1C page (it is not an ES module): it uses
+// the page's own `ctx`, `W`, `H`, `clamp`, `easeOutExpo`, `springOut`, `createRNG`, `slicePolyline`,
+// `drawAdaptiveStroke`, `drawAdaptiveWash` and `wrapLines`.
+//
+// A scene file (scene.js) defines  SAMEBUTWOW_SCENE = { drawBeat(ctx, s) { ... } }  and draws one beat
+// with the `s` object built here. Every helper is a pure function of the time `s.t`, so the same frame
+// is drawn in the preview, in the render and in any style. The strokes and fills go through the active
+// style kit, so switching the style changes how things are drawn, not only their colours.
+
+/* global ctx, W, H, clamp, easeOutExpo, springOut, createRNG, slicePolyline, drawAdaptiveStroke, drawAdaptiveWash, wrapLines */
+
+// Filled in by createSceneApi on every frame; read by window.sceneAudit().
+const sceneStats = { elements: 0, texts: [] };
+
+function sceneArea(isPortrait) {
+  // Free space between the title heading and the tallest caption card.
+  const top = H * (isPortrait ? 0.11 : 0.1) + Math.round(W * 0.09);
+  // The tallest card the render draws: two caption lines (see MODE1C_CAPTION in engine/preview.mjs).
+  const cardH = Math.round(Math.min(W, H) * (0.105 + 2 * 0.062));
+  const bottom = H - cardH - H * (isPortrait ? 0.14 : 0.09) - Math.round(Math.min(W, H) * 0.02);
+  const x = Math.round(W * 0.07);
+  return { x, y: Math.round(top), w: W - x * 2, h: Math.round(bottom - top), cx: W * 0.5, cy: Math.round((top + bottom) / 2) };
+}
+
+function createSceneApi(env) {
+  const { kit, beat, index, local, dur, t, boil, pal, dark } = env;
+  const isPortrait = W < H;
+  const area = sceneArea(isPortrait);
+  const p = clamp(local / Math.max(0.2, dur), 0, 1);
+  const unit = Math.min(area.w, area.h);
+  sceneStats.elements = 0;
+  sceneStats.texts = [];
+
+  const lerp = (a, b, x) => a + (b - a) * x;
+  // Progress of element i of n: the elements start one after another over the first `span` of the beat
+  // and each takes `each` seconds to arrive (eased).
+  const reveal = (i, n, span = 0.55, each = 0.6) => {
+    const startAt = (dur * span * i) / Math.max(1, n);
+    return easeOutExpo(clamp((local - startAt) / each, 0, 1));
+  };
+  // Progress that starts when the narration says `word` (falls back to `fallback` seconds into the beat).
+  const said = (word, fallback = 0.3, each = 0.6) => {
+    const bare = (v) => String(v || "").toLowerCase().replace(/\s+/g, "");
+    const needle = bare(word);
+    const words = beat.words || [];
+    let hit = needle ? words.find((w) => bare(w.text).includes(needle)) : null;
+    if (!hit && needle) {
+      // The word may be spread over several timed entries (Chinese is timed character by character, and
+      // the voice service splits words where it likes): the entry that holds its first character counts.
+      const parts = words.map((w) => bare(w.text));
+      const at = parts.join("").indexOf(needle);
+      for (let i = 0, pos = 0; at >= 0 && i < parts.length; pos += parts[i].length, i++) {
+        if (at < pos + parts[i].length) {
+          hit = words[i];
+          break;
+        }
+      }
+    }
+    const startAt = hit ? hit.startSec - beat.start : fallback;
+    return easeOutExpo(clamp((local - startAt) / each, 0, 1));
+  };
+  // A slow, endless offset for secondary motion (steam, leaves, floating dust): returns [dx, dy].
+  const drift = (seed = 1, amp = 4, speed = 1) => [Math.sin(t * 0.9 * speed + seed * 1.7) * amp, Math.cos(t * 0.7 * speed + seed * 2.3) * amp * 0.6];
+  // Fade + rise + scale entrance around (x, y); draws nothing while progress is 0.
+  const enter = (progress, x, y, draw) => {
+    const e = clamp(progress, 0, 1);
+    if (e <= 0.001) return;
+    ctx.save();
+    ctx.globalAlpha *= e;
+    ctx.translate(x, y + (1 - e) * unit * 0.04);
+    ctx.scale(0.94 + 0.06 * e, 0.94 + 0.06 * e);
+    ctx.translate(-x, -y);
+    draw();
+    ctx.restore();
+  };
+
+  // A line through `points` ([[x, y], ...]) in the style's own stroke, drawn progressively.
+  const stroke = (points, opts = {}) => {
+    const progress = opts.progress === undefined ? 1 : opts.progress;
+    const pts = slicePolyline(points, progress);
+    if (pts.length < 2) return;
+    sceneStats.elements++;
+    ctx.save();
+    if (opts.alpha !== undefined) ctx.globalAlpha *= opts.alpha;
+    drawAdaptiveStroke(kit, pts, opts.color || pal.ink, opts.width || Math.max(2, unit * 0.006), boil + (opts.seed || 0));
+    ctx.restore();
+  };
+  // A soft area of colour in the style's own fill (watercolour bloom, halftone dots, pixels, ...).
+  const wash = (x, y, rx, ry, opts = {}) => {
+    const progress = clamp(opts.progress === undefined ? 1 : opts.progress, 0, 1);
+    if (progress <= 0.001) return;
+    sceneStats.elements++;
+    drawAdaptiveWash(kit, x, y, rx * (0.6 + 0.4 * progress), ry * (0.6 + 0.4 * progress), opts.color || pal.primary, (opts.alpha === undefined ? 0.3 : opts.alpha) * progress);
+  };
+  // A closed outline: pencil first (first half of `progress`), then its colour washes in.
+  const shape = (points, opts = {}) => {
+    const progress = clamp(opts.progress === undefined ? 1 : opts.progress, 0, 1);
+    if (progress <= 0.001 || points.length < 3) return;
+    sceneStats.elements++;
+    const closed = points.concat([points[0]]);
+    const fillP = clamp((progress - 0.4) / 0.6, 0, 1);
+    if (opts.fill && fillP > 0 && typeof kit.washFill === "function") {
+      // The style paints its own fill (pencil-watercolour: a wash, not flat colour).
+      ctx.save();
+      ctx.globalAlpha *= fillP;
+      kit.washFill(ctx, points, opts.fill, opts.alpha === undefined ? 0.85 : opts.alpha, opts.seed || 1);
+      ctx.restore();
+    } else if (opts.fill && fillP > 0) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(points[0][0], points[0][1]);
+      for (let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
+      ctx.closePath();
+      ctx.clip();
+      const xs = points.map((q) => q[0]);
+      const ys = points.map((q) => q[1]);
+      const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+      const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+      const rx = (Math.max(...xs) - Math.min(...xs)) / 2;
+      const ry = (Math.max(...ys) - Math.min(...ys)) / 2;
+      ctx.globalAlpha *= (opts.alpha === undefined ? 0.85 : opts.alpha) * fillP;
+      ctx.fillStyle = opts.fill;
+      ctx.fillRect(cx - rx, cy - ry, rx * 2, ry * 2);
+      // The style's own texture on top of the flat colour (bloom, dots, grain), kept inside the outline.
+      drawAdaptiveWash(kit, cx, cy, rx * 1.1, ry * 1.1, opts.shade || pal.ink, 0.1 * fillP);
+      ctx.restore();
+    }
+    if (opts.stroke !== null) {
+      const pts = slicePolyline(closed, clamp(progress / 0.6, 0, 1));
+      if (pts.length >= 2) drawAdaptiveStroke(kit, pts, opts.stroke || pal.ink, opts.width || Math.max(2, unit * 0.006), boil + (opts.seed || 0));
+    }
+  };
+  const ellipsePoints = (x, y, rx, ry, steps = 28) => Array.from({ length: steps }, (_, i) => [x + Math.cos((i / steps) * Math.PI * 2) * rx, y + Math.sin((i / steps) * Math.PI * 2) * ry]);
+  const ellipse = (x, y, rx, ry, opts = {}) => shape(ellipsePoints(x, y, rx, ry), opts);
+  const circle = (x, y, r, opts = {}) => ellipse(x, y, r, r, opts);
+  const rect = (x, y, w, h, opts = {}) => shape([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], opts);
+
+  // Text with a three-property entrance. Its box is recorded so the render can check the safe area.
+  const text = (value, x, y, opts = {}) => {
+    const progress = clamp(opts.progress === undefined ? 1 : opts.progress, 0, 1);
+    const size = Math.round(opts.size || unit * 0.06);
+    const font = (opts.weight || 700) + " " + size + "px " + (opts.font || "'PingFang TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif");
+    const lines = opts.maxWidth ? wrapLines(String(value), opts.maxWidth, font) : [String(value)];
+    ctx.save();
+    ctx.font = font;
+    const width = Math.max(...lines.map((line) => ctx.measureText(line).width));
+    ctx.restore();
+    const lineH = size * 1.3;
+    const align = opts.align || "center";
+    const left = align === "center" ? x - width / 2 : align === "right" ? x - width : x;
+    sceneStats.texts.push({ text: lines.join(" "), x: Math.round(left), y: Math.round(y - size), w: Math.round(width), h: Math.round(lineH * lines.length), shown: progress > 0.5 });
+    if (progress <= 0.001) return;
+    sceneStats.elements++;
+    enter(progress, x, y, () => {
+      ctx.font = font;
+      ctx.textAlign = align;
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = opts.color || pal.ink;
+      lines.forEach((line, i) => ctx.fillText(line, x, y + i * lineH));
+    });
+  };
+
+  return {
+    ctx, W, H, t, local, dur, p, index, beat, boil, kit, pal, dark, area, unit,
+    clamp, lerp, ease: easeOutExpo, spring: springOut, rng: (seed) => createRNG(seed),
+    reveal, said, drift, enter, stroke, wash, shape, ellipse, circle, rect, text,
+  };
+}
+
+// #07 OSS Library v2.0 Benchmark Reveal (16:9, 35s, riso)
+SAMEBUTWOW_SCENE = {
+  camera: false,
+  drawBeat(c, s) {
+    const { min, max, sin } = Math;
+    const { t, p, index, area, pal } = s;
+    const cx = area.x + area.w * 0.5;
+    const cy = area.y + area.h * 0.52;
+    const u = min(area.w, area.h) * 0.34;
+    const ease = (x) => 1 - Math.pow(1 - max(0, min(1, x)), 3);
+
+    c.save();
+    if (index === 0) {
+      const k = ease(p * 1.6);
+      const val = (3.20 - k * 3.02).toFixed(2);
+      c.fillStyle = k > 0.6 ? pal.accent : "#dc2626";
+      c.font = `900 ${Math.round(u * 0.85)}px monospace`;
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillText(`${val}s`, cx, cy - u * 0.14);
+      c.fillStyle = pal.ink;
+      c.font = `800 ${Math.round(u * 0.24)}px system-ui, sans-serif`;
+      c.fillText(k > 0.6 ? "17× FASTER COLD START" : "V1.0 BASELINE", cx, cy + u * 0.45);
+    } else if (index === 1) {
+      const bars = [{ label: "v1.x", h: 0.95, col: "#94a3b8" }, { label: "v2.0", h: 0.36, col: pal.accent }];
+      bars.forEach((b, i) => {
+        const bx = cx + (i === 0 ? -u * 0.72 : u * 0.32);
+        const bh = u * 1.1 * b.h * ease(p * 1.3);
+        c.fillStyle = b.col;
+        c.fillRect(bx, cy + u * 0.55 - bh, u * 0.48, bh);
+        c.strokeStyle = pal.ink;
+        c.lineWidth = 4;
+        c.strokeRect(bx, cy + u * 0.55 - bh, u * 0.48, bh);
+        c.fillStyle = pal.ink;
+        c.font = `800 ${Math.round(u * 0.18)}px system-ui, sans-serif`;
+        c.textAlign = "center";
+        c.fillText(b.label, bx + u * 0.24, cy + u * 0.78);
+      });
+    } else {
+      const pulse = 1 + 0.03 * sin(t * 4);
+      c.save();
+      c.translate(cx, cy);
+      c.scale(pulse, pulse);
+      c.fillStyle = pal.primary;
+      c.beginPath();
+      c.roundRect(-u * 1.35, -u * 0.36, u * 2.7, u * 0.72, 24);
+      c.fill();
+      c.strokeStyle = pal.ink;
+      c.lineWidth = 6;
+      c.stroke();
+      c.fillStyle = "#fff";
+      c.font = `800 ${Math.round(u * 0.24)}px monospace`;
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillText(index === 2 ? "0 BREAKING CHANGES" : "npm i pkg@2", 0, 0);
+      c.restore();
+    }
+    c.restore();
+  },
+};
+
+
+  function findBeatAt(t) {
+    for (let i = 0; i < BEATS.length; i++) {
+      if (t <= BEATS[i].end || i === BEATS.length - 1) {
+        return { index: i, beat: BEATS[i], local: Math.max(0, t - BEATS[i].start), dur: Math.max(0.2, BEATS[i].end - BEATS[i].start) };
+      }
+    }
+    return { index: 0, beat: BEATS[0], local: 0, dur: 1 };
+  }
+
+  function drawScene(t) {
+    const kit = getStyleKit(activeStyleId);
+    const boil = Math.floor(t * 8) % 3;
+    const state = findBeatAt(t);
+    ctx.setTransform(RENDER_SCALE, 0, 0, RENDER_SCALE, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const dissolving = state.index > 0 && state.local < MORPH_SEC;
+    // During a dissolve the new beat's text is drawn last, on top of both pictures.
+    drawBeatFrame(kit, state.beat, state.local, state.dur, t, boil, !dissolving);
+
+    // Beat change: the finished previous beat's picture (without its heading and caption card) is drawn into
+    // an offscreen buffer and dissolved out over the new one, under the new beat's text.
+    if (dissolving) {
+      const alpha = 1 - clamp(state.local / MORPH_SEC, 0, 1);
+      if (alpha > 0.004) {
+        if (ghostCanvas.width !== canvas.width || ghostCanvas.height !== canvas.height) {
+          ghostCanvas.width = canvas.width;
+          ghostCanvas.height = canvas.height;
+        }
+        const prev = BEATS[state.index - 1];
+        ctx = ghostCtx;
+        try {
+          ctx.setTransform(RENDER_SCALE, 0, 0, RENDER_SCALE, 0, 0);
+          ctx.clearRect(0, 0, W, H);
+          drawBeatFrame(kit, prev, prev.end - prev.start, prev.end - prev.start, t, boil, false);
+        } finally {
+          ctx = stageCtx;
+        }
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(ghostCanvas, 0, 0);
+        ctx.restore();
+      }
+      // The text changes quickly and in turn, never both at once: the old line fades out over TEXT_SWAP_SEC,
+      // then the new one fades in over the same time (a one-frame swap of a whole caption reads as a pop).
+      ctx.setTransform(RENDER_SCALE, 0, 0, RENDER_SCALE, 0, 0);
+      if (state.local < TEXT_SWAP_SEC) {
+        const prevBeat = BEATS[state.index - 1];
+        drawBeatFrame(kit, prevBeat, prevBeat.end - prevBeat.start, prevBeat.end - prevBeat.start, t, boil, "only", 1 - state.local / TEXT_SWAP_SEC);
+      } else {
+        drawBeatFrame(kit, state.beat, state.local, state.dur, t, boil, "only", clamp((state.local - TEXT_SWAP_SEC) / TEXT_SWAP_SEC, 0, 1));
+      }
+    }
+    return state;
+  }
+
+  let currentTime = IS_HEADLESS ? 0 : 0;
+  let playing = !IS_HEADLESS;
+  let lastTs = 0;
+
+  const playBtn = document.getElementById("playBtn");
+  const restartBtn = document.getElementById("restartBtn");
+  const scrubber = document.getElementById("scrubber");
+  const timeLbl = document.getElementById("timeLbl");
+  const beatLbl = document.getElementById("beatLbl");
+  const styleListEl = document.getElementById("styleList");
+  const searchBox = document.getElementById("searchBox");
+  const styleCountLbl = document.getElementById("styleCountLbl");
+  const safeZoneBtn = document.getElementById("safeZoneBtn");
+  const safeZoneOverlay = document.getElementById("safeZoneOverlay");
+
+  function syncHud(state) {
+    scrubber.value = currentTime.toFixed(2);
+    timeLbl.textContent = currentTime.toFixed(2) + "s / " + TOTAL_DUR.toFixed(2) + "s";
+    playBtn.textContent = playing ? "Pause" : "Play";
+    if (state) {
+      beatLbl.textContent = "Beat " + (state.index + 1) + " / " + BEATS.length;
+    }
+  }
+
+  function renderStyleList(filterText = "") {
+    const q = filterText.trim().toLowerCase();
+    const allKits = Object.values(STYLE_KITS).filter((k) => !ALLOWED_STYLES || ALLOWED_STYLES.includes(k.id));
+    const filtered = allKits.filter((k) => {
+      if (!q) return true;
+      return k.id.toLowerCase().includes(q) || k.label.toLowerCase().includes(q);
+    });
+    styleCountLbl.textContent = filtered.length + " / " + allKits.length;
+    styleListEl.innerHTML = "";
+
+    for (const cat of CATEGORIES) {
+      const items = filtered.filter((k) => (STYLE_META[k.id]?.cat || "ink") === cat.id);
+      if (items.length === 0) continue;
+      const group = document.createElement("div");
+      group.className = "cat-group";
+      const h = document.createElement("div");
+      h.className = "cat-title";
+      h.textContent = cat.title + " (" + items.length + ")";
+      const grid = document.createElement("div");
+      grid.className = "style-grid";
+
+      for (const k of items) {
+        const meta = STYLE_META[k.id] || { bg1: "#f1f5f9", bg2: "#cbd5e1", accent: "#0f172a" };
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "style-card" + (k.id === activeStyleId ? " active" : "");
+        btn.dataset.styleId = k.id;
+        btn.innerHTML =
+          '<div class="style-swatch"><span class="style-swatch-dot"></span></div>' +
+          '<div class="style-card-name"></div>' +
+          '<div class="style-card-id"></div>';
+        btn.querySelector(".style-swatch").style.background = "linear-gradient(135deg, " + meta.bg1 + ", " + meta.bg2 + ")";
+        btn.querySelector(".style-swatch-dot").style.background = meta.accent;
+        btn.querySelector(".style-card-name").textContent = k.label;
+        btn.querySelector(".style-card-id").textContent = k.id;
+        btn.onclick = () => {
+          activeStyleId = k.id;
+          renderStyleList(searchBox.value);
+          const st = drawScene(currentTime);
+          syncHud(st);
+        };
+        grid.appendChild(btn);
+      }
+
+      group.appendChild(h);
+      group.appendChild(grid);
+      styleListEl.appendChild(group);
+    }
+  }
+
+  document.querySelectorAll("[data-aspect]").forEach((btn) => {
+    btn.onclick = () => {
+      activeAspect = btn.dataset.aspect;
+      applyCanvasSize();
+      const st = drawScene(currentTime);
+      syncHud(st);
+    };
+  });
+  safeZoneBtn.onclick = () => {
+    safeZoneBtn.classList.toggle("active");
+    safeZoneOverlay.classList.toggle("visible");
+  };
+  playBtn.onclick = () => {
+    playing = !playing;
+    if (playing && currentTime >= TOTAL_DUR) currentTime = 0;
+    syncHud();
+  };
+  restartBtn.onclick = () => {
+    currentTime = 0;
+    playing = true;
+    const st = drawScene(currentTime);
+    syncHud(st);
+  };
+  scrubber.oninput = () => {
+    playing = false;
+    currentTime = parseFloat(scrubber.value) || 0;
+    const st = drawScene(currentTime);
+    syncHud(st);
+  };
+  searchBox.oninput = () => renderStyleList(searchBox.value);
+
+  window.renderAtTime = (t, total = TOTAL_DUR) => {
+    playing = false;
+    currentTime = clamp(t, 0, total);
+    const st = drawScene(currentTime);
+    syncHud(st);
+  };
+  window.setStyleKit = (id) => {
+    if (!STYLE_KITS[id]) return false;
+    activeStyleId = id;
+    renderStyleList(searchBox.value);
+    const st = drawScene(currentTime);
+    syncHud(st);
+    return true;
+  };
+  window.setAspect = (ratio) => {
+    if (!ASPECTS[ratio]) return false;
+    activeAspect = ratio;
+    applyCanvasSize();
+    const st = drawScene(currentTime);
+    syncHud(st);
+    return true;
+  };
+  window.STYLE_KITS = STYLE_KITS;
+  window.BEATS = BEATS;
+  // For the render's checks: draws the frame at `t` and reports what a custom scene put on it.
+  window.sceneAudit = (t) => {
+    if (!SAMEBUTWOW_SCENE) return null;
+    drawScene(t);
+    const area = sceneArea(W < H);
+    return { elements: sceneStats.elements, texts: sceneStats.texts.slice(), area, width: W, height: H };
+  };
+
+  function tick(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    if (playing) {
+      currentTime += dt;
+      if (currentTime > TOTAL_DUR) currentTime = 0;
+      const st = drawScene(currentTime);
+      syncHud(st);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  applyCanvasSize();
+  renderStyleList("");
+  const initState = drawScene(IS_HEADLESS ? TOTAL_DUR * 0.92 : 0);
+  syncHud(initState);
+  window.__ready1c = true;
+  if (!IS_HEADLESS) {
+    requestAnimationFrame(tick);
+  }
+})();
+</script>
+</body>
+</html>
