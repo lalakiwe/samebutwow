@@ -40,9 +40,9 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-26-intel, windows-latest]
-        # Keep the two longest files (render and render-modes) on different runners,
-        # and run browser-only website E2E separately without installing FFmpeg.
-        suite: [render, media, website]
+        # Keep render, render-modes, audio/tts, and browser-only website E2E on separate runners
+        # to avoid CPU/Chrome contention and skip FFmpeg installation on website.
+        suite: [render, media, audio, website]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
