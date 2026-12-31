@@ -15,10 +15,10 @@
     "headline": "One command. Verified & encrypted.",
     "windowTitle": "vaultdb — zsh",
     "codeLines": [
-      "$ vaultdb backup prod --verify --encrypt",
-      "✓ snapshot 4.2 GB → AES-256-GCM (11.4s)",
-      "✓ checksum restored in sandbox (PASS)",
-      "✓ uploaded to s3://backups/2026-12-31"
+      { "text": "$ vaultdb backup prod --verify --encrypt" },
+      { "text": "✓ snapshot 4.2 GB → AES-256-GCM (11.4s)" },
+      { "text": "✓ checksum restored in sandbox (PASS)" },
+      { "text": "✓ uploaded to s3://backups/2026-12-31" }
     ],
     "durationSec": 10.0,
     "transition": "wipe"

@@ -1,0 +1,45 @@
+[
+  {
+    "id": "alert",
+    "layout": "hero",
+    "badge": "03:14 AM · HTTP 500",
+    "icon": "bell-ring",
+    "headline": "凌晨三點，30 秒修完線上 500",
+    "subheadline": "Pinpoint the exact failing line without grepping logs.",
+    "durationSec": 9.0,
+    "transition": "diagonal"
+  },
+  {
+    "id": "stack",
+    "layout": "code",
+    "headline": "Stack trace mapped directly to line 84.",
+    "windowTitle": "tracepulse — incident #418",
+    "codeLines": [
+      { "text": "GET /api/checkout  500 (1,420 ms)" },
+      { "text": "→ payments/stripe.ts:84  TypeError: amount is undefined" },
+      { "text": "✓ patch generated (guard + unit test)" },
+      { "text": "✓ PR #912 opened · CI green" }
+    ],
+    "durationSec": 15.0,
+    "transition": "wipe"
+  },
+  {
+    "id": "features",
+    "layout": "bento",
+    "headline": "From alert to merged fix.",
+    "cards": [
+      { "icon": "radar", "title": "Instant Root Cause", "body": "Groups duplicate errors by commit" },
+      { "icon": "git-pull-request", "title": "One-Click PR", "body": "Drafts minimal diff + regression test" },
+      { "icon": "shield-check", "title": "Zero PII Stored", "body": "Redacts headers before upload" }
+    ],
+    "durationSec": 13.0,
+    "transition": "iris"
+  },
+  {
+    "id": "cta",
+    "layout": "cta",
+    "headline": "Sleep through the next spike.",
+    "ctaPill": "Start free monitoring",
+    "durationSec": 8.0
+  }
+]
