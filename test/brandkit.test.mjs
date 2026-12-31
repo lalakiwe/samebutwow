@@ -4,6 +4,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { loadProject, resolveBrandKit } from "../engine/project.mjs";
+import { buildSceneHtml } from "../engine/renderer.mjs";
+import { LOOKS, SIZES } from "../engine/presets.mjs";
 import { ROOT } from "./helpers.mjs";
 
 test("BK-1: examples/brand-kit loads cleanly with custom colors, fonts, logo data URI, and voice", () => {
@@ -58,4 +60,12 @@ test("BK-4: examples/anti-template commits shared beats.json and scene.js for 3+
   assert.equal(beats.beats.length, 3);
   assert.match(sceneSrc, /SAMEBUTWOW_SCENE/);
   assert.match(sceneSrc, /\bpal\b/);
+});
+
+test("BK-5: feature layout embeds SVG imagePath with valid image/svg+xml MIME type", async () => {
+  const dir = path.join(ROOT, "examples", "night-mail", "original");
+  const { scenes } = loadProject(dir);
+  const html = await buildSceneHtml(scenes[0], LOOKS.midnight, SIZES["16:9"], 1.0, 3.5, [], dir, { sizeKey: "16:9" });
+  assert.match(html, /src="data:image\/svg\+xml;base64,/);
+  assert.doesNotMatch(html, /src="data:image\/svg;base64,/);
 });

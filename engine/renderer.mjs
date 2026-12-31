@@ -213,13 +213,23 @@ function readProjectVariation(projectDir) {
   return null;
 }
 
+const FEATURE_IMAGE_MIMES = {
+  svg: "image/svg+xml",
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  webp: "image/webp",
+  gif: "image/gif",
+};
+
 function resolveFeatureMediaTag(scene, projectDir) {
   if (scene.layout !== "feature" || !scene.imagePath) return "";
   const absImg = path.isAbsolute(scene.imagePath) ? scene.imagePath : path.join(projectDir, scene.imagePath);
   if (!fs.existsSync(absImg)) return "";
   const b64 = fs.readFileSync(absImg).toString("base64");
-  const ext = path.extname(absImg).slice(1) || "png";
-  return `<img class="feature-img" src="data:image/${ext};base64,${b64}" />`;
+  const ext = path.extname(absImg).slice(1).toLowerCase() || "png";
+  const mime = FEATURE_IMAGE_MIMES[ext] || `image/${ext}`;
+  return `<img class="feature-img" src="data:${mime};base64,${b64}" />`;
 }
 
 export async function buildSceneHtml(scene, look, sizeCfg, currentSec, durationSec, cues, projectDir, renderOpts = {}) {
@@ -361,7 +371,7 @@ export async function buildSceneHtml(scene, look, sizeCfg, currentSec, durationS
     }
   }
 
-  const brandHtml = look.brandLogoDataUri
+  const brandHtml = look.brandLogoDataUri && !transparent
     ? `<div class="sf-brand"><img src="${look.brandLogoDataUri}" alt="${esc(look.brandName || "Brand")}">${look.brandName ? `<span>${esc(look.brandName)}</span>` : ""}</div>`
     : "";
 

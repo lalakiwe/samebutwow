@@ -179,8 +179,15 @@ function resolveInside(baseDir, relPath, label) {
   }
   const root = path.resolve(baseDir);
   const full = path.resolve(root, relPath);
-  if (full !== root && !full.startsWith(root + path.sep)) {
+  if (full === root || !full.startsWith(root + path.sep)) {
     throw new Error(`${label} '${relPath}' escapes the project folder.`);
+  }
+  if (fs.existsSync(full)) {
+    const realRoot = fs.realpathSync(root);
+    const realFull = fs.realpathSync(full);
+    if (realFull === realRoot || !realFull.startsWith(realRoot + path.sep)) {
+      throw new Error(`${label} '${relPath}' escapes the project folder.`);
+    }
   }
   return full;
 }
