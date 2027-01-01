@@ -301,10 +301,10 @@ const flagshipItems = [
   {
     id: '02',
     slug: '02-blender-desk-lamp',
-    ver: '',
-    tag: t('Blender 3D · 8s', 'Blender 3D · 8 秒'),
-    title: t('Magnetic Aluminum Desk Lamp', '磁吸鋁合金極簡桌燈'),
-    note: t('Real Blender 5.3 Eevee · 2700K→5000K sweep', '真實 Blender 5.3 Eevee 渲染＋色溫掃光'),
+    ver: '?v=2',
+    tag: t('Blender 3D · 14s', 'Blender 3D · 14 秒'),
+    title: t("Lumi & Pip's Desk Adventure", 'Lumi 與 Pip 的書桌大冒險'),
+    note: t('Real Blender 5.3 Cycles + OIDN + motion blur · 5-act slapstick + −14 LUFS audio', '真實 Blender 5.3 Cycles＋OIDN 降噪＋動態模糊＋5 幕喜劇＋−14 LUFS 音效'),
   },
   {
     id: '17',
