@@ -104,6 +104,7 @@ def parse_cli_args():
     parser.add_argument("--scale", type=int, default=0, help="resolution in percent (0 = the mode's default)")
     parser.add_argument("--engine", default="", help="final only: eevee renders the final with Eevee at full size and frame rate")
     parser.add_argument("--stills", default="", help="comma-separated seconds: render these frames as PNG instead of the video")
+    parser.add_argument("--motion-blur", action="store_true", help="enable Cycles/Eevee optical motion blur (shutter 0.55) for fast-moving scenes")
     return parser.parse_args(argv)
 
 
@@ -128,7 +129,7 @@ def word_time(beat, word, default=None):
     return default
 
 
-def make_material(name, color, roughness=0.4, emission=0.0, metallic=0.0):
+def make_material(name, color, roughness=0.4, emission=0.0, metallic=0.0, coat_weight=0.0, coat_roughness=0.25):
     mat = bpy.data.materials.new(name=name)
     if mat.node_tree is None:
         mat.use_nodes = True
@@ -137,6 +138,10 @@ def make_material(name, color, roughness=0.4, emission=0.0, metallic=0.0):
         bsdf.inputs["Base Color"].default_value = color
         bsdf.inputs["Roughness"].default_value = roughness
         bsdf.inputs["Metallic"].default_value = metallic
+        if coat_weight > 0 and "Coat Weight" in bsdf.inputs:
+            bsdf.inputs["Coat Weight"].default_value = coat_weight
+        if coat_weight > 0 and "Coat Roughness" in bsdf.inputs:
+            bsdf.inputs["Coat Roughness"].default_value = coat_roughness
         if emission > 0 and "Emission Strength" in bsdf.inputs:
             for key in ("Emission Color", "Emission"):
                 if key in bsdf.inputs:
@@ -144,6 +149,39 @@ def make_material(name, color, roughness=0.4, emission=0.0, metallic=0.0):
                     break
             bsdf.inputs["Emission Strength"].default_value = emission
     return mat
+
+
+def add_area_light(name, location, target=(0.0, 0.0, 0.0), energy=100.0, size=1.5, color=(1.0, 1.0, 1.0), visible_glossy=True):
+    """Create a directed area light; pass visible_glossy=False on fill/rim/bounce lights to avoid rectangular reflections."""
+    from mathutils import Vector
+    light_data = bpy.data.lights.new(name, type="AREA")
+    light_data.energy = energy
+    light_data.size = size
+    light_data.color = color
+    light_obj = bpy.data.objects.new(name, light_data)
+    bpy.context.collection.objects.link(light_obj)
+    light_obj.location = location
+    direction = Vector(target) - Vector(location)
+    if direction.length > 1e-6:
+        light_obj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+    if hasattr(light_obj, "visible_glossy"):
+        light_obj.visible_glossy = visible_glossy
+    return light_obj
+
+
+def check_clearance(obj_a, radius_a, obj_b, radius_b, frame=None, label="", eps=1e-3):
+    """Verify two objects maintain non-overlapping spherical clearance at the current (or given) frame."""
+    if frame is not None and bpy is not None:
+        bpy.context.scene.frame_set(int(frame))
+    pos_a = obj_a.matrix_world.translation
+    pos_b = obj_b.matrix_world.translation
+    dist = (pos_a - pos_b).length
+    min_dist = float(radius_a) + float(radius_b)
+    if dist < min_dist - eps:
+        tag = label or f"{obj_a.name} x {obj_b.name}"
+        print(f"[samebutwow] warning: clearance {tag} dist={dist:.3f}m < min={min_dist:.3f}m", flush=True)
+        return False
+    return True
 
 
 # Fonts with Latin and CJK glyphs, by weight. Bold is a real bold face: Chinese text must never be made
@@ -258,6 +296,10 @@ def configure_cycles_gpu(scene, preferred_backend="METAL"):
     scene.cycles.device = "CPU"
     scene.cycles.use_denoising = True
     try:
+        scene.cycles.denoiser = "OPENIMAGEDENOISE"
+    except Exception:
+        pass
+    try:
         prefs = bpy.context.preferences.addons["cycles"].preferences
         if hasattr(prefs, "refresh_devices"):
             prefs.refresh_devices()
@@ -286,7 +328,7 @@ def configure_cycles_gpu(scene, preferred_backend="METAL"):
         scene.cycles.device = "CPU"
 
 
-def configure_render(scene, timeline, mode, samples=0, scale=0, engine=""):
+def configure_render(scene, timeline, mode, samples=0, scale=0, engine="", motion_blur=False):
     width = int(timeline.get("width", 1080))
     height = int(timeline.get("height", 1920))
     final_fps = int(timeline.get("fps", 30))
@@ -350,6 +392,10 @@ def configure_render(scene, timeline, mode, samples=0, scale=0, engine=""):
             scene.cycles.samples = samples
         elif hasattr(scene, "eevee") and hasattr(scene.eevee, "taa_render_samples"):
             scene.eevee.taa_render_samples = samples
+
+    if motion_blur:
+        scene.render.use_motion_blur = True
+        scene.render.motion_blur_shutter = 0.55
 
     frame_scale = scene.render.fps / max(1, final_fps)
     total_sec = float(timeline.get("totalSec", 6.0))
@@ -467,7 +513,7 @@ def main():
         raise RuntimeError("This script must be executed inside Blender: blender -b -P scene_builder.py -- --mode draft")
 
     scene = reset_scene()
-    frame_scale = configure_render(scene, timeline, args.mode, samples=args.samples, scale=args.scale, engine=args.engine)
+    frame_scale = configure_render(scene, timeline, args.mode, samples=args.samples, scale=args.scale, engine=args.engine, motion_blur=args.motion_blur)
     build_studio_stage(scene)
     markers = build_beat_geometry(timeline.get("beats", []), frame_scale)
     setup_camera_rig(scene, markers)
