@@ -391,6 +391,7 @@ document.body.innerHTML = `
       <a href="#demo">${t('Compare','對照')}</a>
       <a href="#demos">${t('Demos','範例')}</a>
       <a href="#savings">${t('Savings','試算')}</a>
+      <a href="#start">${t('Pricing','定價')}</a>
       <a class="mobile-start" href="#start">${install}</a>
     </nav>
     <div class="right">
