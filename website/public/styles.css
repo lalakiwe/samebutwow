@@ -32,7 +32,7 @@ nav{gap:clamp(16px,2.3vw,40px)}
 .watch.secondary{background:transparent;color:var(--ink)}
 .nav-button:hover,.brand:hover,.primary:hover,.secondary:hover,.watch:hover{text-decoration:none}
 .nav-button:hover,.primary:hover,.secondary:hover,.watch:hover{transform:translateY(-2px);box-shadow:0 5px 13px #1106331a}
-.hero{display:grid;grid-template-columns:46% 51%;gap:3%;align-items:center;padding:clamp(56px,5.1vw,82px) 0}
+.hero{display:grid;grid-template-columns:46% 51%;gap:3%;align-items:center;padding:clamp(56px,5.1vw,82px) 0 clamp(104px,11vw,148px)}
 .kicker{font:600 12px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.095em;color:var(--accent);text-transform:uppercase;gap:10px;margin-bottom:18px}
 .kicker i{width:9px;height:9px;background:var(--accent);border-radius:50%;box-shadow:0 0 0 4px var(--soft);margin-left:4px}
 h1{font-size:clamp(40px,6.08vw,85px);line-height:1;letter-spacing:-.075em;font-weight:700}
@@ -105,6 +105,20 @@ video{display:block;width:100%;background:#0c1320}
 #launch-video{aspect-ratio:16/9}
 .style-swap-player{margin:0 auto;max-width:920px}
 .style-swap-player video{display:block;width:100%;aspect-ratio:16/9;border-radius:16px;background:#0b0c11;box-shadow:var(--shadow)}
+.poster-frame{position:relative;display:block;width:100%;border-radius:inherit}
+.poster-frame video{cursor:pointer}
+.poster-play{
+  position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);
+  display:grid;place-items:center;width:58px;height:58px;border-radius:50%;
+  background:#171328c9;color:#fff;border:1.5px solid #ffffff52;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  box-shadow:0 10px 28px #05020f73;transition:transform .16s ease,background .16s ease
+}
+.poster-play svg{width:22px;height:22px;margin-left:3px}
+.poster-play:hover{transform:translate(-50%,-50%) scale(1.06);background:#623be7e6}
+.poster-frame.is-playing .poster-play{display:none}
+.style-swap-player .poster-frame{border-radius:16px}
+.flagship-card .poster-frame{border-radius:10px}
 .style-swap-player figcaption{margin-top:10px;font-size:13px;color:var(--muted)}
 .style-swap-section .style-swap-hint{max-width:920px;margin:18px auto 0;color:var(--muted)}
 .style-swap-section .prompt{max-width:920px;margin:10px auto 0;background:#cfc7ff12;border:1px solid #cfc7ff38}
