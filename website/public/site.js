@@ -286,25 +286,25 @@ const flagshipItems = [
     id: '09',
     slug: '09-round-windows',
     ver: '?v=2',
-    tag: t('2.5D Live Morph · 10s', '2.5D 應力模擬動畫 · 10 秒'),
+    tag: t('Motion Explainer · 10s', '動態解說動畫 · 10 秒'),
     title: t('Why Airplane Windows Are Round', '為什麼飛機窗戶是圓角的？'),
-    note: t('Real corner-radius morph + shockwave + comet streamlines + −14 LUFS audio', '即時窗角變形＋衝擊波光環＋彗星流線＋即時波形 HUD＋−14 LUFS 音效'),
+    note: t('Live corner-radius animation, stress waves, and balanced sound', '即時圓角變形動畫、應力波紋與平衡音效'),
   },
   {
     id: '01',
     slug: '01-anc-headphones',
     ver: '?v=2',
-    tag: t('Blender 3D Exploded · 8s', 'Blender 3D 爆炸動畫 · 8 秒'),
+    tag: t('3D Product Exploded · 8s', '3D 產品爆炸圖 · 8 秒'),
     title: t('ANC Headphones — Titanium Driver', '降噪耳機・鈦金屬單體爆炸圖'),
-    note: t('Real Blender 5.3 Eevee · 8-turn copper coil + particle nebula + −14 LUFS audio', '真實 Blender 5.3 渲染＋8 圈銅音圈＋微粒星雲＋光學 bloom＋−14 LUFS 音效'),
+    note: t('Real 3D exploded view of copper coils and acoustic layers', '真實 3D 拆解銅音圈與聲學結構，附平衡音效'),
   },
   {
     id: '02',
     slug: '02-blender-desk-lamp',
     ver: '?v=2',
-    tag: t('Blender 3D · 14s', 'Blender 3D · 14 秒'),
+    tag: t('3D Animated Short · 14s', '3D 動畫短片 · 14 秒'),
     title: t("Lumi & Pip's Desk Adventure", 'Lumi 與 Pip 的書桌大冒險'),
-    note: t('Real Blender 5.3 Cycles + OIDN + motion blur · 5-act slapstick + −14 LUFS audio', '真實 Blender 5.3 Cycles＋OIDN 降噪＋動態模糊＋5 幕喜劇＋−14 LUFS 音效'),
+    note: t('Character lighting, motion blur, and 5-beat slapstick story', '真實 3D 光影、動態模糊與 5 幕喜劇節奏'),
   },
   {
     id: '17',
@@ -312,30 +312,31 @@ const flagshipItems = [
     ver: '',
     tag: t('Visual Story · 15s', '視覺短片 · 15 秒'),
     title: t('Kyoto Rainy Alley to Golden Dawn', '京都雨夜巷弄到金色破曉'),
-    note: t('4 cinema stills + animated rain + piano BGM', '4 張電影靜圖＋動態雨絲＋鋼琴配樂'),
+    note: t('4 cinema stills with animated rain and piano score', '4 張電影靜圖搭配動態雨絲與鋼琴配樂'),
   },
 ];
 const styleSwapSection = `<section class="block shell style-swap-section" id="style-swap" aria-labelledby="style-swap-title">
   <div class="section-heading">
     <div><p class="kicker">${t('Same product · 3 commercial styles · 10.5s','同一產品 · 3 種商業風格 · 10.5 秒')}</p>
-    <h3 id="style-swap-title">${t('Same brief. Three distinct campaigns.','同一份簡報，三種風格方向。')}</h3></div>
+    <h3 id="style-swap-title">${t('Same brief. Three distinct styles.','同一份簡報，三種風格方向。')}</h3></div>
     <p>${t('Preview Editorial Morning, Dark Obsidian Keynote, and Hand-Painted Watercolor on the exact same product silhouette before spending video credits.','在花費影片生成額度之前，先用同一款產品外型比較晨光寫實、黑曜石發表會與手繪水彩三種風格。')}</p>
   </div>
   <figure class="style-swap-player">
     <video controls playsinline preload="none" poster="${flagshipBase}/03-pocketbrew-3styles.jpg" src="${flagshipBase}/03-pocketbrew-3styles.mp4" aria-label="${t('PocketBrew — Same product, three commercial styles','PocketBrew — 同一產品，三種商業風格')}"></video>
-    <figcaption>${t('Style-direction preview · Built with SameButWow workflow (AI generation fees separate).','風格方向預覽 · SameButWow 工作流製作（AI 生成費另計）。')}</figcaption>
+    <figcaption>${t('Style-direction preview · Built with SameButWow workflow (one-time skill; AI generation fees separate).','風格方向預覽 · SameButWow 工作流製作（技能單次買斷；AI 生成費另計）。')}</figcaption>
   </figure>
   <div class="style-swap-cta">
-    <a class="primary" href="https://www.agensi.io/skills/samebutwow-studio-pro">${t('Get Studio Pro — US$4.99','購買 Studio Pro — US$4.99')} ↗</a>
-    <a class="pro-free-link" href="https://www.agensi.io/skills/samebutwow-director">${t('Try Director Free first','先試 Director Free')} ↗</a>
+    <a class="primary" href="#studio-pro-demo">${t('See Studio Pro — US$4.99','看 Studio Pro 方案 — US$4.99')} ↓</a>
+    <a class="pro-free-link" href="#director-free">${t('Compare Director Free','比較 Director Free')} ↓</a>
   </div>
 </section>`;
 const flagshipSection = `<section class="block shell flagship-section" id="flagship-shorts" aria-labelledby="flagship-title">
   <div class="section-heading">
     <div><p class="kicker">${t('Curated 9:16 shorts · Quality over quantity','精選 9:16 代表作・寧缺勿濫')}</p>
     <h3 id="flagship-title">${t('Four vertical flagship demos','4 支高質感直式代表作')}</h3></div>
-    <p>${t('Real Blender 3D animation, 2.5D live geometric morphing, cinema stills, and SameButWow −14 LUFS audio normalization. Press play on any card.','結合真實 Blender 3D 動畫、2.5D 即時幾何變形模擬、電影感主視覺與 SameButWow −14 LUFS 音訊正規化。點開即可播放。')}</p>
+    <p>${t('3D product reveals, live motion explainers, and visual stories with balanced audio. Press play on any card.','涵蓋 3D 產品拆解、即時動態解說與電影感視覺短片，點開即可播放。')}</p>
   </div>
+  <p class="flagship-swipe-hint" aria-hidden="true">${t('Swipe to browse all 4 reels →','左右滑動看全部 4 支 →')}</p>
   <div class="flagship-grid">
     ${flagshipItems.map((item) => `<figure class="flagship-card">
       <video controls playsinline preload="none" poster="${flagshipBase}/${item.slug}.jpg${item.ver}" src="${flagshipBase}/${item.slug}.mp4${item.ver}" aria-label="${item.title}"></video>
@@ -345,6 +346,9 @@ const flagshipSection = `<section class="block shell flagship-section" id="flags
         <small>${item.note}</small>
       </figcaption>
     </figure>`).join('')}
+  </div>
+  <div class="style-swap-cta">
+    <a class="secondary" href="#start">${t('Compare free & US$4.99 plans','比較免費版與 US$4.99 方案')} ↓</a>
   </div>
 </section>`;
 const example = `<section id="demo" class="block shell" aria-labelledby="demo-title" tabindex="-1">
@@ -396,7 +400,6 @@ document.body.innerHTML = `
       <a href="#demos">${t('Demos','範例')}</a>
       <a href="#savings">${t('Savings','試算')}</a>
       <a href="#start">${t('Pricing','定價')}</a>
-      <a class="mobile-start" href="#start">${install}</a>
     </nav>
     <div class="right">
       <a id="language" data-language="header" hreflang="${t('zh-Hant','en')}" lang="${t('zh-Hant','en')}" href="${languageLink}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12H22"/></svg>${t('繁中','EN')}</a>
@@ -463,21 +466,21 @@ document.body.innerHTML = `
           <article class="featured-tier" id="studio-pro"><p class="kicker"><span>${t('US$4.99 · One-time','US$4.99 · 單次買斷')}</span><span>${t('AI fees separate','AI 生成費另計')}</span></p>
             <h3>Studio Pro</h3>
             <p class="audience">${t('No install · One-time purchase','免安裝 · 一次買斷')}</p>
-            <p>${t('Review the cost estimate and a still image before ordering video. Generate a clip, voiceover and music on Agensi. Tool fees are extra. Assemble the final MP4 in your video editor.', '先看估價和靜態圖，再決定是否在 Agensi 生成影片、旁白與配樂。工具費另計，最後用剪輯軟體組裝成 MP4。')}</p>
+            <p>${t('Review the cost estimate and a still image before ordering video. Generate a clip, voiceover and music on Agensi. Tool fees are extra. Export in your editor, or with the included optional assemble.py script (local FFmpeg).', '先看估價和靜態圖，再決定是否在 Agensi 生成影片、旁白與配樂。工具費另計；可用剪輯軟體組裝成片，或使用內附選配 assemble.py（需本機 FFmpeg）。')}</p>
             <a class="pro-demo-jump" href="#studio-pro-demo">${play} ${t('Watch the 18-second demo', '看 18 秒實測短片')} ↓</a>
-            <a class="primary" href="https://www.agensi.io/skills/samebutwow-studio-pro">${t('Get Studio Pro','購買 Studio Pro')} ↗</a></article>
+            <a class="primary" href="https://www.agensi.io/skills/samebutwow-studio-pro">${t('Get Studio Pro — US$4.99','購買 Studio Pro — US$4.99')} ↗</a></article>
           ${cloudBeta ? renderCloudJumpNote(cloudLanguage) : ''}
         </div>
         <div class="pro-showcase" id="studio-pro-demo">
           <div class="pro-showcase-player">
             <video id="studio-pro-video" controls playsinline preload="none"
               poster="media/studio-pro-${launchLanguage}.jpg" src="media/studio-pro-${launchLanguage}.mp4"
-              aria-label="${t('Studio Pro 18-second 3-Gate workflow demo','Studio Pro 18 秒三道閘門實測短片')}">
+              aria-label="${t('Studio Pro 18-second 3-step workflow demo','Studio Pro 18 秒三步驟實測短片')}">
               <track kind="captions" srclang="en" label="English" src="media/studio-pro-en.vtt" ${zh?'':'default'}>
               <track kind="subtitles" srclang="zh-Hant" label="繁體中文" src="media/studio-pro-zh.vtt" ${zh?'default':''}>
             </video>
             <div class="pro-showcase-bar">
-              <span>${t('18 sec · Edited example with voiceover and music · US$0.83 in tool fees', '18 秒剪輯示範 · 含旁白與配樂 · 本次工具費 US$0.83')}</span>
+              <span>${t('18 sec · Edited example with voiceover and music · ~US$0.83 in tool fees', '18 秒剪輯示範 · 含旁白與配樂 · 本次工具費約 US$0.83')}</span>
               <div class="pro-demo-languages" aria-label="${t('Demo language','短片語言')}">
                 ${zh ? `<a href="${languageLink}#studio-pro-demo" lang="en" data-language="demo">English</a>` : '<span lang="en" aria-current="true">English</span>'}
                 ${zh ? '<span lang="zh-Hant" aria-current="true">繁體中文</span>' : `<a href="${languageLink}#studio-pro-demo" lang="zh-Hant" data-language="demo">繁體中文</a>`}
@@ -486,13 +489,13 @@ document.body.innerHTML = `
           </div>
           <div class="pro-showcase-copy">
             <p class="kicker">${t('Studio Pro walkthrough', 'Studio Pro 流程示範')}</p>
-            <h3>${t('See what US$4.99 unlocks before you buy.', '買之前，先看 US$4.99 解鎖的 18 秒示範。')}</h3>
+            <h3>${t('See the 18-second Studio Pro demo (US$4.99).', '買之前，先看 US$4.99 解鎖的 18 秒示範。')}</h3>
             <dl class="pro-gates">
               <div><dt>${t('Review timing and estimated costs', '確認秒數與預估費用')}</dt><dd>01</dd></div>
               <div><dt>${t('Review the still before ordering video', '先審圖，再決定是否生成影片')}</dt><dd>02</dd></div>
               <div><dt>${t('Edit the clip, voiceover and music together', '組合影片、旁白和配樂')}</dt><dd>03</dd></div>
             </dl>
-            <p class="fine">${t('Studio Pro is a one-time US$4.99 purchase. Agensi charges separately for tool use. These four files cost about US$0.83 in total. The image and clip were generated separately, so details vary. Export in your video editor, or use the included optional assemble.py script with local FFmpeg.', 'Studio Pro 單次買斷價 US$4.99。Agensi 工具費另計，本次四個素材共約 US$0.83。圖片與影片分開生成，產品細節會有差異。可用剪輯軟體組裝成片，或使用內附選配 assemble.py（需本機 FFmpeg）。')}</p>
+            <p class="fine">${t('Studio Pro is a one-time US$4.99 purchase. Agensi charges separately for tool use (this example used four files). The image and clip were generated separately, so details vary. Export in your video editor, or use the included optional assemble.py script with local FFmpeg.', 'Studio Pro 單次買斷價 US$4.99。Agensi 工具費另計（本範例共生成四個素材）。圖片與影片分開生成，產品細節會有差異。可用剪輯軟體組裝成片，或使用內附選配 assemble.py（需本機 FFmpeg）。')}</p>
             <div class="pro-showcase-actions">
               <a class="primary" href="https://www.agensi.io/skills/samebutwow-studio-pro">${t('Get Studio Pro — US$4.99','購買 Studio Pro — US$4.99')} ↗</a>
               <a class="pro-free-link" href="https://www.agensi.io/skills/samebutwow-director">${t('Or try Director Free first (storyboard only)','或先試 Director Free（僅規劃分鏡）')}&nbsp;↗</a>
@@ -860,7 +863,13 @@ $('dialog video').onplay = () => {
   pausePair();
   pauseStandaloneVideos();
 };
+const standaloneVideoObserver = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting && !entry.target.paused) entry.target.pause();
+  }
+});
 for (const video of standaloneVideos) {
+  standaloneVideoObserver.observe(video);
   video.addEventListener('play', () => {
     pauseStandaloneVideos(video);
     stopPreview();
