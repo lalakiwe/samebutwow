@@ -369,8 +369,8 @@
   <aside class="sidebar">
     <div class="sidebar-head">
       <div class="sidebar-title-row">
-        <h1>35 種視覺風格</h1>
-        <span id="styleCountLbl">35 / 35</span>
+        <h1>視覺風格</h1>
+        <span id="styleCountLbl">—</span>
       </div>
       <input id="searchBox" class="search-box" type="search" placeholder="搜尋風格 (例: riso, sumi-e, embroidery)..." />
     </div>
@@ -1231,7 +1231,7 @@ if (translated) {
 }
   const TOTAL_DUR = 40.61;
   const MORPH_SEC = 0.45;
-  const ALLOWED_STYLES = ["crayon"];
+  const ALLOWED_STYLES = null;
   let SAMEBUTWOW_SCENE = null;
 
   // Title of the video, shown as a small heading above every beat ("" when none was given).
@@ -2235,7 +2235,7 @@ SAMEBUTWOW_SCENE = (() => {
     return state;
   }
 
-  let currentTime = IS_HEADLESS ? 0 : 0;
+  let currentTime = IS_HEADLESS ? 0 : 14.0;
   let playing = false;
   let lastTs = 0;
 
@@ -2387,7 +2387,7 @@ SAMEBUTWOW_SCENE = (() => {
 
   applyCanvasSize();
   renderStyleList("");
-  const initState = drawScene(IS_HEADLESS ? TOTAL_DUR * 0.92 : 0);
+  const initState = drawScene(IS_HEADLESS ? TOTAL_DUR * 0.92 : currentTime);
   syncHud(initState);
   window.__ready1c = true;
   if (!IS_HEADLESS) {
