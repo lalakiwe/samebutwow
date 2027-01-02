@@ -116,6 +116,7 @@ test("GN-5: narration is synthesized once and reused from the project cache unti
     fs.writeFileSync(path.join(venv, "bin", "piper"), `#!/bin/bash
 out=""
 while [ $# -gt 0 ]; do case "$1" in --output_file) out="$2"; shift;; esac; shift; done
+cat >/dev/null
 echo x >> "${counter}"
 ffmpeg -y -v error -f lavfi -i "sine=frequency=220:duration=1.2" -ar 22050 -ac 1 "$out"
 `, { mode: 0o755 });
