@@ -75,6 +75,7 @@ Never hardcode instructions to a single AI vendor or model. Route automatically 
   - *Image-only models*: Automatically fall back to `samebutwow check --contact-sheet sheet.jpg --triplets triplets.jpg --cuts <t1,t2,...>` (`[t-0.15s | t+0.05s | t+0.25s]` triplets catch crossfade ghosting and jump cuts) plus `scripts/analyze_ref_video.py` for Track C.
 - **Execution Loop Routing**:
   - *Autonomous long-running modes* (e.g., Persistent Mode, `/goal`): Run a bounded **Draft → QC (`*_qc.json` `actionableIssues`) → Fix** loop (max **3 rounds** before escalating) and only trigger `--final` once all errors are cleared.
+  - *Mode 1D zero-clip proof gate*: Before any long Cycles `--final`, verify representative `--stills` frames (contacts, peak motion, margins, reflections) are free of clipping and cropping; after `--final`, inspect decoded frames from the actual encoded `out/final.mp4` (see [Blender 3D](references/blender-3d.md)).
   - *Interactive chat*: For local animation work without a direct render request, follow the **Preview-First gate** (deliver `index.html` / `preview.html` / `draft.mp4`, wait for explicit user approval, then render final).
 - **Mandatory Caption & Compositing Craft Rules (All Modes)**:
   - **Shot-Level Split Captions (`shotCaptions`)**: Never keep one multi-sentence paragraph pinned across two or more distinct shots; split each beat into per-shot lines matching what is visibly on screen, and enforce CJK non-leading punctuation guards (`。，！？、`).
