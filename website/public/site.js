@@ -294,7 +294,7 @@ const flagshipItems = [
     ver: '?v=2',
     tag: t('3D Product Reveal · 8s', '3D 產品拆解 · 8 秒'),
     title: t('ANC Headphones — 3D Driver', '降噪耳機・3D 單體爆炸圖'),
-    note: t('Real 3D exploded view of copper coils and acoustic layers', '真實 3D 拆解銅音圈與聲學層結構'),
+    note: t('Real 3D exploded view of precision driver and acoustic layers', '真實 3D 拆解耳機單體與聲學層結構'),
   },
   {
     slug: '02-blender-desk-lamp',
@@ -312,14 +312,14 @@ const flagshipItems = [
   },
 ];
 const styleSwapPrompt = t(
-  'Take my product photo and preview three distinct campaign styles — Editorial Morning, Dark Obsidian Keynote, and Hand-Painted Watercolor — keeping the exact product silhouette before ordering video.',
-  '拿我的產品照片，先用同一款產品外型預覽三種商業風格：晨光寫實、黑曜石發表會、手繪水彩，確認方向後再花額度生成影片。'
+  'Take my product photo and preview three distinct campaign styles — Editorial Morning, Dark Obsidian Keynote, and Hand-Painted Watercolor — before ordering video.',
+  '拿我的產品照片，先預覽三種商業風格：晨光寫實、黑曜石發表會、手繪水彩，確認方向後再花額度生成影片。'
 );
 const styleSwapSection = `<section class="block shell style-swap-section" id="style-swap" aria-labelledby="style-swap-title">
   <div class="section-heading">
     <div><p class="kicker">${t('Same product · 3 commercial styles · 10.5s','同一產品 · 3 種商業風格 · 10.5 秒')}</p>
     <h3 id="style-swap-title">${t('Same brief. Three distinct styles.','同一份簡報，三種風格方向。')}</h3></div>
-    <p>${t('Preview Editorial Morning, Dark Obsidian Keynote, and Hand-Painted Watercolor on the exact same product silhouette before spending video credits.','在花費影片生成額度之前，先用同一款產品外型比較晨光寫實、黑曜石發表會與手繪水彩三種風格。')}</p>
+    <p>${t('Preview Editorial Morning, Dark Obsidian Keynote, and Hand-Painted Watercolor for the same product concept before spending video credits.','在花費影片生成額度之前，先用同一款產品主題比較晨光寫實、黑曜石發表會與手繪水彩三種風格。')}</p>
   </div>
   <figure class="style-swap-player">
     <div class="poster-frame">

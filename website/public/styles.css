@@ -110,7 +110,7 @@ video{display:block;width:100%;background:#0c1320}
 .poster-play{
   position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);
   display:grid;place-items:center;width:58px;height:58px;border-radius:50%;
-  background:#171328c9;color:#fff;border:1.5px solid #ffffff52;
+  background:#171328a8;color:#fff;border:1.5px solid #ffffff5e;
   backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
   box-shadow:0 10px 28px #05020f73;transition:transform .16s ease,background .16s ease
 }
