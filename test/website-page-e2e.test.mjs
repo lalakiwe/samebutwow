@@ -160,7 +160,7 @@ test("PAGE-E2E: the product page", RENDER, async (t) => {
         });
         let state = await bar();
         assert.equal(state.tucked, false, `${label}: shown at the top of the page`);
-        assert.deepEqual(state.names, ["Opening", "Overview", "Compare", "Demos", "Savings", "Start"], `${label}: every chapter is named`);
+        assert.deepEqual(state.names, ["Opening", "Overview", "Compare", "Demos", "Savings", "Pricing"], `${label}: every chapter is named`);
         assert.ok(state.target >= 44, `${label}: targets are 44px tall`);
 
         await page.evaluate(() => scrollTo(0, 2400));

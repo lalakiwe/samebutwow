@@ -293,8 +293,8 @@ const flagshipItems = [
     slug: '01-anc-headphones',
     ver: '?v=2',
     tag: t('3D Product Reveal · 8s', '3D 產品拆解 · 8 秒'),
-    title: t('ANC Headphones — Titanium Driver', '降噪耳機・鈦金屬單體爆炸圖'),
-    note: t('Real 3D exploded view of copper coils and acoustic layers', '真實 3D 拆解銅音圈與聲學層結構'),
+    title: t('ANC Headphones — 3D Driver', '降噪耳機・3D 單體爆炸圖'),
+    note: t('Real 3D exploded view of precision driver and acoustic layers', '真實 3D 拆解耳機單體與聲學層結構'),
   },
   {
     slug: '02-blender-desk-lamp',
@@ -312,17 +312,20 @@ const flagshipItems = [
   },
 ];
 const styleSwapPrompt = t(
-  'Take my product photo and preview three distinct campaign styles — Editorial Morning, Dark Obsidian Keynote, and Hand-Painted Watercolor — keeping the exact product silhouette before ordering video.',
-  '拿我的產品照片，先用同一款產品外型預覽三種商業風格：晨光寫實、黑曜石發表會、手繪水彩，確認方向後再花額度生成影片。'
+  'Take my product photo and preview three distinct campaign styles — Editorial Morning, Dark Obsidian Keynote, and Hand-Painted Watercolor — before ordering video.',
+  '拿我的產品照片，先預覽三種商業風格：晨光寫實、黑曜石發表會、手繪水彩，確認方向後再花額度生成影片。'
 );
 const styleSwapSection = `<section class="block shell style-swap-section" id="style-swap" aria-labelledby="style-swap-title">
   <div class="section-heading">
     <div><p class="kicker">${t('Same product · 3 commercial styles · 10.5s','同一產品 · 3 種商業風格 · 10.5 秒')}</p>
     <h3 id="style-swap-title">${t('Same brief. Three distinct styles.','同一份簡報，三種風格方向。')}</h3></div>
-    <p>${t('Preview Editorial Morning, Dark Obsidian Keynote, and Hand-Painted Watercolor on the exact same product silhouette before spending video credits.','在花費影片生成額度之前，先用同一款產品外型比較晨光寫實、黑曜石發表會與手繪水彩三種風格。')}</p>
+    <p>${t('Preview Editorial Morning, Dark Obsidian Keynote, and Hand-Painted Watercolor for the same product concept before spending video credits.','在花費影片生成額度之前，先用同一款產品主題比較晨光寫實、黑曜石發表會與手繪水彩三種風格。')}</p>
   </div>
   <figure class="style-swap-player">
-    <video controls playsinline preload="none" poster="${flagshipBase}/03-pocketbrew-3styles.jpg" src="${flagshipBase}/03-pocketbrew-3styles.mp4" aria-label="${t('PocketBrew — Same product, three commercial styles','PocketBrew — 同一產品，三種商業風格')}"></video>
+    <div class="poster-frame">
+      <video playsinline preload="none" poster="${flagshipBase}/03-pocketbrew-3styles.jpg" src="${flagshipBase}/03-pocketbrew-3styles.mp4" aria-label="${t('PocketBrew — Same product, three commercial styles','PocketBrew — 同一產品，三種商業風格')}"></video>
+      <button type="button" class="poster-play" aria-label="${t('Play 3-style preview','播放三風格預覽')}">${play}</button>
+    </div>
     <figcaption>${t('Built with the SameButWow workflow · Open-source renderer stays Apache-2.0; Studio Pro is sold separately on Agensi (AI fees separate).','以 SameButWow 工作流製作 · 開源渲染器維持 Apache-2.0；Studio Pro 於 Agensi 獨立販售（AI 生成費另計）。')}</figcaption>
   </figure>
   <p class="prompt-steps style-swap-hint">${t('Paste this into Studio Pro on Agensi (or your AI agent) along with your product photo.','把這段貼到 Agensi 的 Studio Pro（或你的 AI 助理）並附上你的產品照片。')}</p>
@@ -341,7 +344,10 @@ const flagshipSection = `<section class="block shell flagship-section" id="flags
   <p class="flagship-swipe-hint" aria-hidden="true">${t('Swipe to browse all 4 reels →','左右滑動看全部 4 支 →')}</p>
   <div class="flagship-grid">
     ${flagshipItems.map((item) => `<figure class="flagship-card">
-      <video controls playsinline preload="none" poster="${flagshipBase}/${item.slug}.jpg${item.ver}" src="${flagshipBase}/${item.slug}.mp4${item.ver}" aria-label="${item.title}"></video>
+      <div class="poster-frame">
+        <video playsinline preload="none" poster="${flagshipBase}/${item.slug}.jpg${item.ver}" src="${flagshipBase}/${item.slug}.mp4${item.ver}" aria-label="${item.title}"></video>
+        <button type="button" class="poster-play" aria-label="${t(`Play ${item.title}`, `播放 ${item.title}`)}">${play}</button>
+      </div>
       <figcaption>
         <span class="flagship-tag">${item.tag}</span>
         <strong>${item.title}</strong>
@@ -865,6 +871,19 @@ $('dialog video').onplay = () => {
   pausePair();
   pauseStandaloneVideos();
 };
+for (const frame of document.querySelectorAll('.poster-frame')) {
+  const video = frame.querySelector('video');
+  const btn = frame.querySelector('.poster-play');
+  const start = () => {
+    frame.classList.add('is-playing');
+    video.controls = true;
+    video.play().catch(() => {});
+  };
+  btn?.addEventListener('click', start);
+  video?.addEventListener('click', () => {
+    if (!video.controls) start();
+  });
+}
 const standaloneVideoObserver = new IntersectionObserver(entries => {
   for (const entry of entries) {
     if (!entry.isIntersecting && !entry.target.paused) entry.target.pause();
