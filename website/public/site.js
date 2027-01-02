@@ -323,8 +323,9 @@ const styleSwapSection = `<section class="block shell style-swap-section" id="st
   </div>
   <figure class="style-swap-player">
     <video controls playsinline preload="none" poster="${flagshipBase}/03-pocketbrew-3styles.jpg" src="${flagshipBase}/03-pocketbrew-3styles.mp4" aria-label="${t('PocketBrew — Same product, three commercial styles','PocketBrew — 同一產品，三種商業風格')}"></video>
-    <figcaption>${t('Style-direction preview · Open-source renderer stays Apache-2.0; Studio Pro is sold separately on Agensi (AI generation fees separate).','風格方向預覽 · 開源渲染工具維持 Apache-2.0；Studio Pro 於 Agensi 獨立販售（AI 生成費另計）。')}</figcaption>
+    <figcaption>${t('Built with the SameButWow workflow · Open-source renderer stays Apache-2.0; Studio Pro is sold separately on Agensi (AI fees separate).','以 SameButWow 工作流製作 · 開源渲染器維持 Apache-2.0；Studio Pro 於 Agensi 獨立販售（AI 生成費另計）。')}</figcaption>
   </figure>
+  <p class="prompt-steps style-swap-hint">${t('Paste this into Studio Pro on Agensi (or your AI agent) along with your product photo.','把這段貼到 Agensi 的 Studio Pro（或你的 AI 助理）並附上你的產品照片。')}</p>
   ${promptBox('style-swap-prompt', t('Try this brief with your product','用你的產品試試這句簡報'), styleSwapPrompt, t('Copy 3-style brief prompt','複製三風格簡報提示詞'))}
   <div class="style-swap-cta">
     <a class="primary" href="#studio-pro-demo">${t('See Studio Pro — US$4.99','看 Studio Pro 方案 — US$4.99')} ↓</a>
