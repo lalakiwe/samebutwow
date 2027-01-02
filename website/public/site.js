@@ -315,6 +315,17 @@ const flagshipItems = [
     note: t('4 cinema stills + animated rain + piano BGM', '4 張電影靜圖＋動態雨絲＋鋼琴配樂'),
   },
 ];
+const styleSwapSection = `<section class="block shell style-swap-section" id="style-swap" aria-labelledby="style-swap-title">
+  <div class="section-heading">
+    <div><p class="kicker">${t('Same product · 3 commercial styles · 10.5s','同一產品 · 3 種商業風格 · 10.5 秒')}</p>
+    <h3 id="style-swap-title">${t('Same brief. Three distinct campaigns.','同一份簡報，三種風格方向。')}</h3></div>
+    <p>${t('Preview Editorial Morning, Dark Obsidian Keynote, and Hand-Painted Watercolor on the exact same product silhouette before spending video credits.','在花費影片生成額度之前，先用同一款產品外型比較晨光寫實、黑曜石發表會與手繪水彩三種風格。')}</p>
+  </div>
+  <figure class="style-swap-player">
+    <video controls playsinline preload="none" poster="${flagshipBase}/03-pocketbrew-3styles.jpg" src="${flagshipBase}/03-pocketbrew-3styles.mp4" aria-label="${t('PocketBrew — Same product, three commercial styles','PocketBrew — 同一產品，三種商業風格')}"></video>
+    <figcaption>${t('Style-direction preview · Built with SameButWow workflow (AI generation fees separate).','風格方向預覽 · SameButWow 工作流製作（AI 生成費另計）。')}</figcaption>
+  </figure>
+</section>`;
 const flagshipSection = `<section class="block shell flagship-section" id="flagship-shorts" aria-labelledby="flagship-title">
   <div class="section-heading">
     <div><p class="kicker">${t('Curated 9:16 shorts · Quality over quantity','精選 9:16 代表作・寧缺勿濫')}</p>
@@ -413,12 +424,14 @@ document.body.innerHTML = `
       <div class="chapter-heading shell">
         <h2 id="demos-title">${t('Explore what you can make','看看還能做什麼')}</h2>
         <nav class="demo-links" aria-label="${t('Browse examples','瀏覽範例')}">
+          <a href="#style-swap">${t('3-style product swap','一產品三風格')}</a>
           <a href="#moon">${t('Compare Moon layouts','比較月相版型')}</a>
           <a href="#interactive">${t('Customize a demo','調整範例')}</a>
           <a href="#blender">${t('See a 3D product film','看 3D 商品影片')}</a>
           <a href="#night-mail">${t('Night Mail timing revision','Night Mail 節奏改版')}</a>
         </nav>
       </div>
+      ${styleSwapSection}
       ${moonFeature}
       ${gallery}
       ${blenderExample}
@@ -441,7 +454,7 @@ document.body.innerHTML = `
             <p class="audience">${t('No install · Runs in your browser','免安裝 · 在瀏覽器使用')}</p>
             <p>${t('Turn a video brief into a timed storyboard with captions and shot prompts in your browser on Agensi (or your AI agent) before paying to generate footage.', '在 Agensi 網頁或你的 AI 助理內，先把構想整理成含秒數、字幕與鏡頭提示詞的分鏡計畫，再決定是否花錢生素材。')}</p>
             <a class="secondary" href="https://www.agensi.io/skills/samebutwow-director">${t('Plan with Director Free','用 Director Free 規劃')} ↗</a></article>
-          <article class="featured-tier" id="studio-pro"><p class="kicker"><span>${t('US$11.99 launch','首發 US$11.99')}</span><span>${t('US$14.99 list','原價 US$14.99')}</span></p>
+          <article class="featured-tier" id="studio-pro"><p class="kicker"><span>${t('US$4.99 · One-time','US$4.99 · 單次買斷')}</span><span>${t('AI fees separate','AI 生成費另計')}</span></p>
             <h3>Studio Pro</h3>
             <p class="audience">${t('No install · One-time purchase','免安裝 · 一次買斷')}</p>
             <p>${t('Review the cost estimate and a still image before ordering video. Generate a clip, voiceover and music on Agensi. Tool fees are extra. Assemble the final MP4 in your video editor.', '先看估價和靜態圖，再決定是否在 Agensi 生成影片、旁白與配樂。工具費另計，最後用剪輯軟體組裝成 MP4。')}</p>
