@@ -325,6 +325,10 @@ const styleSwapSection = `<section class="block shell style-swap-section" id="st
     <video controls playsinline preload="none" poster="${flagshipBase}/03-pocketbrew-3styles.jpg" src="${flagshipBase}/03-pocketbrew-3styles.mp4" aria-label="${t('PocketBrew — Same product, three commercial styles','PocketBrew — 同一產品，三種商業風格')}"></video>
     <figcaption>${t('Style-direction preview · Built with SameButWow workflow (AI generation fees separate).','風格方向預覽 · SameButWow 工作流製作（AI 生成費另計）。')}</figcaption>
   </figure>
+  <div class="style-swap-cta">
+    <a class="primary" href="https://www.agensi.io/skills/samebutwow-studio-pro">${t('Get Studio Pro — US$4.99','購買 Studio Pro — US$4.99')} ↗</a>
+    <a class="pro-free-link" href="https://www.agensi.io/skills/samebutwow-director">${t('Try Director Free first','先試 Director Free')} ↗</a>
+  </div>
 </section>`;
 const flagshipSection = `<section class="block shell flagship-section" id="flagship-shorts" aria-labelledby="flagship-title">
   <div class="section-heading">
@@ -379,7 +383,7 @@ const chapters = [
   ['demo', t('Compare','對照')],
   ['demos', t('Demos','範例')],
   ['savings', t('Savings','試算')],
-  ['start', t('Start','開始')],
+  ['start', t('Pricing','定價')],
 ];
 
 document.body.innerHTML = `
@@ -425,19 +429,20 @@ document.body.innerHTML = `
       <div class="chapter-heading shell">
         <h2 id="demos-title">${t('Explore what you can make','看看還能做什麼')}</h2>
         <nav class="demo-links" aria-label="${t('Browse examples','瀏覽範例')}">
-          <a href="#style-swap">${t('3-style product swap','一產品三風格')}</a>
-          <a href="#moon">${t('Compare Moon layouts','比較月相版型')}</a>
-          <a href="#interactive">${t('Customize a demo','調整範例')}</a>
-          <a href="#blender">${t('See a 3D product film','看 3D 商品影片')}</a>
-          <a href="#night-mail">${t('Night Mail timing revision','Night Mail 節奏改版')}</a>
+          <a href="#style-swap">${t('3-style swap','一產品三風格')}</a>
+          <a href="#flagship-shorts">${t('4 vertical reels','4 支直式短片')}</a>
+          <a href="#moon">${t('Moon layouts','月相版型')}</a>
+          <a href="#interactive">${t('Interactive demo','互動調整')}</a>
+          <a href="#blender">${t('3D product film','3D 商品影片')}</a>
+          <a href="#night-mail">${t('Night Mail timing','Night Mail 節奏')}</a>
         </nav>
       </div>
       ${styleSwapSection}
+      ${flagshipSection}
       ${moonFeature}
       ${gallery}
       ${blenderExample}
       ${nightMailExample}
-      ${flagshipSection}
     </section>
     <div class="chapter savings-chapter">
       ${savings}
@@ -481,15 +486,15 @@ document.body.innerHTML = `
           </div>
           <div class="pro-showcase-copy">
             <p class="kicker">${t('Studio Pro walkthrough', 'Studio Pro 流程示範')}</p>
-            <h3>${t('See what US$11.99 unlocks before you buy.', '買之前，先看 18 秒剪輯示範。')}</h3>
+            <h3>${t('See what US$4.99 unlocks before you buy.', '買之前，先看 US$4.99 解鎖的 18 秒示範。')}</h3>
             <dl class="pro-gates">
               <div><dt>${t('Review timing and estimated costs', '確認秒數與預估費用')}</dt><dd>01</dd></div>
               <div><dt>${t('Review the still before ordering video', '先審圖，再決定是否生成影片')}</dt><dd>02</dd></div>
               <div><dt>${t('Edit the clip, voiceover and music together', '組合影片、旁白和配樂')}</dt><dd>03</dd></div>
             </dl>
-            <p class="fine">${t('Studio Pro is a one-time US$11.99 purchase (US$14.99 list). Agensi charges separately for tool use. These four files cost about US$0.83 in total. The image and clip were generated separately, so details vary. Add captions and export the final MP4 in your video editor.', 'Studio Pro 首發價 US$11.99，一次買斷（原價 US$14.99）。Agensi 工具費另計，本次四個素材共約 US$0.83。圖片與影片分開生成，產品細節會有差異。最後請在剪輯軟體加上字幕並輸出 MP4。')}</p>
+            <p class="fine">${t('Studio Pro is a one-time US$4.99 purchase. Agensi charges separately for tool use. These four files cost about US$0.83 in total. The image and clip were generated separately, so details vary. Export in your video editor, or use the included optional assemble.py script with local FFmpeg.', 'Studio Pro 單次買斷價 US$4.99。Agensi 工具費另計，本次四個素材共約 US$0.83。圖片與影片分開生成，產品細節會有差異。可用剪輯軟體組裝成片，或使用內附選配 assemble.py（需本機 FFmpeg）。')}</p>
             <div class="pro-showcase-actions">
-              <a class="primary" href="https://www.agensi.io/skills/samebutwow-studio-pro">${t('Get Studio Pro — US$11.99 launch','購買 Studio Pro — 首發 US$11.99')} ↗</a>
+              <a class="primary" href="https://www.agensi.io/skills/samebutwow-studio-pro">${t('Get Studio Pro — US$4.99','購買 Studio Pro — US$4.99')} ↗</a>
               <a class="pro-free-link" href="https://www.agensi.io/skills/samebutwow-director">${t('Or try Director Free first (storyboard only)','或先試 Director Free（僅規劃分鏡）')}&nbsp;↗</a>
             </div>
           </div>
@@ -742,7 +747,15 @@ shortLandscape.addEventListener('change', updateFilmLinks);
 updateFilmLinks();
 
 const studioProVideo = $('#studio-pro-video');
-const standaloneVideos = [launchVideo, $('#blender-codex'), $('#night-mail-original'), $('#night-mail-revised'), studioProVideo];
+const standaloneVideos = [
+  launchVideo,
+  $('#style-swap video'),
+  ...document.querySelectorAll('.flagship-grid video'),
+  $('#blender-codex'),
+  $('#night-mail-original'),
+  $('#night-mail-revised'),
+  studioProVideo,
+].filter(Boolean);
 const proDemoJump = $('.pro-demo-jump');
 proDemoJump.addEventListener('click', event => {
   if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
